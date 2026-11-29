@@ -4,10 +4,9 @@ import { fetchPlanCatalog, formatCatalogPrice } from "./plan-catalog";
 const FIXTURE = {
   plans: [
     { slug: "free", kind: "free", name: "Free", monthly_cents: 0, annual_cents: 0, kits: [] },
-    { slug: "starter", kind: "bundle", name: "Starter", monthly_cents: 1490, annual_cents: 14900, kits: ["qkit", "paykit"] },
     { slug: "qkit", kind: "kit", name: "Pro", monthly_cents: 1990, annual_cents: 19900, kits: ["qkit", "printkit", "paykit"] },
   ],
-  event_pass: { per_cup_cents: 15, min_cents: 1400, cap_cents: 2800, days: 2 },
+  event_pass: { price_cents: 1400, days: 3 },
 };
 
 function stubFetch(impl: () => unknown) {
@@ -20,6 +19,30 @@ const ok = (body: unknown) => () =>
   Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
 
 afterEach(() => vi.unstubAllGlobals());
+
+describe("fetchPlanCatalog event pass shapes", () => {
+  it("maps the legacy per-cup shape to price_cents = min_cents", async () => {
+    stubFetch(
+      ok({
+        ...FIXTURE,
+        event_pass: { per_cup_cents: 15, min_cents: 1400, cap_cents: 2800, days: 2 },
+      }),
+    );
+    const result = await fetchPlanCatalog("https://merqo.test");
+    expect(result?.event_pass).toEqual({ price_cents: 1400, days: 2 });
+  });
+
+  it("prefers price_cents when both shapes are present", async () => {
+    stubFetch(
+      ok({
+        ...FIXTURE,
+        event_pass: { price_cents: 1400, days: 3, per_cup_cents: 15, min_cents: 900, cap_cents: 2800 },
+      }),
+    );
+    const result = await fetchPlanCatalog("https://merqo.test");
+    expect(result?.event_pass).toEqual({ price_cents: 1400, days: 3 });
+  });
+});
 
 describe("fetchPlanCatalog", () => {
   it("returns the parsed catalog and ignores unknown keys", async () => {
@@ -64,7 +87,7 @@ describe("fetchPlanCatalog", () => {
   it.each([
     ["missing event_pass", { plans: FIXTURE.plans }],
     ["fractional cents", { ...FIXTURE, plans: [{ ...FIXTURE.plans[1], monthly_cents: 12.5 }] }],
-    ["negative cents", { ...FIXTURE, event_pass: { ...FIXTURE.event_pass, min_cents: -1 } }],
+    ["negative cents", { ...FIXTURE, event_pass: { ...FIXTURE.event_pass, price_cents: -1 } }],
     ["zero days", { ...FIXTURE, event_pass: { ...FIXTURE.event_pass, days: 0 } }],
   ])("returns null on schema mismatch: %s", async (_name, body) => {
     stubFetch(ok(body));

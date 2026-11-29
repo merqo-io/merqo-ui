@@ -589,7 +589,7 @@ describe("AccountMenu", () => {
 describe("tierLabel", () => {
   it.each([
     ["free", "Free"],
-    ["starter", "Starter"],
+    ["starter", "Pro"],
     ["pro", "Pro"],
     ["qkit", "Pro"],
     ["Pro", "Pro"],
@@ -629,7 +629,7 @@ describe("AccountMenu identity and tier", () => {
       vendor: { ...baseProps.vendor, subtitle: "a@b.com" },
       tier: "starter",
     });
-    expect(screen.getByText("Starter")).toHaveClass("bg-primary/12");
+    expect(screen.getByText("Pro")).toHaveClass("bg-secondary");
   });
 
   it("lets tierBadge override the tier chip", async () => {
@@ -639,7 +639,7 @@ describe("AccountMenu identity and tier", () => {
       tierBadge: <span data-testid="tier-badge-slot">Custom</span>,
     });
     expect(screen.getByTestId("tier-badge-slot")).toBeInTheDocument();
-    expect(screen.queryByText("Starter")).not.toBeInTheDocument();
+    expect(screen.queryByText("Pro")).not.toBeInTheDocument();
   });
 
   it("opens the menu by touch", async () => {

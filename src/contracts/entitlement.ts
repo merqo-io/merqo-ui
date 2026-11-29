@@ -5,9 +5,14 @@ import { tierLabel } from "../tier-label";
  * The plan tiers merqo puts on the entitlement wire. paykit and stockkit each
  * kept their own copy of this list.
  */
-export const ENTITLEMENT_TIERS = ["free", "starter", "qkit", "paid"] as const;
+export const ENTITLEMENT_TIERS = ["free", "qkit", "paid"] as const;
 
-export const entitlementTierSchema = z.enum(ENTITLEMENT_TIERS);
+// Kits pin this package by commit, so merqo may still emit the retired
+// "starter" tier during rollout; it is the same product as "qkit".
+export const entitlementTierSchema = z.preprocess(
+  (value) => (value === "starter" ? "qkit" : value),
+  z.enum(ENTITLEMENT_TIERS),
+);
 
 export type EntitlementTier = z.infer<typeof entitlementTierSchema>;
 

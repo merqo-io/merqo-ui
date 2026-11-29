@@ -4,22 +4,18 @@ import { tierLabel } from "./tier-label";
 import { cn } from "./lib/utils";
 
 export interface TierChipProps {
-  /** Raw plan value ("free", "starter", "pro", "qkit") or a display label. */
+  /** Raw plan value ("free", "pro", "qkit", "paid") or a display label. */
   tier: string;
   className?: string;
 }
 
-// Free reads as a quiet muted chip, Starter borrows the primary tint, and any
-// paid tier beyond that is filled so a full plan is legible at a glance.
+// Free reads as a quiet muted chip and any paid tier is filled so a full plan
+// is legible at a glance.
 function toneFor(tier: string): string {
-  switch (tier.toLowerCase()) {
-    case "free":
-      return "bg-muted text-muted-foreground ring-border";
-    case "starter":
-      return "bg-primary/12 text-primary ring-primary/25";
-    default:
-      return "bg-secondary text-secondary-foreground ring-secondary";
+  if (tier.toLowerCase() === "free") {
+    return "bg-muted text-muted-foreground ring-border";
   }
+  return "bg-secondary text-secondary-foreground ring-secondary";
 }
 
 /**

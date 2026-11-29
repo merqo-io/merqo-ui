@@ -16,18 +16,27 @@ export interface PricingLadderProps {
   renderAction?: (plan: CatalogPlan) => React.ReactNode;
   /** Render the Event Pass section below the ladder. Default true. */
   showEventPass?: boolean;
-  /** Render the pilot pricing notice above the ladder. Default true. */
-  showPilotNotice?: boolean;
+  /** Rendered above the ladder (for example a pricing announcement). Nothing renders when omitted. */
+  notice?: React.ReactNode;
+  /**
+   * Founders offer, shown as its own block below the plans while `spotsLeft`
+   * is above zero. The plan cards keep their regular prices.
+   */
+  founders?: FoundersOffer;
 }
 
-const PILOT_PRICING_NOTICE =
-  "Merqo is free during the pilot. These prices apply only if paid plans are introduced, and you'd get at least 30 days' notice first.";
+export interface FoundersOffer {
+  spotsLeft: number;
+  total: number;
+  monthlyCents: number;
+  annualCents: number;
+}
 
-// Starter is framed by who it suits, never by price, so it is not read as the
-// bargain option.
-const DEFAULT_DESCRIPTIONS: Record<string, React.ReactNode> = {
-  starter: "For testing the waters as a solo operator.",
-};
+const FREE_INCLUDES =
+  "The whole order flow including order-ready alerts, 1 booth, 6 items, 3 option groups per item, and today and yesterday stats.";
+
+const PRO_INCLUDES =
+  "Unlimited items, extra booths, opening hours, auto stock limits, daily cup caps, labels, the TV queue screen, and 7, 30 and 90-day stats.";
 
 function resolveHighlight(
   plans: CatalogPlan[],
@@ -47,7 +56,8 @@ export function PricingLadder({
   descriptions,
   renderAction,
   showEventPass = true,
-  showPilotNotice = true,
+  notice,
+  founders,
 }: PricingLadderProps) {
   const headingId = React.useId();
   const plans = slugs
@@ -58,21 +68,21 @@ export function PricingLadder({
 
   return (
     <div className="space-y-8">
-      {showPilotNotice ? (
-        <p
+      {notice ? (
+        <div
           role="note"
           className={cn(GROUP, "border-border bg-muted p-4 text-sm text-foreground")}
         >
-          {PILOT_PRICING_NOTICE}
-        </p>
+          {notice}
+        </div>
       ) : null}
 
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
         {plans.map((plan) => {
           const isHighlighted = plan.slug === highlighted;
-          const description =
-            descriptions?.[plan.slug] ?? DEFAULT_DESCRIPTIONS[plan.slug];
           const isFree = plan.monthly_cents === 0;
+          const description =
+            descriptions?.[plan.slug] ?? (isFree ? FREE_INCLUDES : PRO_INCLUDES);
           return (
             <li
               key={plan.slug}
@@ -123,6 +133,20 @@ export function PricingLadder({
         })}
       </ul>
 
+      {founders && founders.spotsLeft > 0 ? (
+        <section
+          aria-label="Founders offer"
+          className={cn(GROUP, "border-primary bg-muted p-5 text-foreground")}
+        >
+          <h3 className="text-lg font-semibold">
+            {`Founders: ${founders.spotsLeft} of ${founders.total} spots left`}
+          </h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {`Pro at ${formatCatalogPrice(founders.monthlyCents)}/mo or ${formatCatalogPrice(founders.annualCents)}/yr, locked in for as long as you stay subscribed.`}
+          </p>
+        </section>
+      ) : null}
+
       {showEventPass ? (
         <section
           aria-labelledby={headingId}
@@ -132,7 +156,7 @@ export function PricingLadder({
             Event Pass
           </h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            {`Running a one-off stall? Prepay a minimum of ${formatCatalogPrice(pass.min_cents)}, then pay ${formatCatalogPrice(pass.per_cup_cents)} per cup, never more than ${formatCatalogPrice(pass.cap_cents)}. It covers ${pass.days} ${pass.days === 1 ? "day" : "days"}.`}
+            {`${formatCatalogPrice(pass.price_cents)} per event, up to ${pass.days} ${pass.days === 1 ? "day" : "days"} in a row, bought before the event`}
           </p>
         </section>
       ) : null}

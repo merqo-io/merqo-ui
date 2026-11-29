@@ -50,7 +50,7 @@ const CATALOG: PlanCatalog = {
     { slug: "qkit", kind: "kit", name: "qkit", monthly_cents: 1600, annual_cents: 16000, kits: ["qkit"] },
     { slug: "all_access", kind: "bundle", name: LONG_PLAN, monthly_cents: 4900, annual_cents: 49000, kits: ["qkit", "paykit", "printkit"] },
   ],
-  event_pass: { per_cup_cents: 15, min_cents: 2000, cap_cents: 20000, days: 3 },
+  event_pass: { price_cents: 1400, days: 3 },
 };
 
 const NOW = "2026-11-20T08:30:00+08:00";
@@ -259,7 +259,7 @@ function Preview() {
       </Group>
 
       <Group name="PricingLadder">
-        <PricingLadder catalog={CATALOG} highlight="all_access" showEventPass showPilotNotice renderAction={() => <Button className="w-full">Choose plan</Button>} />
+        <PricingLadder catalog={CATALOG} highlight="all_access" showEventPass founders={{ spotsLeft: 12, total: 50, monthlyCents: 1490, annualCents: 14900 }} renderAction={() => <Button className="w-full">Choose plan</Button>} />
       </Group>
 
       <Group name="Faq">

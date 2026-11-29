@@ -2,7 +2,8 @@
 // tierLabel; a function imported from a client module is an opaque reference.
 const TIER_LABELS: Record<string, string> = {
   free: "Free",
-  starter: "Starter",
+  // Retired tier that merqo may still emit while kits are on older pins.
+  starter: "Pro",
   pro: "Pro",
   qkit: "Pro",
   paid: "Pro",

@@ -2,6 +2,34 @@
 
 ## [Unreleased]
 
+## [0.64.0] - 2026-11-30
+
+### Changed (breaking for PricingLadder and EventPass consumers)
+
+- The Starter tier is gone. `ENTITLEMENT_TIERS` is `free | qkit | paid`;
+  `entitlementTierSchema` still accepts the legacy `starter` and normalises it
+  to `qkit`, and `tierLabel`/`TierChip` show it as "Pro".
+- `EventPass` is now `{ price_cents, days }` (a flat price for up to `days`
+  consecutive days). `fetchPlanCatalog` still parses the legacy
+  `{ per_cup_cents, min_cents, cap_cents, days }` shape, mapping
+  `price_cents = min_cents` and preferring `price_cents` when both are sent.
+- `PricingLadder`: `showPilotNotice` is removed along with the pilot copy; the
+  new optional `notice` prop renders in its place. The Event Pass line reads
+  "S$14 per event, up to 3 days in a row, bought before the event". Plan cards
+  default to a line listing what Free and Pro include.
+
+### Added
+
+- `PricingLadder` `founders` prop (and `FoundersOffer` type): a separate block
+  below the plans, shown while `spotsLeft > 0`.
+
+### Fixed
+
+- Server-rendering `<Timestamp>` threw `useState is not a function` (React
+  #441) because the server entry imported hook code from a shared chunk with no
+  `"use client"`. The build now marks every hook-bearing shared chunk
+  (`scripts/mark-client-chunks.mjs`), and a test guards the built `dist`.
+
 ## [0.63.0] - 2026-11-28
 
 ### Added

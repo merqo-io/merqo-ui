@@ -8,18 +8,21 @@ import * as contracts from "./vendor-activity";
 
 describe("entitlement contract", () => {
   it("accepts exactly the wire tiers", () => {
-    for (const tier of ["free", "starter", "qkit", "paid"]) {
-      expect(entitlementTierSchema.safeParse(tier).success).toBe(true);
+    for (const tier of ["free", "qkit", "paid"]) {
+      expect(entitlementTierSchema.parse(tier)).toBe(tier);
     }
     expect(entitlementTierSchema.safeParse("pro").success).toBe(false);
     expect(entitlementTierSchema.safeParse("").success).toBe(false);
-    expect(ENTITLEMENT_TIERS).toEqual(["free", "starter", "qkit", "paid"]);
+    expect(ENTITLEMENT_TIERS).toEqual(["free", "qkit", "paid"]);
+  });
+
+  it("normalises the legacy starter tier to qkit", () => {
+    expect(entitlementTierSchema.parse("starter")).toBe("qkit");
   });
 
   it("labels every tier, with qkit and paid both Pro", () => {
     expect(ENTITLEMENT_TIER_LABELS).toEqual({
       free: "Free",
-      starter: "Starter",
       qkit: "Pro",
       paid: "Pro",
     });

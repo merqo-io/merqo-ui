@@ -1,6 +1,6 @@
 {
   "name": "@merqo/ui",
-  "version": "0.63.0",
+  "version": "0.64.0",
   "private": true,
   "repository": {
     "type": "git",
@@ -77,7 +77,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsup && node scripts/build-index.mjs && tsc -p tsconfig.build.json",
+    "build": "tsup && node scripts/mark-client-chunks.mjs && node scripts/build-index.mjs && tsc -p tsconfig.build.json",
     "prepare": "npm run build",
     "test": "vitest run",
     "test:watch": "vitest",

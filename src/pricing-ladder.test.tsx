@@ -18,12 +18,11 @@ const plan = (
   kits: [],
 });
 
-const EVENT_PASS = { per_cup_cents: 15, min_cents: 1400, cap_cents: 2800, days: 2 };
+const EVENT_PASS = { price_cents: 1400, days: 3 };
 
 const CATALOG: PlanCatalog = {
   plans: [
     plan("free", "Free", 0, 0),
-    plan("starter", "Starter", 1490, 14900),
     plan("qkit", "Pro", 1990, 19900),
   ],
   event_pass: EVENT_PASS,
@@ -33,7 +32,6 @@ const CATALOG_WITH_INACTIVE_PLANS: PlanCatalog = {
   plans: [
     plan("free", "Free", 0, 0),
     plan("loopkit", "loopkit", 1000, 10000),
-    plan("starter", "Starter", 1490, 14900),
     plan("stockkit", "stockkit", 1500, 15000),
     plan("qkit", "Pro", 1990, 19900),
     plan("all_access", "All-Access", 3600, 36000),
@@ -43,11 +41,10 @@ const CATALOG_WITH_INACTIVE_PLANS: PlanCatalog = {
 
 const ALTERNATE_CATALOG_WITH_INACTIVE_PLANS: PlanCatalog = {
   plans: [
-    plan("starter", "Starter", 1300, 13000),
     plan("qkit", "Pro", 1733, 17330),
     plan("all_access", "All-Access", 4100, 41000),
   ],
-  event_pass: { per_cup_cents: 20, min_cents: 1500, cap_cents: 3100, days: 1 },
+  event_pass: { price_cents: 1500, days: 1 },
 };
 
 const card = (name: string) =>
@@ -65,7 +62,6 @@ describe("PricingLadder prices", () => {
     expect(card("Pro")).toHaveTextContent("S$19.90 a month");
     expect(within(card("Pro")).getByText("or S$199 a year")).toBeInTheDocument();
     expect(within(card("All-Access")).getByText("or S$360 a year")).toBeInTheDocument();
-    expect(within(card("Starter")).getByText("or S$149 a year")).toBeInTheDocument();
   });
 
   it("renders different numbers for a different catalog", () => {
@@ -75,10 +71,7 @@ describe("PricingLadder prices", () => {
     expect(screen.getByText("or S$410 a year")).toBeInTheDocument();
     expect(screen.queryByText(/S\$19\.90/)).not.toBeInTheDocument();
     const pass = screen.getByRole("region", { name: "Event Pass" });
-    expect(pass).toHaveTextContent("minimum of S$15");
-    expect(pass).toHaveTextContent("20c per cup");
-    expect(pass).toHaveTextContent("more than S$31");
-    expect(pass).toHaveTextContent("covers 1 day.");
+    expect(pass).toHaveTextContent("S$15 per event, up to 1 day in a row, bought before the event");
   });
 
   it("shows Free with no annual line for the free plan", () => {
@@ -137,31 +130,28 @@ describe("PricingLadder highlight", () => {
     expect(new Set(ids).size).toBe(2);
   });
 
-  it("never highlights Starter and highlights nothing without either plan", () => {
-    const catalog = { ...CATALOG, plans: [plan("starter", "Starter", 1490, 14900)] };
+  it("highlights nothing without either plan", () => {
+    const catalog = { ...CATALOG, plans: [plan("loopkit", "loopkit", 1000, 10000)] };
     render(<PricingLadder catalog={catalog} />);
     expect(screen.queryByText("Recommended")).not.toBeInTheDocument();
-    expect(card("Starter")).not.toHaveAttribute("aria-current");
+    expect(card("loopkit")).not.toHaveAttribute("aria-current");
   });
 });
 
 describe("PricingLadder copy", () => {
-  it("gives Starter an identity frame and honours description overrides", () => {
+  it("honours description overrides", () => {
     render(
-      <PricingLadder
-        catalog={CATALOG}
-        descriptions={{ qkit: "Queue and order.", starter: "Custom starter." }}
-      />,
+      <PricingLadder catalog={CATALOG} descriptions={{ qkit: "Queue and order." }} />,
     );
     expect(within(card("Pro")).getByText("Queue and order.")).toBeInTheDocument();
-    expect(within(card("Starter")).getByText("Custom starter.")).toBeInTheDocument();
+    expect(within(card("Free")).getByText(/order-ready alerts/)).toBeInTheDocument();
   });
 
-  it("uses the default Starter description", () => {
-    render(<PricingLadder catalog={CATALOG} />);
-    expect(
-      within(card("Starter")).getByText("For testing the waters as a solo operator."),
-    ).toBeInTheDocument();
+  it("lists what Pro includes and never mentions CSV export", () => {
+    const { container } = render(<PricingLadder catalog={CATALOG} />);
+    expect(within(card("Pro")).getByText(/unlimited items/i)).toBeInTheDocument();
+    expect(within(card("Pro")).getByText(/TV queue screen/)).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/csv/i);
   });
 
   it("renders no percentages, discount copy, strikethrough or em dash", () => {
@@ -179,10 +169,10 @@ describe("PricingLadder options", () => {
   it("renders the Event Pass section from the catalog", () => {
     render(<PricingLadder catalog={CATALOG} />);
     const pass = screen.getByRole("region", { name: "Event Pass" });
-    expect(pass).toHaveTextContent("minimum of S$14");
-    expect(pass).toHaveTextContent("15c per cup");
-    expect(pass).toHaveTextContent("more than S$28");
-    expect(pass).toHaveTextContent("covers 2 days.");
+    expect(pass).toHaveTextContent(
+      "S$14 per event, up to 3 days in a row, bought before the event",
+    );
+    expect(pass).not.toHaveTextContent(/per cup|minimum/);
   });
 
   it("hides the Event Pass when showEventPass is false", () => {
@@ -190,15 +180,15 @@ describe("PricingLadder options", () => {
     expect(screen.queryByText("Event Pass")).not.toBeInTheDocument();
   });
 
-  it("renders the pilot notice by default", () => {
-    render(<PricingLadder catalog={CATALOG} />);
-    expect(screen.getByRole("note")).toHaveTextContent(
-      "Merqo is free during the pilot. These prices apply only if paid plans are introduced, and you'd get at least 30 days' notice first.",
-    );
+  it("renders no notice or pilot copy by default", () => {
+    const { container } = render(<PricingLadder catalog={CATALOG} />);
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/pilot/i);
   });
 
-  it("places the pilot notice before the plan list", () => {
-    render(<PricingLadder catalog={CATALOG} />);
+  it("renders the notice before the plan list", () => {
+    render(<PricingLadder catalog={CATALOG} notice="Prices from 1 Jan." />);
+    expect(screen.getByRole("note")).toHaveTextContent("Prices from 1 Jan.");
     const note = screen.getByRole("note");
     const list = screen.getByRole("list");
     expect(
@@ -206,14 +196,35 @@ describe("PricingLadder options", () => {
     ).toBeTruthy();
   });
 
-  it("omits the pilot notice when showPilotNotice is false", () => {
-    render(<PricingLadder catalog={CATALOG} showPilotNotice={false} />);
-    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+  it("keeps the notice when the Event Pass is hidden", () => {
+    render(<PricingLadder catalog={CATALOG} notice="Heads up" showEventPass={false} />);
+    expect(screen.getByRole("note")).toBeInTheDocument();
   });
 
-  it("keeps the pilot notice when the Event Pass is hidden", () => {
-    render(<PricingLadder catalog={CATALOG} showEventPass={false} />);
-    expect(screen.getByRole("note")).toBeInTheDocument();
+  const FOUNDERS = { spotsLeft: 12, total: 50, monthlyCents: 1490, annualCents: 14900 };
+
+  it("renders the founders block below the plans, leaving the Pro price alone", () => {
+    const { container } = render(<PricingLadder catalog={CATALOG} founders={FOUNDERS} />);
+    const block = screen.getByRole("region", { name: "Founders offer" });
+    expect(block).toHaveTextContent("Founders: 12 of 50 spots left");
+    expect(block).toHaveTextContent(
+      "Pro at S$14.90/mo or S$149/yr, locked in for as long as you stay subscribed.",
+    );
+    expect(card("Pro")).toHaveTextContent("S$19.90 a month");
+    expect(card("Pro")).not.toHaveTextContent("S$14.90");
+    expect(container.querySelector("s, del, strike")).toBeNull();
+    expect(
+      screen.getByRole("list").compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("hides the founders block when no spots are left or it is omitted", () => {
+    const { rerender } = render(
+      <PricingLadder catalog={CATALOG} founders={{ ...FOUNDERS, spotsLeft: 0 }} />,
+    );
+    expect(screen.queryByText(/Founders/)).not.toBeInTheDocument();
+    rerender(<PricingLadder catalog={CATALOG} />);
+    expect(screen.queryByText(/Founders/)).not.toBeInTheDocument();
   });
 
   it("filters by slugs and keeps catalog order", () => {
@@ -224,7 +235,7 @@ describe("PricingLadder options", () => {
 
   it("calls renderAction once per rendered plan", () => {
     const renderAction = vi.fn((p: CatalogPlan) => <button>{`Pick ${p.slug}`}</button>);
-    render(<PricingLadder catalog={CATALOG} slugs={["qkit", "starter"]} renderAction={renderAction} />);
+    render(<PricingLadder catalog={CATALOG} slugs={["qkit", "free"]} renderAction={renderAction} />);
     expect(renderAction).toHaveBeenCalledTimes(2);
     expect(within(card("Pro")).getByRole("button", { name: "Pick qkit" })).toBeInTheDocument();
   });

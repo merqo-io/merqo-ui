@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.63.0"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.64.0"
 }
 ```
 
@@ -256,9 +256,9 @@ ReactNode) => ReactNode` overrides the default `<section>` shell entirely
   checked) is a Tab stop; Left/Right/Up/Down move focus and selection
   between pills, wrapping at the ends, and Home/End jump to the first/last
   pill.
-- `tierLabel(tier)` — maps a raw plan tier (`free`, `starter`, `pro`, `qkit`;
-  case-insensitive) to its display label ("Free", "Starter", "Pro", "Pro");
-  other values are capitalised. `AccountMenu` applies it to `vendor.tier`.
+- `tierLabel(tier)` — maps a raw plan tier (`free`, `pro`, `qkit`, `paid`;
+  case-insensitive) to its display label ("Free", "Pro", "Pro", "Pro"); the
+  retired `starter` also reads "Pro"; other values are capitalised. `AccountMenu` applies it to `vendor.tier`.
   `AccountMenu`'s `extraLink` also takes an optional `icon` component
   (rendered at `size-4`) and `placement: "top"` to list it first.
 - `AccountMenu` — the avatar dropdown alone (Profile, optional kit-local
@@ -485,7 +485,11 @@ Promise<void>`. Picks the tour whose `route` most specifically matches
   failure (network error, timeout, non-2xx, invalid JSON, unexpected shape)
   and never throws. Defaults: `next: { revalidate: 300 }` and a 5 s abort
   signal; keys in `init` override them. `formatCatalogPrice(cents)` formats
-  `1600` as `S$16`, `1333` as `S$13.33` and `15` as `15c`. No `"use client"`;
+  `1600` as `S$16`, `1333` as `S$13.33` and `15` as `15c`. The catalog's
+  `event_pass` is `{ price_cents, days }` (a flat price for up to `days`
+  consecutive days); the parser also accepts the legacy per-cup shape
+  (`per_cup_cents`, `min_cents`, `cap_cents`, `days`) and maps
+  `price_cents = min_cents`, preferring `price_cents` when both are present. No `"use client"`;
   call it from a Server Component.
 - `PricingLadder` (since v0.39.0) — renders a `PlanCatalog` as a ladder of
   plan cards plus a separate Event Pass section, all with `rounded-lg`
@@ -493,15 +497,17 @@ Promise<void>`. Picks the tour whose `route` most specifically matches
   billing toggle, and every amount comes from the catalog. Props:
   `catalog` (required); `highlight?: "qkit" | "all_access"` (default
   `"qkit"`; the emphasised card carries a "Recommended" label and
-  `aria-current`; falls back to the other option when absent; Starter is
-  never highlighted); `slugs?: string[]` (filter, catalog order kept);
-  `descriptions?: Partial<Record<string, ReactNode>>` (per-slug override;
-  `starter` defaults to an identity-framed line); `renderAction?: (plan) =>
+  `aria-current`; falls back to the other option when absent);
+  `slugs?: string[]` (filter, catalog order kept);
+  `descriptions?: Partial<Record<string, ReactNode>>` (per-slug override; free
+  and paid plans default to a line listing what they include); `renderAction?: (plan) =>
   ReactNode` (the CTA in each card); `showEventPass?: boolean` (default
-  `true`); `showPilotNotice?: boolean` (default `true`; a `role="note"`
-  paragraph above the ladder saying Merqo is free during the pilot, the
-  prices apply only if paid plans are introduced, and at least 30 days'
-  notice is given first). A plan with a zero monthly price shows "Free" and no annual line.
+  `true`); `notice?: ReactNode` (a `role="note"` block above the ladder; nothing
+  renders when omitted); `founders?: { spotsLeft, total, monthlyCents,
+  annualCents }` (a separate block below the plans reading "Founders:
+  {spotsLeft} of {total} spots left" with the locked-in Pro prices, shown only
+  while `spotsLeft > 0`; the Pro card keeps its regular price). The Event Pass
+  line reads "S$14 per event, up to 3 days in a row, bought before the event". A plan with a zero monthly price shows "Free" and no annual line.
   Annual prices are plain amounts, never discounts. Replaces `PricingForm`,
   which was removed in v0.39.0.
 
@@ -515,7 +521,7 @@ Promise<void>`. Picks the tour whose `route` most specifically matches
     return (
       <PricingLadder
         catalog={catalog}
-        slugs={["free", "starter", "qkit", "all_access"]}
+        slugs={["free", "qkit", "all_access"]}
         renderAction={(plan) => <ChoosePlanButton slug={plan.slug} />}
       />
     );
@@ -885,8 +891,8 @@ routine, irreversible and high-stakes actions.
 - `EmptyState` also takes `primaryAction` and `secondaryAction`, rendered
   in order when `actions` is not set.
 - `TierChip({tier, className?})` — plan badge for `AccountMenu`/`DashboardNav`
-  `tierBadge`, labelled by `tierLabel(tier)`: muted for free, primary tint
-  for starter, filled for any paid tier. The label is `text-xs` medium (no
+  `tierBadge`, labelled by `tierLabel(tier)`: muted for free, filled for any
+  paid tier. The label is `text-xs` medium (no
   uppercase, mono or tracking) so it stays readable at small sizes.
 - `AccountMenu` draws a rule only under the identity label, before Theme and
   before Sign out; the top extra link and "Switch products" no longer get a
@@ -1599,8 +1605,9 @@ whatever the server or browser zone.
   letter.
 - `@merqo/ui/contracts`: `ENTITLEMENT_TIERS`, `entitlementTierSchema` (zod),
   `EntitlementTier` and `ENTITLEMENT_TIER_LABELS` for the wire enum
-  `free | starter | qkit | paid`. `qkit` and `paid` both display as "Pro"
-  (`tierLabel` agrees). stockkit's `free`/`pro` maps to wire `free`/`paid`.
+  `free | qkit | paid`. `qkit` and `paid` both display as "Pro"
+  (`tierLabel` agrees). The schema still accepts the retired `starter` and
+  normalises it to `qkit`. stockkit's `free`/`pro` maps to wire `free`/`paid`.
 
 ## Shared primitives (`@merqo/ui/primitives`)
 

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.64.1] - 2026-11-30
+
 ### Fixed
 
 - `authErrorMessage`: the rate-limit and network message patterns now match whole words, so "corporate limit reached" is no longer classified as `rate_limited` and "download failed" no longer as `network`.

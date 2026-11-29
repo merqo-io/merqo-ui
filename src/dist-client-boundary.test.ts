@@ -11,9 +11,23 @@ const HOOK =
   /\b(?:React\.)?use(?:State|Effect|LayoutEffect|Reducer|Ref|Callback|Memo|Context|Transition|DeferredValue|SyncExternalStore|Id)\b/;
 const DIRECTIVE = /^\s*(["'])use client\1/;
 
-// Runs against the built output, so it only means something after `pnpm build`
-// (CI builds before testing).
+// Runs against the built output, so it only means something after `pnpm build`.
+// Locally it skips without a build; in CI a missing build is a failure so the
+// guard can never pass by not running.
 const built = existsSync(join(DIST, "timestamp.js"));
+
+// Server-safe modules: a "use client" anywhere in their import graph would turn
+// their plain functions into client references for Server Components.
+const SERVER_SAFE_ENTRIES = [
+  "tier-label.js",
+  "plan-catalog.js",
+  "contracts.js",
+  "money.js",
+  "time.js",
+  "auth-error-message.js",
+  "legal.js",
+  "pricing-ladder.js",
+];
 
 function reachable(entry: string): string[] {
   const seen = new Set<string>();
@@ -29,7 +43,18 @@ function reachable(entry: string): string[] {
   return [...seen];
 }
 
+it("has a built dist when running in CI", () => {
+  if (process.env.CI) expect(built).toBe(true);
+});
+
 describe.skipIf(!built)("built dist client boundaries", () => {
+  it.each(SERVER_SAFE_ENTRIES)("%s never reaches a use client module", (entry) => {
+    const clientModules = reachable(entry).filter((n) =>
+      DIRECTIVE.test(readFileSync(join(DIST, n), "utf8")),
+    );
+    expect(clientModules).toEqual([]);
+  });
+
   it("every shared chunk that uses React hooks carries use client", () => {
     const offenders = readdirSync(DIST)
       .filter((n) => /^chunk-.*\.js$/.test(n))

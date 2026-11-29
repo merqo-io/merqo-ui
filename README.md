@@ -500,8 +500,7 @@ Promise<void>`. Picks the tour whose `route` most specifically matches
   `aria-current`; falls back to the other option when absent);
   `slugs?: string[]` (filter, catalog order kept);
   `descriptions?: Partial<Record<string, ReactNode>>` (per-slug override; free
-  and paid plans default to a line listing what they include, never CSV
-  export); `renderAction?: (plan) =>
+  and paid plans default to a line listing what they include); `renderAction?: (plan) =>
   ReactNode` (the CTA in each card); `showEventPass?: boolean` (default
   `true`); `notice?: ReactNode` (a `role="note"` block above the ladder; nothing
   renders when omitted); `founders?: { spotsLeft, total, monthlyCents,

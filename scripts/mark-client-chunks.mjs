@@ -9,7 +9,8 @@ import { fileURLToPath } from "node:url";
 
 const HOOK =
   /\b(?:React\.)?use(?:State|Effect|LayoutEffect|Reducer|Ref|Callback|Memo|Context|Transition|DeferredValue|SyncExternalStore|Id)\b/;
-const DIRECTIVE = /^\s*(["'])use client\1/;
+const LEADING_TRIVIA = /^(?:\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/)+/;
+const DIRECTIVE = /^(["'])use client\1/;
 
 export function markClientChunks(dist = "dist") {
   const marked = [];
@@ -17,7 +18,7 @@ export function markClientChunks(dist = "dist") {
     if (!/^chunk-.*\.js$/.test(name)) continue;
     const file = join(dist, name);
     const source = readFileSync(file, "utf8");
-    if (DIRECTIVE.test(source) || !HOOK.test(source)) continue;
+    if (DIRECTIVE.test(source.replace(LEADING_TRIVIA, "")) || !HOOK.test(source)) continue;
     writeFileSync(file, `"use client";\n${source}`);
     marked.push(name);
   }
@@ -25,5 +26,7 @@ export function markClientChunks(dist = "dist") {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  console.log(`mark-client-chunks: ${markClientChunks().length} chunk(s) marked`);
+  const marked = markClientChunks();
+  console.log(`mark-client-chunks: ${marked.length} chunk(s) marked`);
+  for (const name of marked) console.log(`  ${name}`);
 }

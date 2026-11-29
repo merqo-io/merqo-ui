@@ -70,7 +70,7 @@ const RULES: Rule[] = [
     kind: "rate_limited",
     codes: ["over_request_rate_limit", "over_email_send_rate_limit"],
     status: 429,
-    message: /rate limit|too many requests|security purposes/i,
+    message: /\brate limit|\btoo many requests|\bsecurity purposes/i,
   },
   {
     kind: "mfa_code",
@@ -80,7 +80,7 @@ const RULES: Rule[] = [
   {
     kind: "network",
     name: "AuthRetryableFetchError",
-    message: /failed to fetch|networkerror|network request failed|load failed/i,
+    message: /\bfailed to fetch|\bnetworkerror|\bnetwork request failed|\bload failed/i,
   },
 ];
 

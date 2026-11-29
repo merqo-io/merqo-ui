@@ -46,7 +46,13 @@ const BY_MESSAGE: Array<[string, AuthErrorKind]> = [
   ["TOTP code is invalid", "mfa_code"],
 ];
 
+const NOT_CLASSIFIED = ["Corporate limit reached", "Download failed"];
+
 describe("authErrorKind", () => {
+  it.each(NOT_CLASSIFIED)("does not match %s inside a longer word", (message) => {
+    expect(authErrorKind({ message })).toBeNull();
+  });
+
   it.each(BY_CODE)("matches code %s", (code, kind) => {
     expect(authErrorKind({ code, message: "irrelevant" })).toBe(kind);
   });

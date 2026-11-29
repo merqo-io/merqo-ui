@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `authErrorMessage`: the rate-limit and network message patterns now match whole words, so "corporate limit reached" is no longer classified as `rate_limited` and "download failed" no longer as `network`.
+
 ## [0.64.0] - 2026-11-30
 
 ### Changed (breaking for PricingLadder and EventPass consumers)

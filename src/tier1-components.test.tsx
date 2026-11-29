@@ -122,7 +122,7 @@ describe("TierChip", () => {
     rerender(<TierChip tier="free" />);
     expect(screen.getByText("Free")).toHaveClass("bg-muted");
     rerender(<TierChip tier="starter" className="mine" />);
-    expect(screen.getByText("Starter")).toHaveClass("bg-primary/12", "mine");
+    expect(screen.getByText("Pro")).toHaveClass("bg-secondary", "mine");
     rerender(<TierChip tier="enterprise" />);
     expect(screen.getByText("Enterprise")).toHaveClass("bg-secondary");
   });

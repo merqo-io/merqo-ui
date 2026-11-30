@@ -14,7 +14,7 @@ export function ClosingCall({
   return (
     <div className="grid gap-8 border-t-[1.5px] border-dashed border-border py-12 md:grid-cols-[5fr_7fr] md:gap-10">
       <div>
-        <h2 className="font-display text-balance text-2xl font-semibold leading-[1.1] sm:text-4xl">
+        <h2 className="font-display text-balance text-2xl font-semibold leading-[1.1] sm:text-3xl">
           {heading}
         </h2>
         <p className="mt-3 max-w-[36ch] font-semibold text-foreground">

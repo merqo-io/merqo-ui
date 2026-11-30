@@ -44,7 +44,7 @@ describe("LegalDocument", () => {
     expect(heading.tagName).toBe("H1");
     expect(heading.id).toBe("merqo-vendor-terms-of-service");
     expect(heading.className).toContain("font-display");
-    expect(heading.className).toContain("text-2xl");
+    expect(heading.className).toContain("text-xl");
   });
 
   it("renders the end-customer notice", () => {

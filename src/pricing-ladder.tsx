@@ -98,10 +98,10 @@ export function PricingLadder({
               </div>
               <div>
                 {isFree ? (
-                  <p className="text-2xl font-bold">Free</p>
+                  <p className="text-xl font-bold">Free</p>
                 ) : (
                   <>
-                    <p className="text-2xl font-bold tabular-nums">
+                    <p className="text-xl font-bold tabular-nums">
                       {formatCatalogPrice(plan.monthly_cents)}
                       <span className="text-sm font-normal text-muted-foreground">
                         {" a month"}

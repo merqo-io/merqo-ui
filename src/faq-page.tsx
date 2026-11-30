@@ -61,7 +61,7 @@ export function FaqPage({
 
   return (
     <div className={cn("mx-auto max-w-2xl px-5 py-16 sm:py-20", className)}>
-      <h1 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
+      <h1 className="font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
         {title}
       </h1>
       {intro ? (
@@ -74,7 +74,7 @@ export function FaqPage({
           className="mt-12 scroll-mt-24"
         >
           {group.heading ? (
-            <h2 className="mb-4 font-display text-xl font-bold tracking-tight">
+            <h2 className="mb-4 font-display text-lg font-bold tracking-tight">
               {group.heading}
             </h2>
           ) : null}

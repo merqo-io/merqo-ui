@@ -5,7 +5,7 @@ import * as React from "react";
 import { ElevatedCard } from "./elevated-card";
 import { InfoTooltip } from "./info-tooltip";
 import { cn } from "./lib/utils";
-import { EYEBROW, GROUP, SECTION_TITLE } from "./recipes";
+import { EYEBROW, GROUP, BLOCK_TITLE } from "./recipes";
 
 export interface SectionProps {
   /** Optional; omit for a heading that needs no pictogram. */
@@ -64,7 +64,7 @@ export function Section({
               </span>
             ) : null}
             <div className="flex items-center gap-1.5">
-              <h3 className={SECTION_TITLE}>{title}</h3>
+              <h3 className={BLOCK_TITLE}>{title}</h3>
               {tooltip ? (
                 <InfoTooltip content={tooltip} ariaLabel={`More about ${title}`} />
               ) : null}

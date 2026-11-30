@@ -56,7 +56,7 @@ export function Faq({ items, id, eyebrow, title, className }: FaqProps): React.R
                 </span>
                 <span
                   aria-hidden="true"
-                  className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border border-border text-lg leading-none text-muted-foreground transition-transform duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none group-open:rotate-45 group-open:duration-250"
+                  className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border border-border text-base leading-none text-muted-foreground transition-transform duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none group-open:rotate-45 group-open:duration-250"
                 >
                   +
                 </span>

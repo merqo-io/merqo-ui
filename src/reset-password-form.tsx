@@ -80,7 +80,7 @@ function PanelHeading({ children }: { children: React.ReactNode }) {
     <h2
       ref={ref}
       tabIndex={-1}
-      className="font-display text-2xl font-bold tracking-tight outline-none"
+      className="font-display text-lg font-bold tracking-tight outline-none"
     >
       {children}
     </h2>
@@ -143,7 +143,7 @@ function validate(
 function FormHeader({ title, subtitle }: { title?: string; subtitle?: string }) {
   return (
     <>
-      {title ? <h2 className="font-display text-2xl font-bold tracking-tight">{title}</h2> : null}
+      {title ? <h2 className="font-display text-lg font-bold tracking-tight">{title}</h2> : null}
       {subtitle ? <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p> : null}
     </>
   );

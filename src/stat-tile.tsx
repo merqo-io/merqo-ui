@@ -124,7 +124,7 @@ export function StatTile({
     <div className="flex items-baseline gap-2">
       <p
         className={cn(
-          "min-w-0 break-words text-2xl font-bold leading-none tabular-nums",
+          "min-w-0 break-words text-xl font-bold leading-none tabular-nums",
           valueClassName,
         )}
       >
@@ -135,7 +135,7 @@ export function StatTile({
   ) : (
     <p
       className={cn(
-        "min-w-0 break-words text-2xl font-bold leading-none tabular-nums",
+        "min-w-0 break-words text-xl font-bold leading-none tabular-nums",
         valueClassName,
       )}
     >

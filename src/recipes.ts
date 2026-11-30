@@ -1,3 +1,5 @@
+import { TYPE } from "./typography";
+
 // Class recipes shared by the structural components so every kit gets the same
 // card shape and type hierarchy from its own tokens. Private: not exported from
 // the package. Each constant says when to use it; pick by hierarchy, not looks.
@@ -10,25 +12,26 @@ export const SURFACE =
 // A box inside a page or inside a standalone surface, usually repeated.
 export const GROUP = "rounded-xl border bg-card text-card-foreground";
 
-// The small sentence-case label for fields, badges, column headings and
-// card-level kickers. Quiet by design: weight and colour carry it, not caps.
-export const LABEL = "text-sm font-medium text-muted-foreground";
+// The small sentence-case label for form fields and card-level kickers. Quiet
+// by design: weight and colour carry it, not caps. Badges, chips and column
+// headings use the smaller TYPE.caption instead.
+export const LABEL = `${TYPE.label} text-muted-foreground`;
 
 // The uppercase tracked label above a page-level section title. Only page
 // sections (Section, PageHeader, Faq) use it; anywhere else use LABEL.
 export const EYEBROW =
-  "text-xs font-semibold uppercase tracking-wider text-muted-foreground";
+  `${TYPE.caption} font-semibold uppercase tracking-wider text-muted-foreground`;
 
 // The single h1 that names a page.
 export const PAGE_TITLE =
-  "font-display text-3xl font-bold tracking-tight text-balance break-words";
+  `font-display ${TYPE.pageTitle} font-bold tracking-tight text-balance break-words`;
 
 // The title of a standalone card or panel.
 export const CARD_TITLE =
-  "font-display text-2xl font-bold tracking-tight text-balance";
+  `font-display ${TYPE.cardTitle} font-bold tracking-tight text-balance`;
 
 // The title of a block inside a page or card.
-export const SECTION_TITLE = "text-base font-semibold";
+export const BLOCK_TITLE = `${TYPE.blockTitle} font-semibold`;
 
 // Motion tokens. One ease-out curve; the duration says what kind of change it
 // is. FEEDBACK answers a press or hover, STATE is a control changing state,

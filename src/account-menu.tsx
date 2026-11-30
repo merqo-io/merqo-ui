@@ -23,6 +23,8 @@ import { HelpSheet, type SupportRequest } from "./help-sheet";
 import { isRedirectError } from "./redirect-error";
 import { tierLabel } from "./tier-label";
 import { useAsyncAction } from "./use-async-action";
+import { useScreenScale } from "./use-screen-scale";
+import { cn } from "./lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -105,6 +107,53 @@ export interface AccountMenuProps {
    * navigates the page, so there's nothing to fix there.
    */
   LinkComponent?: React.ComponentType<AccountMenuLinkProps>;
+  /** `localStorage` key for the text size choice (e.g. `"qkit:scale:board"`).
+   * When set, the menu shows a "Text size" row and applies the saved scale to
+   * the root font size even while the menu is closed. Omit to hide the row. */
+  textSizeKey?: string;
+}
+
+type TextSizeState = ReturnType<typeof useScreenScale>;
+
+// Menu items, not plain buttons, so arrow keys reach them; onSelect prevents
+// the menu from closing so the vendor can step through sizes.
+function TextSizeRow({ state }: { state: TextSizeState }) {
+  const stay = (action: () => void) => (event: Event) => {
+    event.preventDefault();
+    action();
+  };
+  const item = "min-w-11 justify-center px-3 pointer-coarse:min-h-11";
+  return (
+    <div role="group" aria-label="Text size" className="flex items-center justify-between gap-2 px-2 py-1">
+      <span className="text-sm">Text size</span>
+      <div className="flex items-center gap-1">
+        <DropdownMenuItem
+          className={cn(item, MENU_PRESS)}
+          disabled={!state.canDecrease}
+          aria-label="Smaller text"
+          onSelect={stay(state.decrease)}
+        >
+          A-
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className={cn(item, MENU_PRESS, "tabular-nums")}
+          disabled={state.percent === 100}
+          aria-label="Reset text size"
+          onSelect={stay(state.reset)}
+        >
+          {state.percent}%
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className={cn(item, MENU_PRESS)}
+          disabled={!state.canIncrease}
+          aria-label="Larger text"
+          onSelect={stay(state.increase)}
+        >
+          A+
+        </DropdownMenuItem>
+      </div>
+    </div>
+  );
 }
 
 const DEFAULT_SIGN_OUT_ERROR =
@@ -175,7 +224,23 @@ function ExtraLinkItem({
   );
 }
 
-export function AccountMenu({
+// The hook lives here, outside the dropdown content, because that content
+// unmounts on close and the hook restores the root font size on unmount.
+function AccountMenuWithTextSize({ textSizeKey, ...props }: AccountMenuProps & { textSizeKey: string }) {
+  const textSize = useScreenScale(textSizeKey);
+  return <AccountMenuBody {...props} textSizeRow={<TextSizeRow state={textSize} />} />;
+}
+
+export function AccountMenu(props: AccountMenuProps) {
+  const { textSizeKey, ...rest } = props;
+  return textSizeKey ? (
+    <AccountMenuWithTextSize {...rest} textSizeKey={textSizeKey} />
+  ) : (
+    <AccountMenuBody {...rest} />
+  );
+}
+
+function AccountMenuBody({
   vendor,
   signOutAction,
   kitLocalSettingsHref,
@@ -193,7 +258,8 @@ export function AccountMenu({
   tierBadge,
   switchKits,
   LinkComponent,
-}: AccountMenuProps) {
+  textSizeRow,
+}: Omit<AccountMenuProps, "textSizeKey"> & { textSizeRow?: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [feedbackOpen, setFeedbackOpen] = React.useState(false);
   const [helpOpen, setHelpOpen] = React.useState(false);
@@ -319,6 +385,8 @@ export function AccountMenu({
               </DropdownMenuRadioGroup>
             </DropdownMenuSubContent>
           </DropdownMenuSub>
+
+          {textSizeRow}
 
           <DropdownMenuSeparator />
 

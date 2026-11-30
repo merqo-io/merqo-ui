@@ -3,7 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Info } from "lucide-react";
 import { Section } from "./section";
-import { EYEBROW, GROUP, SECTION_TITLE } from "./recipes";
+import { EYEBROW, GROUP, BLOCK_TITLE } from "./recipes";
 
 describe("Section", () => {
   it("renders eyebrow, title, and children", () => {
@@ -308,7 +308,7 @@ describe("Section type", () => {
       </Section>,
     );
     expect(screen.getByText("Eyebrow")).toHaveClass(...EYEBROW.split(" "));
-    expect(screen.getByText("Title")).toHaveClass(...SECTION_TITLE.split(" "));
+    expect(screen.getByText("Title")).toHaveClass(...BLOCK_TITLE.split(" "));
   });
 });
 

@@ -15,7 +15,7 @@ export interface AboutMerqoProps {
 export function AboutMerqo({ kitName, className, children }: AboutMerqoProps) {
   return (
     <article className={cn("mx-auto max-w-2xl px-5 py-16 text-sm sm:py-20", className)}>
-      <h1 className="mb-6 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+      <h1 className="mb-6 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
         Why Merqo
       </h1>
 

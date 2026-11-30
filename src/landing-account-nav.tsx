@@ -71,9 +71,11 @@ export function LandingAccountNav<C extends string = string>({
     [supportCategories],
   );
 
+  // LandingNav's right-hand row uses sm:gap-4; the negative margin cancels it
+  // down to the links group's gap-1 so Dashboard reads as a sibling of FAQ and About.
   return (
     <>
-      <Button asChild variant="ghost" size="sm" className="min-h-11 sm:min-h-0">
+      <Button asChild variant="ghost" size="sm" className="min-h-11 sm:min-h-0 sm:-ml-3">
         <Link href={dashboardHref}>Dashboard</Link>
       </Button>
       <AccountMenu

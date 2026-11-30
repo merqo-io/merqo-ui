@@ -340,7 +340,8 @@ ReactNode) => ReactNode` overrides the default `<section>` shell entirely
   />
   ```
 - `LandingAccountNav` (client) — the signed-in end of a landing nav: a
-  "Dashboard" ghost link (44px tall below `sm`) followed by `AccountMenu`
+  "Dashboard" ghost link (44px tall below `sm`; from `sm` up pulled to the
+  nav links' 4px gap) followed by `AccountMenu`
   with Switch products (always on, from `getSwitchKits(kit)`), a Get help
   form, NPS feedback and Sign out. Props: `kit`, `dashboardHref` (required),
   `user: NavUser`, `signOutAction`, `actions: { submitSupport, submitFeedback }`

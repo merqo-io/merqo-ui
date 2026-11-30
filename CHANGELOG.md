@@ -7,6 +7,8 @@
 - `Avatar` and the default `ImageUploader` preview add `decoding="async"` (the preview also `loading="lazy"`) so images do not block rendering. No prop or visual change.
 - `LegalDocument` (and so `LegalPage`) now renders on the server: its Back button moved into a small internal client module, so react-markdown, remark-gfm and the legal text no longer enter kit client bundles. No visible change.
 
+- Build: an import of a `"use client"` module from another entry now stays an import of that module's own dist file instead of a directive-less shared chunk, so Server Components see the real client boundary. This changes the built imports of `DataTable`, `Timestamp` and `@merqo/ui/primitives`; exports and behaviour are unchanged.
+
 ## [0.65.0] - 2026-11-30
 
 ### Added

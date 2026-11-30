@@ -157,6 +157,25 @@ const posix = (file: string) => file.replace(/\\/g, "/");
 // Server Component renderer treats as server code. Keeping that import a real
 // import of the client module's own entry file makes the boundary the renderer
 // sees match the source.
+//
+// Limitation: only an importer that is itself an ENTRIES source is rewritten,
+// and only toward another ENTRIES source. Today the one client source outside
+// ENTRIES is src/sheet-shell.tsx, reached only through client entries
+// (feedback-sheet, help-sheet), so nothing server-side passes through it.
+const hasDirective = (source: string) => {
+  let rest = source.charCodeAt(0) === 0xfeff ? source.slice(1) : source;
+  for (;;) {
+    rest = rest.trimStart();
+    let closer: string | null = null;
+    if (rest.startsWith("//")) closer = "\n";
+    else if (rest.startsWith("/*")) closer = "*/";
+    if (closer === null) break;
+    const end = rest.indexOf(closer);
+    rest = end === -1 ? "" : rest.slice(end + closer.length);
+  }
+  return rest.startsWith('"use client"') || rest.startsWith("'use client'");
+};
+
 const clientBoundaryPlugin = {
   name: "client-boundary",
   setup(build: {
@@ -180,7 +199,7 @@ const clientBoundaryPlugin = {
       );
       const name = file === undefined ? undefined : nameBySource.get(file);
       if (file === undefined || name === undefined || name === importerName) return undefined;
-      if (!readFileSync(file, "utf-8").startsWith('"use client"')) return undefined;
+      if (!hasDirective(readFileSync(file, "utf-8"))) return undefined;
       const relative = path.posix.relative(path.posix.dirname(`/${importerName}`), `/${name}.js`);
       return { path: relative.startsWith(".") ? relative : `./${relative}`, external: true };
     });

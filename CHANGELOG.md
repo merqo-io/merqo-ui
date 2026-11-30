@@ -4,6 +4,7 @@
 
 ### Changed
 
+- **Breaking:** `fetchPlanCatalog` accepts only the flat `event_pass` shape `{ price_cents, days }`. The retired per-cup shape (`per_cup_cents`, `min_cents`, `cap_cents`) is no longer mapped, and a catalog carrying it resolves to `null`.
 - `Avatar` and the default `ImageUploader` preview add `decoding="async"` (the preview also `loading="lazy"`) so images do not block rendering. No prop or visual change.
 - `LegalDocument` (and so `LegalPage`) now renders on the server: its Back button moved into a small internal client module, so react-markdown, remark-gfm and the legal text no longer enter kit client bundles. No visible change.
 

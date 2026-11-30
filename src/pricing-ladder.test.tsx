@@ -201,32 +201,6 @@ describe("PricingLadder options", () => {
     expect(screen.getByRole("note")).toBeInTheDocument();
   });
 
-  const FOUNDERS = { spotsLeft: 12, total: 50, monthlyCents: 1490, annualCents: 14900 };
-
-  it("renders the founders block below the plans, leaving the Pro price alone", () => {
-    const { container } = render(<PricingLadder catalog={CATALOG} founders={FOUNDERS} />);
-    const block = screen.getByRole("region", { name: "Founders offer" });
-    expect(block).toHaveTextContent("Founders: 12 of 50 spots left");
-    expect(block).toHaveTextContent(
-      "Pro at S$14.90/mo or S$149/yr, locked in for as long as you stay subscribed.",
-    );
-    expect(card("Pro")).toHaveTextContent("S$19.90 a month");
-    expect(card("Pro")).not.toHaveTextContent("S$14.90");
-    expect(container.querySelector("s, del, strike")).toBeNull();
-    expect(
-      screen.getByRole("list").compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-  });
-
-  it("hides the founders block when no spots are left or it is omitted", () => {
-    const { rerender } = render(
-      <PricingLadder catalog={CATALOG} founders={{ ...FOUNDERS, spotsLeft: 0 }} />,
-    );
-    expect(screen.queryByText(/Founders/)).not.toBeInTheDocument();
-    rerender(<PricingLadder catalog={CATALOG} />);
-    expect(screen.queryByText(/Founders/)).not.toBeInTheDocument();
-  });
-
   it("filters by slugs and keeps catalog order", () => {
     render(<PricingLadder catalog={CATALOG} slugs={["qkit", "free"]} />);
     const names = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
@@ -266,5 +240,28 @@ describe("PricingLadder long names", () => {
     expect(name).toHaveClass("min-w-0", "break-words");
     expect(name.parentElement).toHaveClass("flex-wrap");
     expect(screen.getByText("Recommended")).toHaveClass("shrink-0");
+  });
+});
+
+describe("PricingLadder founders spots", () => {
+  const withFounders: PlanCatalog = {
+    ...CATALOG,
+    founders: { cap: 20, spots_left: 19, closes_at: null, open: true },
+  };
+
+  it("shows the block on the Pro card, outside the price", () => {
+    render(<PricingLadder catalog={withFounders} />);
+    const pro = screen.getByRole("heading", { name: "Pro" }).closest("li");
+    expect(pro).not.toBeNull();
+    const card = within(pro as HTMLElement);
+    const spots = card.getByText("19 of 20 spots left");
+    expect(spots.closest("p")?.textContent).not.toContain("S$");
+    expect(card.getByText("S$19.90").closest("del, s")).toBeNull();
+    expect(screen.getAllByText("19 of 20 spots left")).toHaveLength(1);
+  });
+
+  it("hides the block when showFounders is false", () => {
+    render(<PricingLadder catalog={withFounders} showFounders={false} />);
+    expect(screen.queryByText("19 of 20 spots left")).toBeNull();
   });
 });

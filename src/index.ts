@@ -52,13 +52,20 @@ export type { DashboardToursProps, TourDefinition } from "./dashboard-tours";
 export { KIT_FAMILY, getSwitchKits } from "./kit-family";
 export type { KitFamilyMember } from "./kit-family";
 export { PricingLadder } from "./pricing-ladder";
-export type { PricingLadderProps, FoundersOffer } from "./pricing-ladder";
+export type { PricingLadderProps } from "./pricing-ladder";
 export {
   fetchPlanCatalog,
   formatCatalogPrice,
   planCatalogSchema,
 } from "./plan-catalog";
-export type { PlanCatalog, CatalogPlan, EventPass } from "./plan-catalog";
+export type {
+  PlanCatalog,
+  CatalogPlan,
+  EventPass,
+  CatalogFounders,
+} from "./plan-catalog";
+export { FoundersSpots } from "./founders-spots";
+export type { FoundersSpotsProps } from "./founders-spots";
 export { VendorTelegramSection } from "./vendor-telegram-section";
 export type { VendorTelegramSectionProps } from "./vendor-telegram-section";
 export { AuditLogTable } from "./audit-log-table";

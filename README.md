@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.64.1"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.65.0"
 }
 ```
 
@@ -503,10 +503,8 @@ Promise<void>`. Picks the tour whose `route` most specifically matches
   and paid plans default to a line listing what they include); `renderAction?: (plan) =>
   ReactNode` (the CTA in each card); `showEventPass?: boolean` (default
   `true`); `notice?: ReactNode` (a `role="note"` block above the ladder; nothing
-  renders when omitted); `founders?: { spotsLeft, total, monthlyCents,
-  annualCents }` (a separate block below the plans reading "Founders:
-  {spotsLeft} of {total} spots left" with the locked-in Pro prices, shown only
-  while `spotsLeft > 0`; the Pro card keeps its regular price). The Event Pass
+  renders when omitted); `showFounders?: boolean` (default `true`; renders `FoundersSpots` on the
+  `qkit` card from `catalog.founders`). The Event Pass
   line reads "S$14 per event, up to 3 days in a row, bought before the event". A plan with a zero monthly price shows "Free" and no annual line.
   Annual prices are plain amounts, never discounts. Replaces `PricingForm`,
   which was removed in v0.39.0.
@@ -527,6 +525,14 @@ Promise<void>`. Picks the tour whose `route` most specifically matches
     );
   }
   ```
+
+- `FoundersSpots` (since v0.65.0) — `{ founders, className? }` where `founders`
+  is `PlanCatalog["founders"]`. A small `role="note"` block reading "Founders
+  offer", "{spots_left} of {cap} spots left" and either "Ends d MMM yyyy or when
+  spots run out" (`closes_at`, shown in Asia/Singapore) or "For the first {cap}
+  vendors". Renders nothing when `founders` is missing, `open` is false or
+  `spots_left` is 0. It never shows the founder price. `PricingLadder` renders
+  it on the Pro card automatically.
 
 - `AuditLogTable` — renders a list of audit/activity entries
   (`{id, actor, action, target?, detail?, createdAt}`) as a bordered

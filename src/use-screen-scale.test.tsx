@@ -18,7 +18,7 @@ describe("useScreenScale", () => {
   it("defaults to 1 and leaves the root font size at 100%", () => {
     const { result } = renderHook(() => useScreenScale(BOARD));
     expect(result.current.percent).toBe(100);
-    expect(document.documentElement.style.fontSize).toBe("100%");
+    expect(document.documentElement.style.fontSize).toBe("");
   });
 
   it("steps up and down and applies the root font size", () => {
@@ -111,5 +111,29 @@ describe("useScreenScale", () => {
       window.dispatchEvent(new StorageEvent("storage", { key }));
     });
     expect(result.current.percent).toBe(150);
+  });
+
+  it("leaves a root size set by the page alone at 100%", () => {
+    const key = "test:scale:fresh-" + Math.random();
+    document.documentElement.style.fontSize = "18px";
+    const { unmount } = renderHook(() => useScreenScale(key));
+    expect(document.documentElement.style.fontSize).toBe("18px");
+    unmount();
+    expect(document.documentElement.style.fontSize).toBe("18px");
+  });
+
+  it("removes the size it set when it returns to 100%", () => {
+    const key = "test:scale:fresh-" + Math.random();
+    const { result } = renderHook(() => useScreenScale(key));
+    act(() => result.current.increase());
+    act(() => result.current.reset());
+    expect(document.documentElement.style.fontSize).toBe("");
+  });
+
+  it("does nothing for a null key", () => {
+    const { result } = renderHook(() => useScreenScale(null));
+    act(() => result.current.increase());
+    expect(result.current.percent).toBe(100);
+    expect(document.documentElement.style.fontSize).toBe("");
   });
 });

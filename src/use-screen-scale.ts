@@ -13,7 +13,8 @@ const storedScaleSchema = z
   .transform((raw) => SCREEN_SCALE_STEPS.findIndex((s) => String(s) === raw))
   .refine((index) => index >= 0);
 
-function readIndex(storageKey: string): number {
+function readIndex(storageKey: string | null): number {
+  if (storageKey === null) return DEFAULT_INDEX;
   try {
     const raw = window.localStorage.getItem(storageKey);
     if (raw === null) return DEFAULT_INDEX;
@@ -38,7 +39,8 @@ function subscribe(onChange: () => void): () => void {
 
 // Only holds a choice storage refused, so a blocked-storage tab still obeys
 // the buttons until it reloads.
-function currentIndex(storageKey: string): number {
+function currentIndex(storageKey: string | null): number {
+  if (storageKey === null) return DEFAULT_INDEX;
   return memory.get(storageKey) ?? readIndex(storageKey);
 }
 
@@ -57,10 +59,11 @@ function writeIndex(storageKey: string, index: number): void {
  * `storageKey` so separate screens can differ while browser zoom (shared by the
  * whole site) stays at 100%. Tailwind sizes are rem, which resolve against the
  * root element, so the scale is applied to the root font size while the screen
- * is mounted and restored on unmount. The stored value is read after mount so
+ * is mounted and restored on unmount. At 100% the root is left untouched, so
+ * a page must have one owner of the root size. A `null` key does nothing. The stored value is read after mount so
  * the first render matches the server.
  */
-export function useScreenScale(storageKey: string) {
+export function useScreenScale(storageKey: string | null) {
   const index = useSyncExternalStore(
     subscribe,
     () => currentIndex(storageKey),
@@ -68,6 +71,7 @@ export function useScreenScale(storageKey: string) {
   );
 
   useEffect(() => {
+    if (index === DEFAULT_INDEX) return;
     const root = document.documentElement;
     const previous = root.style.fontSize;
     root.style.fontSize = `${Math.round(SCREEN_SCALE_STEPS[index] * 100)}%`;
@@ -78,6 +82,7 @@ export function useScreenScale(storageKey: string) {
 
   const change = useCallback(
     (next: number) => {
+      if (storageKey === null) return;
       const clamped = Math.min(SCREEN_SCALE_STEPS.length - 1, Math.max(0, next));
       writeIndex(storageKey, clamped);
     },

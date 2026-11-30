@@ -279,6 +279,8 @@ ReactNode) => ReactNode` overrides the default `<section>` shell entirely
   Optional `textSizeKey?: string` (since v0.66.0) adds a "Text size" row (A-, percent
   reset, A+; menu items that keep the menu open) and applies the saved scale to the
   root font size even while the menu is closed. Omit it and the menu is unchanged.
+  A page must have one owner of the root size, so a screen with its own text size
+  control (qkit board and display) should not also mount this row.
   Optional `LinkComponent?: React.ComponentType<{href: string, ...}>` (since
   v0.10.0) renders Profile/Settings/Plan/help-submenu-items/`extraLink`
   through it instead of a plain `<a>` — pass `next/link`'s `Link` in a
@@ -2354,7 +2356,9 @@ test (`src/type-scale.test.ts`) fails on `text-[..px]`, inline px or numeric
   (0.75 to 2). The choice is stored in `localStorage` under the full
   `storageKey` you pass (for example `"qkit:scale:board"`), validated with
   zod, kept in memory when storage throws, synced across tabs, and applied to
-  the root font size while mounted and restored on unmount.
+  the root font size while mounted and restored on unmount. At 100% the hook
+  leaves the root untouched (a kit's own `html { font-size }` wins), and a
+  `null` key does nothing. One owner of the root size per page.
 - `ScreenSizeControl({ storageKey, className? })` renders the `A-`, percent
   reset and `A+` buttons (44px touch targets) over that hook.
 

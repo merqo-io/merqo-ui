@@ -15,6 +15,9 @@ function sources(dir: string): string[] {
 // brand-icon draws a monogram into a fixed-pixel icon image, not page text.
 const PX_FONT_ALLOWLIST = new Set([join("src", "brand-icon.tsx")]);
 
+// Any arbitrary text-[...] is a size unless it names a colour.
+const ARBITRARY_TEXT_SIZE = /text-\[(?!color:)/;
+
 function offending(pattern: RegExp, skip = new Set<string>()): string[] {
   return sources("src")
     .filter((f) => !skip.has(f))
@@ -28,7 +31,14 @@ function offending(pattern: RegExp, skip = new Set<string>()): string[] {
 
 describe("type scale guard", () => {
   it("has no arbitrary text sizes", () => {
-    expect(offending(/text-\[[^\]]*(px|clamp|\d)/)).toEqual([]);
+    expect(offending(ARBITRARY_TEXT_SIZE)).toEqual([]);
+  });
+
+  it("flags px, var() and length: arbitrary sizes but not colours", () => {
+    expect(ARBITRARY_TEXT_SIZE.test('"text-[13px]"')).toBe(true);
+    expect(ARBITRARY_TEXT_SIZE.test('"text-[var(--x)]"')).toBe(true);
+    expect(ARBITRARY_TEXT_SIZE.test('"text-[length:1rem]"')).toBe(true);
+    expect(ARBITRARY_TEXT_SIZE.test('"text-[color:var(--x)]"')).toBe(false);
   });
 
   it("has no inline px or numeric fontSize", () => {

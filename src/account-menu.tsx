@@ -109,7 +109,9 @@ export interface AccountMenuProps {
   LinkComponent?: React.ComponentType<AccountMenuLinkProps>;
   /** `localStorage` key for the text size choice (e.g. `"qkit:scale:board"`).
    * When set, the menu shows a "Text size" row and applies the saved scale to
-   * the root font size even while the menu is closed. Omit to hide the row. */
+   * the root font size even while the menu is closed. Omit to hide the row.
+   * A page must have one owner of the root size: do not also mount another
+   * text size control (such as qkit's board or display) alongside it. */
   textSizeKey?: string;
 }
 
@@ -122,7 +124,7 @@ function TextSizeRow({ state }: { state: TextSizeState }) {
     event.preventDefault();
     action();
   };
-  const item = "min-w-11 justify-center px-3 pointer-coarse:min-h-11";
+  const item = "min-h-11 min-w-11 justify-center px-3";
   return (
     <div role="group" aria-label="Text size" className="flex items-center justify-between gap-2 px-2 py-1">
       <span className="text-sm">Text size</span>
@@ -224,19 +226,12 @@ function ExtraLinkItem({
   );
 }
 
-// The hook lives here, outside the dropdown content, because that content
+// The hook runs here, outside the dropdown content, because that content
 // unmounts on close and the hook restores the root font size on unmount.
-function AccountMenuWithTextSize({ textSizeKey, ...props }: AccountMenuProps & { textSizeKey: string }) {
-  const textSize = useScreenScale(textSizeKey);
-  return <AccountMenuBody {...props} textSizeRow={<TextSizeRow state={textSize} />} />;
-}
-
-export function AccountMenu(props: AccountMenuProps) {
-  const { textSizeKey, ...rest } = props;
-  return textSizeKey ? (
-    <AccountMenuWithTextSize {...rest} textSizeKey={textSizeKey} />
-  ) : (
-    <AccountMenuBody {...rest} />
+export function AccountMenu({ textSizeKey, ...props }: AccountMenuProps) {
+  const textSize = useScreenScale(textSizeKey ?? null);
+  return (
+    <AccountMenuBody {...props} textSizeRow={textSizeKey ? <TextSizeRow state={textSize} /> : null} />
   );
 }
 

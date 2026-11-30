@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.67.0] - 2026-12-01
+
+### Added
+
+- `csvCell`, `toCsv` and `downloadCsv`: CSV escaping with spreadsheet formula-injection guard, CRLF rows, and a UTF-8 BOM download.
+- `useMediaQuery(query)`: SSR-safe `matchMedia` hook.
+- `readStored`, `writeStored`, `removeStored`: JSON storage helpers that never throw.
+
 ## [0.66.0] - 2026-12-01
 
 ### Added

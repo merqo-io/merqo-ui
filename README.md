@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.66.0"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.67.0"
 }
 ```
 
@@ -934,7 +934,11 @@ routine, irreversible and high-stakes actions.
   <LiveRegion message={saved ? "Settings saved" : ""} announceKey={saveCount} />
   ```
 - `downloadBlob(blob, filename)` — plain helper (no `"use client"`, browser only): creates an object URL, clicks a
-  temporary anchor and revokes the URL after 1s. Import it from `@merqo/ui`; there is no `@merqo/ui/download` subpath. Kits keep building their own CSV text.
+  temporary anchor and revokes the URL after 1s. Import it from `@merqo/ui`; there is no `@merqo/ui/download` subpath. 
+- `csvCell(value)` / `toCsv(rows, {eol?="\r\n"})` — CSV escaping: cells with comma, quote or CR/LF are quoted with inner quotes doubled; null/undefined become empty. Strings starting with `= + - @` TAB or CR get a leading `'` (spreadsheet formula injection); numbers are never prefixed, so `-5` stays `-5`.
+- `downloadCsv(filename, rows | csvString)` — `toCsv` plus a UTF-8 BOM (Excel reads non-ASCII), saved through `downloadBlob`.
+- `useMediaQuery(query)` — `matchMedia` as a boolean via `useSyncExternalStore`; `false` on the server and first hydration render.
+- `readStored<T>(key, parse?, storage?)`, `writeStored(key, value, storage?)`, `removeStored(key, storage?)` — JSON over `localStorage` (pass `sessionStorage` to switch). Every access is guarded: blocked storage returns `null` / `false`, never throws. `parse` receives the decoded value and returns `T` or `null` to reject it.
 - `DownloadButton({label?="Download", pendingLabel?, onDownload, onError?, variant?="outline", size?="sm", ...buttonProps})` —
   runs `onDownload` (sync or async), stays disabled with `aria-busy` and a spinner until it settles, and passes a
   rejection to `onError`.

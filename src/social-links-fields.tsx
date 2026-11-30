@@ -2,11 +2,10 @@
 
 import type { ReactElement } from "react";
 import { Input } from "./ui/input";
+import { FORM_LABEL_CLASS } from "./form-field";
 import { Label } from "./ui/label";
 import { SOCIAL_LINK_FIELDS, type SocialLinks } from "./social-icons";
 
-const LABEL_CLASS =
-  "text-xs font-semibold uppercase tracking-wider text-muted-foreground";
 
 const PLACEHOLDERS: Record<keyof SocialLinks, string> = {
   website: "https://your-stall.com",
@@ -44,7 +43,7 @@ export function SocialLinksFields({
         const id = `${idPrefix}-${key}`;
         return (
           <div key={key} className="space-y-2">
-            <Label htmlFor={id} className={LABEL_CLASS}>
+            <Label htmlFor={id} className={FORM_LABEL_CLASS}>
               <span className="inline-flex items-center gap-1.5">
                 <Icon className="size-3.5" />
                 {label}

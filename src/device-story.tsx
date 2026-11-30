@@ -110,7 +110,7 @@ function Device({
     >
       <p
         className={cn(
-          "mb-2.5 text-[11px] font-bold tracking-[0.12em] uppercase transition-colors max-[959px]:hidden",
+          "mb-2.5 text-xs font-bold tracking-[0.12em] uppercase transition-colors max-[959px]:hidden",
           device.lit ? "text-primary" : "text-muted-foreground",
         )}
       >
@@ -244,11 +244,11 @@ export function DeviceStory({
           <p className="font-mono text-xs tracking-[0.14em] text-primary uppercase">
             {eyebrow}
           </p>
-          <h2 className="font-display mt-2.5 text-4xl leading-[1.05] font-semibold text-balance sm:text-5xl">
+          <h2 className="font-display mt-2.5 text-2xl leading-[1.05] font-semibold text-balance sm:text-3xl">
             {heading}
           </h2>
           {intro ? (
-            <p className="mt-4 max-w-xl text-lg text-muted-foreground">
+            <p className="mt-4 max-w-xl text-base text-muted-foreground">
               {intro}
             </p>
           ) : null}
@@ -317,7 +317,7 @@ export function DeviceStory({
                     {d.tabSubtitle ? (
                       <span
                         className={cn(
-                          "text-[12.5px] text-muted-foreground transition-colors",
+                          "text-xs text-muted-foreground transition-colors",
                           d.tabFlash && "font-semibold text-primary",
                         )}
                       >
@@ -380,7 +380,7 @@ export function DeviceStory({
             >
               <p
                 className={cn(
-                  "flex items-center gap-2.5 font-mono text-[12.5px] tracking-[0.1em] uppercase transition-colors",
+                  "flex items-center gap-2.5 font-mono text-xs tracking-[0.1em] uppercase transition-colors",
                   step === s.n ? "text-primary" : "text-muted-foreground",
                 )}
               >
@@ -391,18 +391,18 @@ export function DeviceStory({
               </p>
               <h3
                 className={cn(
-                  "font-display mt-3.5 text-[clamp(24px,2.6vw,34px)] leading-[1.12] font-semibold text-balance transition-colors",
+                  "font-display mt-3.5 text-2xl sm:text-3xl leading-[1.12] font-semibold text-balance transition-colors",
                   step !== s.n && "text-muted-foreground",
                 )}
               >
                 {s.heading}
               </h3>
-              <p className="mt-3 max-w-[30em] text-[17px] text-muted-foreground">
+              <p className="mt-3 max-w-[30em] text-base text-muted-foreground">
                 {s.body}
               </p>
               {s.try ? (
-                <p className="mt-3 max-w-[30em] text-[15px] font-medium">
-                  <span className="mb-1 block font-mono text-[11.5px] font-bold tracking-[0.1em] text-primary uppercase">
+                <p className="mt-3 max-w-[30em] text-sm font-medium">
+                  <span className="mb-1 block font-mono text-xs font-bold tracking-[0.1em] text-primary uppercase">
                     {tryLabel}
                   </span>
                   {s.try}

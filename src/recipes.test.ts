@@ -15,7 +15,7 @@ import {
   POPUP_TRANSITION,
   PRESS,
   REDUCED_MOTION,
-  SECTION_TITLE,
+  BLOCK_TITLE,
   SURFACE,
 } from "./recipes";
 
@@ -39,14 +39,13 @@ describe("recipes", () => {
   });
 
   it("has no responsive step in the page title", () => {
-    expect(PAGE_TITLE).toContain("text-3xl");
-    expect(PAGE_TITLE).not.toContain("sm:text-4xl");
-    expect(CARD_TITLE).toContain("text-2xl");
-    expect(SECTION_TITLE).toContain("text-base");
+    expect(PAGE_TITLE).toContain("text-xl sm:text-2xl");
+    expect(CARD_TITLE).toContain("text-lg");
+    expect(BLOCK_TITLE).toContain("text-base");
   });
 
   it("uses no literal colour, font or radius values", () => {
-    for (const c of [SURFACE, GROUP, EYEBROW, PAGE_TITLE, CARD_TITLE, SECTION_TITLE]) {
+    for (const c of [SURFACE, GROUP, EYEBROW, PAGE_TITLE, CARD_TITLE, BLOCK_TITLE]) {
       expect(c).not.toMatch(/#[0-9a-f]{3,6}|\[/i);
     }
   });

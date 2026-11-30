@@ -112,7 +112,7 @@ function popoverCss(scopeClassName: string): string {
 }
 .driver-popover.${scopeClassName} .driver-popover-title {
   font-family: var(--font-display, var(--font-sans));
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--foreground);
 }
@@ -124,7 +124,7 @@ function popoverCss(scopeClassName: string): string {
 .driver-popover.${scopeClassName} .driver-popover-progress-text {
   color: var(--muted-foreground);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 .driver-popover.${scopeClassName} .driver-popover-close-btn {
   color: var(--muted-foreground);
@@ -140,7 +140,7 @@ function popoverCss(scopeClassName: string): string {
   border: 1px solid var(--border);
   background: var(--card);
   color: var(--foreground);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   font-weight: 500;
   padding: 0.3rem 0.7rem;
   transition: background 0.15s ease;

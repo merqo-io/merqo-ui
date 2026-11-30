@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.65.1"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.66.0"
 }
 ```
 
@@ -276,6 +276,11 @@ ReactNode) => ReactNode` overrides the default `<section>` shell entirely
   `tierBadge?: ReactNode` renders next to the vendor name in the dropdown
   header (only when `vendor.subtitle` is also set). The trigger always
   carries `data-tour="nav-account"` for `DashboardTour` step targeting.
+  Optional `textSizeKey?: string` (since v0.66.0) adds a "Text size" row (A-, percent
+  reset, A+; menu items that keep the menu open) and applies the saved scale to the
+  root font size even while the menu is closed. Omit it and the menu is unchanged.
+  A page must have one owner of the root size, so a screen with its own text size
+  control (qkit board and display) should not also mount this row.
   Optional `LinkComponent?: React.ComponentType<{href: string, ...}>` (since
   v0.10.0) renders Profile/Settings/Plan/help-submenu-items/`extraLink`
   through it instead of a plain `<a>` — pass `next/link`'s `Link` in a
@@ -633,7 +638,7 @@ Promise<void>`. Picks the tour whose `route` most specifically matches
   `back` slot, small-caps eyebrow, display-font h1, muted line
   (`description`, or `children` for the older call style) and a
   right-aligned `action` (below the title on a phone). The title is always
-  `text-3xl`; `responsive` is kept for compatibility and no longer changes it.
+  `text-xl sm:text-2xl`; `responsive` is kept for compatibility and no longer changes it.
 - `SegmentedControl<T extends string>({ariaLabel, options, value, onChange,
   size?, variant?, className?, optionClassName?})` — mutually exclusive
   options as a radiogroup (roving tabindex; arrows, Home and End; disabled
@@ -2310,16 +2315,52 @@ private), all from semantic classes so each kit's own tokens drive the look.
   (so `VendorTelegramSection`), `EmptyState` (dashed) and the `ImageUploader`
   drop zone.
 - **Label** (`text-sm font-medium text-muted-foreground`, sentence case): form
-  field labels, the `AdminShell` badge, `JourneyStep` labels (in `text-primary`),
-  the `StatusCard` kicker and `AuditLogTable` column headings.
+  field labels, `JourneyStep` labels (in `text-primary`) and the `StatusCard`
+  kicker. Badges, chips and `AuditLogTable` column headings use the smaller
+  caption size.
 - **Eyebrow** (`text-xs font-semibold uppercase tracking-wider`): page-level
   section labels only, `Section`, `PageHeader`, `Faq`.
-- **Page title** (`font-display text-3xl font-bold tracking-tight text-balance
-  break-words`): `PageHeader`, `AuthShell`, `Faq`. Every
-  `PageHeader` title is `text-3xl`, responsive or not.
-- **Card title** (`font-display text-2xl font-bold tracking-tight`):
+- **Page title** (`font-display text-xl sm:text-2xl font-bold tracking-tight
+  text-balance break-words`): `PageHeader`, `AuthShell`, `Faq`.
+- **Card title** (`font-display text-lg font-bold tracking-tight`):
   `StatusCard`, `EmptyState`.
-- **Section title** (`text-base font-semibold`): `Section`.
+- **Block title** (`text-base font-semibold`): `Section`.
+
+### Type scale and text size
+
+Every font size in `src` comes from one rem-only scale, one size per role. It
+is exported as `TYPE` (`display`, `pageTitle`, `cardTitle`, `statValue`,
+`blockTitle`, `body`, `label`, `caption`) so kits can use role names.
+
+| Role | Classes | Used for |
+| --- | --- | --- |
+| `display` | `text-2xl sm:text-3xl` | Marketing section headings |
+| `pageTitle` | `text-xl sm:text-2xl` | `PageHeader`, `AuthShell`, `Faq` |
+| `cardTitle` | `text-lg` | `StatusCard`, `EmptyState`, auth form titles, pricing tiers |
+| `statValue` | `text-xl` | `StatTile` values, prices |
+| `blockTitle` | `text-base` | `Section`, sheet and dialog titles, FAQ questions |
+| `body` | `text-sm` | Copy, table cells, menus, buttons, errors |
+| `label` | `text-sm font-medium` | Every form label |
+| `caption` | `text-xs` | Badges, chips, table headers, fine print |
+
+Nothing is smaller than `text-xs`. Inputs, select triggers and the command
+input are `text-base` so iOS does not zoom on focus.
+
+Sizes must be rem, never px: `ScreenSizeControl` and `useScreenScale` change
+the root font size (75% to 200%), and only rem-based sizes follow it. A guard
+test (`src/type-scale.test.ts`) fails on `text-[..px]`, inline px or numeric
+`fontSize`, and sizes below `text-xs`.
+
+- `useScreenScale(storageKey)` returns `{ scale, percent, canDecrease,
+  canIncrease, decrease, increase, reset }`. Steps are `SCREEN_SCALE_STEPS`
+  (0.75 to 2). The choice is stored in `localStorage` under the full
+  `storageKey` you pass (for example `"qkit:scale:board"`), validated with
+  zod, kept in memory when storage throws, synced across tabs, and applied to
+  the root font size while mounted and restored on unmount. At 100% the hook
+  leaves the root untouched (a kit's own `html { font-size }` wins), and a
+  `null` key does nothing. One owner of the root size per page.
+- `ScreenSizeControl({ storageKey, className? })` renders the `A-`, percent
+  reset and `A+` buttons (44px touch targets) over that hook.
 
 ### Motion and elevation
 
@@ -2364,8 +2405,7 @@ Visual changes against earlier releases: the default `Section` card is a flat
 in-page group, `rounded-xl border` with no shadow (was `rounded-lg`; pass
 `surface="elevated"` for the lifted `rounded-2xl` card); `PricingLadder` tiers and `Faq` items are `rounded-xl` (was
 `rounded-lg`); `AuditLogTable` frame is `rounded-xl` (was `rounded-2xl`);
-`EmptyState` title is bold; `PageHeader` title is `text-3xl` (36px to 30px
-when not `responsive`, and no `text-4xl` step when `responsive`); the `Faq` eyebrow is no longer monospace; every
+`EmptyState` title is bold; `PageHeader` title was `text-3xl`; the `Faq` eyebrow is no longer monospace; every
 eyebrow shares one tracking. `className` still overrides.
 
 ## Voice and alignment

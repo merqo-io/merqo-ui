@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [0.66.0] - 2026-12-01
+
+### Added
+
+- `TYPE`: the rem-only type scale as role presets (`display`, `pageTitle`, `cardTitle`, `statValue`, `blockTitle`, `body`, `label`, `caption`).
+- `useScreenScale(storageKey)`, `SCREEN_SCALE_STEPS` and `ScreenSizeControl`, moved from qkit's text size adjuster. The key is a full `storageKey` the kit passes, so existing saved values keep working; buttons are 44px.
+- `AccountMenu` takes optional `textSizeKey`: shows a "Text size" row (A-, percent reset, A+) and keeps the saved scale applied while the menu is closed. Without it the menu is unchanged.
+
+### Changed
+
+- Smaller type: page titles are `text-xl sm:text-2xl` (was `text-3xl`), card titles `text-lg` (was `text-2xl`), `StatTile` values and pricing prices `text-xl` (was `text-2xl`), marketing headings step down one size, legal headings step down one size.
+- Dialog, alert dialog and sheet titles, and FAQ questions, are `text-base` (was `text-lg` or unsized).
+- `LoginForm` and `SocialLinksFields` labels are sentence-case `text-sm font-medium` (were uppercase `text-xs`); select group labels match.
+- `SelectTrigger` and the `CommandInput` are `text-base` so iOS does not zoom on focus.
+- Every px or arbitrary font size is gone (`DeviceStory`, `PhoneFrame`, `PressButton`, `DashboardTour` popover, `GlobalError`); sizes now follow the screen size adjuster.
+- Internal: the `SECTION_TITLE` recipe is `BLOCK_TITLE`.
+
 ## [0.65.1] - 2026-11-30
 
 ### Changed

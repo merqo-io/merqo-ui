@@ -109,14 +109,14 @@ export function PhoneFrame({
         />
         <div
           aria-hidden
-          className="flex h-7 flex-none items-center justify-between px-4 pt-1 text-[10px] font-bold"
+          className="flex h-7 flex-none items-center justify-between px-4 pt-1 text-xs font-bold"
         >
           <span>{statusTime}</span>
           <StatusIcons />
         </div>
         <div className="flex min-h-0 flex-1 flex-col px-3 pb-3">{children}</div>
         {browserBar && (
-          <div className="flex flex-none items-center gap-2 border-t border-border bg-muted px-3 pb-3 pt-2 text-[10px]">
+          <div className="flex flex-none items-center gap-2 border-t border-border bg-muted px-3 pb-3 pt-2 text-xs">
             <span aria-hidden className="font-bold">
               aA
             </span>

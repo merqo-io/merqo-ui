@@ -76,7 +76,7 @@ export function AuthConfirmForm({
       <input type="hidden" name="type" value={type} />
       <input type="hidden" name="next" value={next ?? ""} />
       <div>
-        <h2 className="font-display text-2xl font-bold tracking-tight">{title ?? copy.title}</h2>
+        <h2 className="font-display text-lg font-bold tracking-tight">{title ?? copy.title}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           {body ?? "Press the button below to complete this step."}
         </p>
@@ -98,7 +98,7 @@ export function AuthConfirmInvalid({
 }: AuthConfirmInvalidProps) {
   return (
     <div className={className ?? "space-y-4 text-left"}>
-      <h2 className="font-display text-2xl font-bold tracking-tight">{title}</h2>
+      <h2 className="font-display text-lg font-bold tracking-tight">{title}</h2>
       <p className="text-sm text-muted-foreground">{body}</p>
       <a href={loginHref} className={LINK_CLASS}>
         {loginLabel}

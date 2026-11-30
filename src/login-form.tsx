@@ -9,6 +9,7 @@ import { cn } from "./lib/utils";
 import { Alert, AlertDescription } from "./ui/alert";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
+import { FORM_LABEL_CLASS } from "./form-field";
 import { Label } from "./ui/label";
 import { useShakeOnFailure } from "./lib/shake";
 import { useAsyncAction } from "./use-async-action";
@@ -246,7 +247,7 @@ function ConfirmPanel({
       <h2
         ref={headingRef}
         tabIndex={-1}
-        className="font-display text-2xl font-bold tracking-tight outline-none"
+        className="font-display text-lg font-bold tracking-tight outline-none"
       >
         {title}
       </h2>
@@ -271,7 +272,6 @@ function ConfirmPanel({
 
 const FORGOT_CLASS =
   "inline-flex min-h-11 items-center text-xs font-semibold text-primary underline-offset-4 hover:underline disabled:opacity-50";
-const LABEL_CLASS = "text-xs font-semibold uppercase tracking-wider text-muted-foreground";
 
 function CredentialFields({
   pending,
@@ -311,7 +311,7 @@ function CredentialFields({
     "aria-describedby": invalid ? ERROR_ID : undefined,
   };
   const passwordLabel = (
-    <Label htmlFor="login-password" className={LABEL_CLASS}>
+    <Label htmlFor="login-password" className={FORM_LABEL_CLASS}>
       Password
     </Label>
   );
@@ -321,7 +321,7 @@ function CredentialFields({
     <div ref={fieldsRef} className="space-y-5">
       {!isSignin && signUpFields}
       <div className="space-y-2">
-        <Label htmlFor="login-email" className={LABEL_CLASS}>
+        <Label htmlFor="login-email" className={FORM_LABEL_CLASS}>
           Email
         </Label>
         <Input

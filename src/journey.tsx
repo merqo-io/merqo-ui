@@ -19,7 +19,7 @@ export function Journey({
       id={id}
       className={cn("mx-auto max-w-5xl scroll-mt-20 px-5 py-10", className)}
     >
-      <h2 className="font-display max-w-[30ch] text-balance text-3xl font-semibold leading-[1.08] sm:text-4xl">
+      <h2 className="font-display max-w-[30ch] text-balance text-2xl font-semibold leading-[1.08] sm:text-3xl">
         {title}
       </h2>
       {children}

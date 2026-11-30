@@ -122,10 +122,10 @@ export function GlobalError({
         }}
       >
         <main style={{ maxWidth: "24rem", textAlign: "left" }}>
-          <h1 style={{ fontSize: "1.5rem", fontWeight: 700, margin: "0 0 0.5rem" }}>{title}</h1>
+          <h1 style={{ fontSize: "1.25rem", fontWeight: 700, margin: "0 0 0.5rem" }}>{title}</h1>
           <p
             style={{
-              fontSize: "0.9rem",
+              fontSize: "0.875rem",
               color: colors.mutedForeground,
               margin: "0 0 1.5rem",
               lineHeight: 1.5,
@@ -142,7 +142,7 @@ export function GlobalError({
               borderRadius: radius,
               background: colors.primary,
               color: colors.primaryForeground,
-              fontSize: "0.9rem",
+              fontSize: "0.875rem",
               fontWeight: 600,
               minHeight: "2.75rem",
               padding: "0.7rem 1.25rem",

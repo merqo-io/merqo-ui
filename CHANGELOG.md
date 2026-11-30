@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `Avatar` and the default `ImageUploader` preview add `decoding="async"` (the preview also `loading="lazy"`) so images do not block rendering. No prop or visual change.
+
 ## [0.65.0] - 2026-11-30
 
 ### Added

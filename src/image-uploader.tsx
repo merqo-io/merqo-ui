@@ -161,7 +161,15 @@ function passthroughResize(file: File): ImageResizeResult {
  * already-sized, relatively-positioned container.
  */
 function DefaultPreviewImage({ src, alt, className }: ImagePreviewProps) {
-  return <img src={src} alt={alt} className={cn("size-full", className)} />;
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      className={cn("size-full", className)}
+    />
+  );
 }
 
 function trimSlashes(value: string): string {

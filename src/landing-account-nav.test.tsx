@@ -55,6 +55,14 @@ describe("LandingAccountNav", () => {
     expect(link.className).toContain("min-h-11");
   });
 
+  it("pulls Dashboard in to the links' gap-1 at sm and up, leaving the avatar gap alone", () => {
+    setup();
+    const classes = screen.getByRole("link", { name: "Dashboard" }).className.split(" ");
+    expect(classes).toContain("sm:-ml-3");
+    expect(classes).not.toContain("sm:-mr-3");
+    expect(classes).not.toContain("-ml-3");
+  });
+
   it("labels the trigger with the stall name, not the email", () => {
     setup();
     const trigger = screen.getByRole("button", { name: /account menu/i });

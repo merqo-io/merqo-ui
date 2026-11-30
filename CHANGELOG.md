@@ -4,6 +4,7 @@
 
 ### Changed
 
+- `LandingAccountNav`: from `sm` up the Dashboard link sits 4px from the nav links (was 16px), matching the gap between FAQ and About. Dashboard to avatar spacing and the layout below `sm` are unchanged.
 - `Avatar` and the default `ImageUploader` preview add `decoding="async"` (the preview also `loading="lazy"`) so images do not block rendering. No prop or visual change.
 - `LegalDocument` (and so `LegalPage`) now renders on the server: its Back button moved into a small internal client module, so react-markdown, remark-gfm and the legal text no longer enter kit client bundles. No visible change.
 

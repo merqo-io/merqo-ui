@@ -642,6 +642,17 @@ describe("ImageUploader — preview and variants", () => {
 
 
 describe("ImageUploader object paths", () => {
+  it("renders the default preview lazily with async decoding", () => {
+    const { container } = render(
+      <ImageUploader
+        {...baseProps({ value: "https://cdn.example.test/a.webp" })}
+      />,
+    );
+    const img = container.querySelector("img");
+    expect(img).toHaveAttribute("loading", "lazy");
+    expect(img).toHaveAttribute("decoding", "async");
+  });
+
   it("uses cryptographic bytes when randomUUID is unavailable and trims boundary slashes", async () => {
     const getRandomValues = vi.fn((bytes: Uint8Array) => bytes.fill(171));
     vi.stubGlobal("crypto", { getRandomValues });

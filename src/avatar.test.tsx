@@ -27,6 +27,12 @@ describe("Avatar", () => {
     expect(container.querySelector("img")).toHaveAttribute("src", "/a.png");
     expect(screen.queryByText("AD")).not.toBeInTheDocument();
   });
+  it("decodes the photo off the main thread without lazy loading it", () => {
+    const { container } = render(<Avatar name="Ada" avatarUrl="/a.png" />);
+    const img = container.querySelector("img");
+    expect(img).toHaveAttribute("decoding", "async");
+    expect(img).not.toHaveAttribute("loading");
+  });
 });
 
 describe("Avatar broken photo", () => {

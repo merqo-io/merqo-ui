@@ -29,6 +29,7 @@ export function Avatar({ name, avatarUrl, className }: AvatarProps) {
       <img
         src={avatarUrl}
         alt=""
+        decoding="async"
         onError={() => setFailedUrl(avatarUrl)}
         className={cn(
           "size-8 shrink-0 rounded-md object-cover ring-1 ring-inset ring-primary/25",

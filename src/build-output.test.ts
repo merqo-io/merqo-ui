@@ -18,6 +18,40 @@ const distDtsPath = path.resolve(
 );
 const distDtsExists = existsSync(distDtsPath);
 
+const hasUseClient = (file: string) =>
+  /^\s*["']use client["']/.test(readFileSync(file, "utf-8"));
+
+function clientSourceMarkers(contents: string, packageRoot: string, file: string) {
+  return [...contents.matchAll(/^\/\/ (src\/\S+)$/gm)]
+    .filter((marker) => {
+      const source = path.resolve(packageRoot, marker[1]);
+      return existsSync(source) && hasUseClient(source);
+    })
+    .map((marker) => `${marker[1]} in ${path.basename(file)}`);
+}
+
+// Walks the imports of a directive-less dist entry, stopping at "use client"
+// files. A directive-less file reached on the way that carries a `// src/x`
+// marker of a "use client" source is a leak: a Server Component renderer would
+// treat that client code as server code.
+function walkServerGraph(entryFile: string, packageRoot: string) {
+  const reached = new Set<string>();
+  const leaks: string[] = [];
+  const queue = [entryFile];
+  while (queue.length > 0) {
+    const file = queue.pop()!;
+    if (reached.has(file)) continue;
+    reached.add(file);
+    if (hasUseClient(file)) continue;
+    const contents = readFileSync(file, "utf-8");
+    if (file !== entryFile) leaks.push(...clientSourceMarkers(contents, packageRoot, file));
+    for (const match of contents.matchAll(/(?:from|import)\s+"(\.[^"]+)"/g)) {
+      queue.push(path.resolve(path.dirname(file), match[1]));
+    }
+  }
+  return { reached: [...reached], leaks };
+}
+
 function parseBuildEntries(config: string) {
   const source = ts.createSourceFile(
     "tsup.config.ts",
@@ -127,6 +161,35 @@ describe("build output", () => {
         readFileSync(built, "utf-8").startsWith('"use client";'),
         `dist/${name}.js lost its "use client" directive`,
       ).toBe(true);
+    }
+  });
+
+  it('dist/legal-document.js carries no "use client" while dist/legal-back-button.js does (regression guard: the directive on LegalDocument ships react-markdown and the legal text in every kit client bundle)', () => {
+    const distDir = path.dirname(distIndexPath);
+    expect(
+      readFileSync(path.resolve(distDir, "legal-document.js"), "utf-8"),
+    ).not.toMatch(/["']use client["']/);
+    expect(
+      readFileSync(path.resolve(distDir, "legal-back-button.js"), "utf-8").startsWith(
+        '"use client";',
+      ),
+    ).toBe(true);
+  });
+
+  it("no directive-less entry reaches code from a \"use client\" source without crossing a \"use client\" dist file (regression guard: a directive-less shared chunk holding client code makes a Server Component renderer treat its handlers as server code)", () => {
+    const distDir = path.dirname(distIndexPath);
+    const packageRoot = path.resolve(distDir, "..");
+    const entries = parseBuildEntries(
+      readFileSync(path.resolve(packageRoot, "tsup.config.ts"), "utf-8"),
+    );
+    for (const { name } of entries) {
+      const entryFile = path.resolve(distDir, `${name}.js`);
+      if (!existsSync(entryFile) || hasUseClient(entryFile)) continue;
+      const { reached, leaks } = walkServerGraph(entryFile, packageRoot);
+      expect(leaks, `dist/${name}.js reaches client source through a directive-less file`).toEqual([]);
+      if (name === "legal-document") {
+        expect(reached).toContain(path.resolve(distDir, "legal-back-button.js"));
+      }
     }
   });
 

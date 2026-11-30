@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { defineConfig } from "tsup";
 
 const mdLoader = (options: { loader?: Record<string, string> }) => {
@@ -68,6 +70,7 @@ const ENTRIES = {
   "nav-user": "src/nav-user.ts",
   "legal-acceptance-checkbox": "src/legal-acceptance-checkbox.tsx",
   "legal-document": "src/legal-document.tsx",
+  "legal-back-button": "src/legal-back-button.tsx",
   "legal-footer-links": "src/legal-footer-links.tsx",
   "money-input": "src/money-input.tsx",
   "money-display": "src/money-display.tsx",
@@ -145,6 +148,64 @@ const ENTRIES = {
   "ui/tooltip": "src/ui/tooltip.tsx",
 };
 
+const posix = (file: string) => file.replace(/\\/g, "/");
+
+// With `splitting: true` esbuild hoists a module imported by several entries
+// into a shared chunk, and a chunk has no "use client" directive. A server
+// module importing a client module (LegalDocument -> its Back button) would
+// then reach the client code through a directive-less chunk, which a React
+// Server Component renderer treats as server code. Keeping that import a real
+// import of the client module's own entry file makes the boundary the renderer
+// sees match the source.
+//
+// Limitation: only an importer that is itself an ENTRIES source is rewritten,
+// and only toward another ENTRIES source. Today the one client source outside
+// ENTRIES is src/sheet-shell.tsx, reached only through client entries
+// (feedback-sheet, help-sheet), so nothing server-side passes through it.
+const hasDirective = (source: string) => {
+  let rest = source.charCodeAt(0) === 0xfeff ? source.slice(1) : source;
+  for (;;) {
+    rest = rest.trimStart();
+    let closer: string | null = null;
+    if (rest.startsWith("//")) closer = "\n";
+    else if (rest.startsWith("/*")) closer = "*/";
+    if (closer === null) break;
+    const end = rest.indexOf(closer);
+    rest = end === -1 ? "" : rest.slice(end + closer.length);
+  }
+  return rest.startsWith('"use client"') || rest.startsWith("'use client'");
+};
+
+const clientBoundaryPlugin = {
+  name: "client-boundary",
+  setup(build: {
+    onResolve: (
+      options: { filter: RegExp },
+      callback: (args: {
+        path: string;
+        importer: string;
+      }) => { path: string; external: true } | undefined,
+    ) => void;
+  }) {
+    const nameBySource = new Map(
+      Object.entries(ENTRIES).map(([name, source]) => [posix(path.resolve(source)), name]),
+    );
+    build.onResolve({ filter: /^\.\.?\// }, ({ path: request, importer }) => {
+      const importerName = nameBySource.get(posix(importer));
+      if (importerName === undefined) return undefined;
+      const base = posix(path.resolve(path.dirname(importer), request));
+      const file = [`${base}.tsx`, `${base}.ts`, base].find((candidate) =>
+        nameBySource.has(candidate),
+      );
+      const name = file === undefined ? undefined : nameBySource.get(file);
+      if (file === undefined || name === undefined || name === importerName) return undefined;
+      if (!hasDirective(readFileSync(file, "utf-8"))) return undefined;
+      const relative = path.posix.relative(path.posix.dirname(`/${importerName}`), `/${name}.js`);
+      return { path: relative.startsWith(".") ? relative : `./${relative}`, external: true };
+    });
+  },
+};
+
 export default defineConfig([
   {
     entry: ENTRIES,
@@ -169,6 +230,7 @@ export default defineConfig([
     // Replaces a package-wide banner. See qkit's docs/meta/2026-09-18 AAR.
     splitting: true,
     esbuildOptions: mdLoader,
+    esbuildPlugins: [clientBoundaryPlugin],
   },
   {
     // Preserve the public @merqo/ui/legal entry alongside per-module UI exports.

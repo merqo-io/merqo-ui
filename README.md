@@ -1450,8 +1450,10 @@ colour classes and colour values. Links use a `LinkComponent` prop (pass
 - `LegalPage({doc, kit?, wordmark?, homeHref?, LinkComponent?, className?})`
   and `legalPageMetadata(doc)` - page body and `metadata` for
   `app/legal/terms` and `app/legal/privacy`, around `LegalDocument`.
-  `LegalPage` is a server component that renders the client `LegalDocument`,
-  so it carries no `"use client"` itself.
+  `LegalPage` and `LegalDocument` are both usable from a Server Component:
+  neither carries `"use client"`, so react-markdown and the legal text stay
+  out of the client bundle. Only the Back button (an internal client module,
+  not exported) hydrates.
 - `AcceptTermsPage({action, next, wordmark?, title?, description?, basePath?,
   submitLabel?})` and `AcceptTermsForm` - client body for
   `app/legal/accept/page.tsx`: an `AuthShell` card with the

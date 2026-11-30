@@ -106,3 +106,21 @@ describe("formatCatalogPrice", () => {
     expect(formatCatalogPrice(value)).toBe(expected);
   });
 });
+
+describe("fetchPlanCatalog founders", () => {
+  const founders = { cap: 20, spots_left: 19, closes_at: null, open: true };
+
+  it("parses catalogs with, without and with null founders", async () => {
+    for (const body of [{ ...FIXTURE, founders }, FIXTURE, { ...FIXTURE, founders: null }]) {
+      stubFetch(ok(body));
+      expect(await fetchPlanCatalog("https://merqo.test")).not.toBeNull();
+    }
+    stubFetch(ok({ ...FIXTURE, founders }));
+    expect((await fetchPlanCatalog("https://merqo.test"))?.founders).toEqual(founders);
+  });
+
+  it("rejects a malformed founders block", async () => {
+    stubFetch(ok({ ...FIXTURE, founders: { ...founders, spots_left: -1 } }));
+    expect(await fetchPlanCatalog("https://merqo.test")).toBeNull();
+  });
+});

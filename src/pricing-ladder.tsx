@@ -2,6 +2,7 @@ import * as React from "react";
 import { cn } from "./lib/utils";
 import { GROUP } from "./recipes";
 import { formatCatalogPrice } from "./plan-catalog";
+import { FoundersSpots } from "./founders-spots";
 import type { CatalogPlan, PlanCatalog } from "./plan-catalog";
 
 export interface PricingLadderProps {
@@ -23,6 +24,12 @@ export interface PricingLadderProps {
    * is above zero. The plan cards keep their regular prices.
    */
   founders?: FoundersOffer;
+  /**
+   * Show the catalog's own Founders spots block on the Pro card. Ignored while
+   * the legacy `founders` prop is supplied, so the offer never renders twice.
+   * Default true.
+   */
+  showFounders?: boolean;
 }
 
 export interface FoundersOffer {
@@ -58,6 +65,7 @@ export function PricingLadder({
   showEventPass = true,
   notice,
   founders,
+  showFounders = true,
 }: PricingLadderProps) {
   const headingId = React.useId();
   const plans = slugs
@@ -124,6 +132,9 @@ export function PricingLadder({
                 <div className="text-sm text-muted-foreground">
                   {description}
                 </div>
+              ) : null}
+              {showFounders && !founders && plan.slug === "qkit" ? (
+                <FoundersSpots founders={catalog.founders} />
               ) : null}
               {renderAction ? (
                 <div className="mt-auto pt-2">{renderAction(plan)}</div>

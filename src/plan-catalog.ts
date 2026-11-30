@@ -29,14 +29,25 @@ const eventPassSchema = z
     days: pass.days,
   }));
 
+// Optional and nullable: merqo omits it (or sends null) when no Founders offer
+// exists, and catalogs from before the offer must keep parsing.
+const foundersSchema = z.object({
+  cap: z.number().int().nonnegative(),
+  spots_left: z.number().int().nonnegative(),
+  closes_at: z.string().nullable(),
+  open: z.boolean(),
+});
+
 export const planCatalogSchema = z.object({
   plans: z.array(catalogPlanSchema),
   event_pass: eventPassSchema,
+  founders: foundersSchema.nullish(),
 });
 
 export type PlanCatalog = z.infer<typeof planCatalogSchema>;
 export type CatalogPlan = z.infer<typeof catalogPlanSchema>;
 export type EventPass = z.infer<typeof eventPassSchema>;
+export type CatalogFounders = z.infer<typeof foundersSchema>;
 
 /**
  * Fetches merqo's public plan catalog. Resolves to `null` on any failure

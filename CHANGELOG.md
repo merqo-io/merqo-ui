@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.65.0] - 2026-11-30
+
+### Added
+
+- `PlanCatalog.founders` (optional, nullable): `{ cap, spots_left, closes_at, open }` from merqo's `/api/plans`. Catalogs without it still parse. Exports the `CatalogFounders` type.
+- `FoundersSpots`: a separate "Founders offer / {spots_left} of {cap} spots left" block with an end-date (Asia/Singapore) or "For the first {cap} vendors" line. Renders nothing when the offer is missing, closed or sold out, and never shows a price.
+- `PricingLadder` renders `FoundersSpots` on the Pro (`qkit`) card when the catalog carries an open offer. `showFounders?: boolean` (default `true`) turns it off; the legacy `founders` prop takes precedence so the offer never renders twice.
+
 ## [0.64.1] - 2026-11-30
 
 ### Fixed

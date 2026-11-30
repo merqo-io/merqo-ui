@@ -268,3 +268,26 @@ describe("PricingLadder long names", () => {
     expect(screen.getByText("Recommended")).toHaveClass("shrink-0");
   });
 });
+
+describe("PricingLadder founders spots", () => {
+  const withFounders: PlanCatalog = {
+    ...CATALOG,
+    founders: { cap: 20, spots_left: 19, closes_at: null, open: true },
+  };
+
+  it("shows the block on the Pro card, outside the price", () => {
+    render(<PricingLadder catalog={withFounders} />);
+    const pro = screen.getByRole("heading", { name: "Pro" }).closest("li");
+    expect(pro).not.toBeNull();
+    const card = within(pro as HTMLElement);
+    const spots = card.getByText("19 of 20 spots left");
+    expect(spots.closest("p")?.textContent).not.toContain("S$");
+    expect(card.getByText("S$19.90").closest("del, s")).toBeNull();
+    expect(screen.getAllByText("19 of 20 spots left")).toHaveLength(1);
+  });
+
+  it("hides the block when showFounders is false", () => {
+    render(<PricingLadder catalog={withFounders} showFounders={false} />);
+    expect(screen.queryByText("19 of 20 spots left")).toBeNull();
+  });
+});

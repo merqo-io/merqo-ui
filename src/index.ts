@@ -100,9 +100,7 @@ export {
 } from "./legal";
 export type { LegalDocType } from "./legal";
 export { LegalDocument } from "./legal-document";
-export type { LegalDocumentProps } from "./legal-document";
-export { LegalBackButton } from "./legal-back-button";
-export { LegalFooterLinks } from "./legal-footer-links";
+export type { LegalDocumentProps } from "./legal-document";export { LegalFooterLinks } from "./legal-footer-links";
 export type { LegalFooterLinksProps } from "./legal-footer-links";
 export { TermsAcceptanceCheckbox } from "./legal-acceptance-checkbox";
 export type { TermsAcceptanceCheckboxProps } from "./legal-acceptance-checkbox";

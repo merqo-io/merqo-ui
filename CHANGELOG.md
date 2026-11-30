@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.65.1] - 2026-11-30
+
 ### Changed
 
 - `LandingAccountNav`: from `sm` up the Dashboard link sits 4px from the nav links (was 16px), matching the gap between FAQ and About. Dashboard to avatar spacing and the layout below `sm` are unchanged.

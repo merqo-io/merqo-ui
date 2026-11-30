@@ -503,13 +503,8 @@ Promise<void>`. Picks the tour whose `route` most specifically matches
   and paid plans default to a line listing what they include); `renderAction?: (plan) =>
   ReactNode` (the CTA in each card); `showEventPass?: boolean` (default
   `true`); `notice?: ReactNode` (a `role="note"` block above the ladder; nothing
-  renders when omitted); `founders?: { spotsLeft, total, monthlyCents,
-  annualCents }` (a separate block below the plans reading "Founders:
-  {spotsLeft} of {total} spots left" with the locked-in Pro prices, shown only
-  while `spotsLeft > 0`; the Pro card keeps its regular price). The Event Pass
-  `showFounders?: boolean` (default `true`; renders `FoundersSpots` on the
-  `qkit` card from `catalog.founders`, skipped while the legacy `founders` prop
-  is set). The Event Pass
+  renders when omitted); `showFounders?: boolean` (default `true`; renders `FoundersSpots` on the
+  `qkit` card from `catalog.founders`). The Event Pass
   line reads "S$14 per event, up to 3 days in a row, bought before the event". A plan with a zero monthly price shows "Free" and no annual line.
   Annual prices are plain amounts, never discounts. Replaces `PricingForm`,
   which was removed in v0.39.0.

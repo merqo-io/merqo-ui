@@ -53,6 +53,12 @@ const CATALOG: PlanCatalog = {
   event_pass: { price_cents: 1400, days: 3 },
 };
 
+const FOUNDERS_CATALOG: PlanCatalog = {
+  ...CATALOG,
+  plans: CATALOG.plans.map((p) => (p.slug === "qkit" ? { ...p, name: "Pro", monthly_cents: 1990, annual_cents: 19900 } : p)),
+  founders: { cap: 20, spots_left: 19, closes_at: "2027-03-01T16:00:00Z", open: true },
+};
+
 const NOW = "2026-11-20T08:30:00+08:00";
 const STAMP = "2026-11-20T05:30:00+08:00";
 const STAMP_NOW = "2026-11-20T08:30:00+08:00";
@@ -259,7 +265,7 @@ function Preview() {
       </Group>
 
       <Group name="PricingLadder">
-        <PricingLadder catalog={CATALOG} highlight="all_access" showEventPass founders={{ spotsLeft: 12, total: 50, monthlyCents: 1490, annualCents: 14900 }} renderAction={() => <Button className="w-full">Choose plan</Button>} />
+        <PricingLadder catalog={FOUNDERS_CATALOG} highlight="all_access" showEventPass renderAction={() => <Button className="w-full">Choose plan</Button>} />
       </Group>
 
       <Group name="Faq">

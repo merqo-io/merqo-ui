@@ -52,7 +52,7 @@ export type { DashboardToursProps, TourDefinition } from "./dashboard-tours";
 export { KIT_FAMILY, getSwitchKits } from "./kit-family";
 export type { KitFamilyMember } from "./kit-family";
 export { PricingLadder } from "./pricing-ladder";
-export type { PricingLadderProps, FoundersOffer } from "./pricing-ladder";
+export type { PricingLadderProps } from "./pricing-ladder";
 export {
   fetchPlanCatalog,
   formatCatalogPrice,

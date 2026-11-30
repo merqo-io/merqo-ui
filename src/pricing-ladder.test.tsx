@@ -201,32 +201,6 @@ describe("PricingLadder options", () => {
     expect(screen.getByRole("note")).toBeInTheDocument();
   });
 
-  const FOUNDERS = { spotsLeft: 12, total: 50, monthlyCents: 1490, annualCents: 14900 };
-
-  it("renders the founders block below the plans, leaving the Pro price alone", () => {
-    const { container } = render(<PricingLadder catalog={CATALOG} founders={FOUNDERS} />);
-    const block = screen.getByRole("region", { name: "Founders offer" });
-    expect(block).toHaveTextContent("Founders: 12 of 50 spots left");
-    expect(block).toHaveTextContent(
-      "Pro at S$14.90/mo or S$149/yr, locked in for as long as you stay subscribed.",
-    );
-    expect(card("Pro")).toHaveTextContent("S$19.90 a month");
-    expect(card("Pro")).not.toHaveTextContent("S$14.90");
-    expect(container.querySelector("s, del, strike")).toBeNull();
-    expect(
-      screen.getByRole("list").compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-  });
-
-  it("hides the founders block when no spots are left or it is omitted", () => {
-    const { rerender } = render(
-      <PricingLadder catalog={CATALOG} founders={{ ...FOUNDERS, spotsLeft: 0 }} />,
-    );
-    expect(screen.queryByText(/Founders/)).not.toBeInTheDocument();
-    rerender(<PricingLadder catalog={CATALOG} />);
-    expect(screen.queryByText(/Founders/)).not.toBeInTheDocument();
-  });
-
   it("filters by slugs and keeps catalog order", () => {
     render(<PricingLadder catalog={CATALOG} slugs={["qkit", "free"]} />);
     const names = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);

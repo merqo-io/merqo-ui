@@ -20,23 +20,9 @@ export interface PricingLadderProps {
   /** Rendered above the ladder (for example a pricing announcement). Nothing renders when omitted. */
   notice?: React.ReactNode;
   /**
-   * Founders offer, shown as its own block below the plans while `spotsLeft`
-   * is above zero. The plan cards keep their regular prices.
-   */
-  founders?: FoundersOffer;
-  /**
-   * Show the catalog's own Founders spots block on the Pro card. Ignored while
-   * the legacy `founders` prop is supplied, so the offer never renders twice.
-   * Default true.
+   * Show the catalog's Founders spots block on the Pro card. Default true.
    */
   showFounders?: boolean;
-}
-
-export interface FoundersOffer {
-  spotsLeft: number;
-  total: number;
-  monthlyCents: number;
-  annualCents: number;
 }
 
 const FREE_INCLUDES =
@@ -64,7 +50,6 @@ export function PricingLadder({
   renderAction,
   showEventPass = true,
   notice,
-  founders,
   showFounders = true,
 }: PricingLadderProps) {
   const headingId = React.useId();
@@ -133,7 +118,7 @@ export function PricingLadder({
                   {description}
                 </div>
               ) : null}
-              {showFounders && !founders && plan.slug === "qkit" ? (
+              {showFounders && plan.slug === "qkit" ? (
                 <FoundersSpots founders={catalog.founders} />
               ) : null}
               {renderAction ? (
@@ -143,20 +128,6 @@ export function PricingLadder({
           );
         })}
       </ul>
-
-      {founders && founders.spotsLeft > 0 ? (
-        <section
-          aria-label="Founders offer"
-          className={cn(GROUP, "border-primary bg-muted p-5 text-foreground")}
-        >
-          <h3 className="text-lg font-semibold">
-            {`Founders: ${founders.spotsLeft} of ${founders.total} spots left`}
-          </h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {`Pro at ${formatCatalogPrice(founders.monthlyCents)}/mo or ${formatCatalogPrice(founders.annualCents)}/yr, locked in for as long as you stay subscribed.`}
-          </p>
-        </section>
-      ) : null}
 
       {showEventPass ? (
         <section

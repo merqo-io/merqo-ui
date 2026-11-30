@@ -488,9 +488,8 @@ Promise<void>`. Picks the tour whose `route` most specifically matches
   signal; keys in `init` override them. `formatCatalogPrice(cents)` formats
   `1600` as `S$16`, `1333` as `S$13.33` and `15` as `15c`. The catalog's
   `event_pass` is `{ price_cents, days }` (a flat price for up to `days`
-  consecutive days); the parser also accepts the legacy per-cup shape
-  (`per_cup_cents`, `min_cents`, `cap_cents`, `days`) and maps
-  `price_cents = min_cents`, preferring `price_cents` when both are present. No `"use client"`;
+  consecutive days) and is the only shape the parser accepts; the retired
+  per-cup shape makes the whole catalog resolve to `null`. No `"use client"`;
   call it from a Server Component.
 - `PricingLadder` (since v0.39.0) — renders a `PlanCatalog` as a ladder of
   plan cards plus a separate Event Pass section, all with `rounded-lg`

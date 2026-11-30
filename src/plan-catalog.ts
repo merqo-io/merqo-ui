@@ -16,18 +16,7 @@ const catalogPlanSchema = z.object({
 
 const days = z.number().int().positive();
 
-// merqo emits both shapes while it migrates: the flat `price_cents` and the
-// retired per-cup shape, whose `min_cents` was the up-front price. Kits pinned
-// to older commits keep working, so the legacy shape is still accepted.
-const eventPassSchema = z
-  .union([
-    z.object({ price_cents: cents, days }),
-    z.object({ min_cents: cents, days }),
-  ])
-  .transform((pass) => ({
-    price_cents: "price_cents" in pass ? pass.price_cents : pass.min_cents,
-    days: pass.days,
-  }));
+const eventPassSchema = z.object({ price_cents: cents, days });
 
 // Optional and nullable: merqo omits it (or sends null) when no Founders offer
 // exists, and catalogs from before the offer must keep parsing.

@@ -21,24 +21,18 @@ const ok = (body: unknown) => () =>
 afterEach(() => vi.unstubAllGlobals());
 
 describe("fetchPlanCatalog event pass shapes", () => {
-  it("maps the legacy per-cup shape to price_cents = min_cents", async () => {
+  it("resolves to null for a legacy-only per-cup payload", async () => {
     stubFetch(
       ok({
         ...FIXTURE,
         event_pass: { per_cup_cents: 15, min_cents: 1400, cap_cents: 2800, days: 2 },
       }),
     );
-    const result = await fetchPlanCatalog("https://merqo.test");
-    expect(result?.event_pass).toEqual({ price_cents: 1400, days: 2 });
+    expect(await fetchPlanCatalog("https://merqo.test")).toBeNull();
   });
 
-  it("prefers price_cents when both shapes are present", async () => {
-    stubFetch(
-      ok({
-        ...FIXTURE,
-        event_pass: { price_cents: 1400, days: 3, per_cup_cents: 15, min_cents: 900, cap_cents: 2800 },
-      }),
-    );
+  it("strips unknown keys beside price_cents", async () => {
+    stubFetch(ok({ ...FIXTURE, event_pass: { price_cents: 1400, days: 3, extra: true } }));
     const result = await fetchPlanCatalog("https://merqo.test");
     expect(result?.event_pass).toEqual({ price_cents: 1400, days: 3 });
   });

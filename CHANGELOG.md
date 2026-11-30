@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.65.1] - 2026-11-30
+
 ### Changed
 
 - **Breaking:** `fetchPlanCatalog` accepts only the flat `event_pass` shape `{ price_cents, days }`. The retired per-cup shape (`per_cup_cents`, `min_cents`, `cap_cents`) is no longer mapped, and a catalog carrying it resolves to `null`.

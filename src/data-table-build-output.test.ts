@@ -19,7 +19,7 @@ describe.skipIf(!built)("DataTable build output", () => {
   });
 
   it("imports the pager instead of inlining it", () => {
-    expect(table).toMatch(/import\s*\{\s*DataTablePager\s*\}\s*from\s*"\.\/chunk-/);
+    expect(table).toMatch(/import\s*\{\s*DataTablePager\s*\}\s*from\s*"\.\/data-table-pager\.js"/);
     expect(table).not.toContain("function DataTablePager");
   });
 });

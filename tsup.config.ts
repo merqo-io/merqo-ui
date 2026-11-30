@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { defineConfig } from "tsup";
 
 const mdLoader = (options: { loader?: Record<string, string> }) => {
@@ -146,6 +148,45 @@ const ENTRIES = {
   "ui/tooltip": "src/ui/tooltip.tsx",
 };
 
+const posix = (file: string) => file.replace(/\\/g, "/");
+
+// With `splitting: true` esbuild hoists a module imported by several entries
+// into a shared chunk, and a chunk has no "use client" directive. A server
+// module importing a client module (LegalDocument -> its Back button) would
+// then reach the client code through a directive-less chunk, which a React
+// Server Component renderer treats as server code. Keeping that import a real
+// import of the client module's own entry file makes the boundary the renderer
+// sees match the source.
+const clientBoundaryPlugin = {
+  name: "client-boundary",
+  setup(build: {
+    onResolve: (
+      options: { filter: RegExp },
+      callback: (args: {
+        path: string;
+        importer: string;
+      }) => { path: string; external: true } | undefined,
+    ) => void;
+  }) {
+    const nameBySource = new Map(
+      Object.entries(ENTRIES).map(([name, source]) => [posix(path.resolve(source)), name]),
+    );
+    build.onResolve({ filter: /^\.\.?\// }, ({ path: request, importer }) => {
+      const importerName = nameBySource.get(posix(importer));
+      if (importerName === undefined) return undefined;
+      const base = posix(path.resolve(path.dirname(importer), request));
+      const file = [`${base}.tsx`, `${base}.ts`, base].find((candidate) =>
+        nameBySource.has(candidate),
+      );
+      const name = file === undefined ? undefined : nameBySource.get(file);
+      if (file === undefined || name === undefined || name === importerName) return undefined;
+      if (!readFileSync(file, "utf-8").startsWith('"use client"')) return undefined;
+      const relative = path.posix.relative(path.posix.dirname(`/${importerName}`), `/${name}.js`);
+      return { path: relative.startsWith(".") ? relative : `./${relative}`, external: true };
+    });
+  },
+};
+
 export default defineConfig([
   {
     entry: ENTRIES,
@@ -170,6 +211,7 @@ export default defineConfig([
     // Replaces a package-wide banner. See qkit's docs/meta/2026-09-18 AAR.
     splitting: true,
     esbuildOptions: mdLoader,
+    esbuildPlugins: [clientBoundaryPlugin],
   },
   {
     // Preserve the public @merqo/ui/legal entry alongside per-module UI exports.

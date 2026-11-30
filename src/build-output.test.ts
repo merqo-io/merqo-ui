@@ -142,6 +142,26 @@ describe("build output", () => {
     ).toBe(true);
   });
 
+  it("LegalDocument reaches its Back button only through the \"use client\" entry (regression guard: a directive-less shared chunk holding the button makes a Server Component renderer treat its onClick as server code)", () => {
+    const distDir = path.dirname(distIndexPath);
+    const seen = new Set<string>();
+    const queue = [path.resolve(distDir, "legal-document.js")];
+    while (queue.length > 0) {
+      const file = queue.pop()!;
+      if (seen.has(file)) continue;
+      seen.add(file);
+      const contents = readFileSync(file, "utf-8");
+      if (contents.startsWith('"use client"')) continue;
+      expect(contents, `${path.basename(file)} holds the Back button without a directive`).not.toContain(
+        "history.back",
+      );
+      for (const match of contents.matchAll(/from\s+"(\.[^"]+)"|import\s+"(\.[^"]+)"/g)) {
+        queue.push(path.resolve(path.dirname(file), match[1] ?? match[2]));
+      }
+    }
+    expect(seen.has(path.resolve(distDir, "legal-back-button.js"))).toBe(true);
+  });
+
   it("dist/tier-chip.js and dist/tier-label.js carry no \"use client\" and TierChip renders server-side (regression guard: tierLabel imported from a client module is an opaque reference in a Server Component)", { timeout: 60_000 }, () => {
     const distDir = path.dirname(distIndexPath);
     for (const name of ["tier-chip", "tier-label"]) {

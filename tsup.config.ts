@@ -68,6 +68,7 @@ const ENTRIES = {
   "nav-user": "src/nav-user.ts",
   "legal-acceptance-checkbox": "src/legal-acceptance-checkbox.tsx",
   "legal-document": "src/legal-document.tsx",
+  "legal-back-button": "src/legal-back-button.tsx",
   "legal-footer-links": "src/legal-footer-links.tsx",
   "money-input": "src/money-input.tsx",
   "money-display": "src/money-display.tsx",

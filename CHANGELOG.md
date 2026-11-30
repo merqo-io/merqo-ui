@@ -5,6 +5,7 @@
 ### Changed
 
 - `Avatar` and the default `ImageUploader` preview add `decoding="async"` (the preview also `loading="lazy"`) so images do not block rendering. No prop or visual change.
+- `LegalDocument` (and so `LegalPage`) now renders on the server: its Back button moved into the client module `LegalBackButton`, so react-markdown, remark-gfm and the legal text no longer enter kit client bundles. No visible change.
 
 ## [0.65.0] - 2026-11-30
 

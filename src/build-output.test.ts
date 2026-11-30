@@ -130,6 +130,18 @@ describe("build output", () => {
     }
   });
 
+  it('dist/legal-document.js carries no "use client" while dist/legal-back-button.js does (regression guard: the directive on LegalDocument ships react-markdown and the legal text in every kit client bundle)', () => {
+    const distDir = path.dirname(distIndexPath);
+    expect(
+      readFileSync(path.resolve(distDir, "legal-document.js"), "utf-8"),
+    ).not.toMatch(/["']use client["']/);
+    expect(
+      readFileSync(path.resolve(distDir, "legal-back-button.js"), "utf-8").startsWith(
+        '"use client";',
+      ),
+    ).toBe(true);
+  });
+
   it("dist/tier-chip.js and dist/tier-label.js carry no \"use client\" and TierChip renders server-side (regression guard: tierLabel imported from a client module is an opaque reference in a Server Component)", { timeout: 60_000 }, () => {
     const distDir = path.dirname(distIndexPath);
     for (const name of ["tier-chip", "tier-label"]) {

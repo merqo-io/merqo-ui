@@ -1,6 +1,6 @@
 import { Rows3 as Icon } from "lucide-react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ThemeProvider } from "next-themes";
 import { AccountMenu } from "./account-menu";
@@ -80,22 +80,54 @@ describe("AccountMenu text size", () => {
     expect(screen.getByRole("menuitem", { name: /Density · Compact/ })).toBeInTheDocument();
   });
 
+  it("selects a preset from the keyboard and keeps the menu open", async () => {
+    const user = await openMenu({ textSizeKey: KEY });
+    screen.getByRole("menuitem", { name: /Text size/ }).focus();
+    await user.keyboard("{ArrowRight}");
+    await screen.findByRole("menuitemradio", { name: "75%" });
+    await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}");
+    expect(screen.getByRole("menuitemradio", { name: "130%" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(document.documentElement.style.fontSize).toBe("130%");
+    expect(screen.getByRole("menuitemradio", { name: "130%" })).toBeChecked();
+    expect(screen.getByText("Preferences")).toBeInTheDocument();
+  });
+
+  it("selects a preset on a plain click event", async () => {
+    const user = await openMenu({ textSizeKey: KEY });
+    screen.getByRole("menuitem", { name: /Text size/ }).focus();
+    await user.keyboard("{ArrowRight}");
+    fireEvent.click(await screen.findByRole("menuitemradio", { name: "130%" }));
+    expect(document.documentElement.style.fontSize).toBe("130%");
+    expect(screen.getByRole("menuitemradio", { name: "130%" })).toBeChecked();
+    expect(screen.getByText("Preferences")).toBeInTheDocument();
+  });
+
   it("gives every row and submenu option an icon", async () => {
     const user = await openMenu({
       textSizeKey: KEY,
       kitLocalSettingsHref: "/settings",
       getHelp: { type: "submenu", items: [{ label: "Docs", href: "/docs" }] },
       switchKits: [{ label: "Other", href: "/o" }],
+      preferences: [
+        { id: "x", label: "Density", icon: Icon, valueLabel: "Compact", options: [{ label: "Roomy", icon: Icon, onSelect: vi.fn() }] },
+      ],
     });
     const rows = screen.getAllByRole("menuitem");
     expect(rows.length).toBeGreaterThan(3);
     for (const row of rows) expect(row.querySelector("svg"), row.textContent ?? "").not.toBeNull();
-    for (const trigger of rows.filter((r) => r.hasAttribute("aria-haspopup"))) {
-      await user.click(trigger);
-      const sub = document.querySelector(`[aria-labelledby="${trigger.id}"]`);
-      const opts = sub ? Array.from(sub.querySelectorAll('[role^="menuitem"]')) : [];
+    const triggers = rows.filter((r) => r.hasAttribute("aria-haspopup"));
+    expect(triggers.length).toBeGreaterThanOrEqual(5);
+    for (const trigger of triggers) {
+      trigger.focus();
+      await user.keyboard("{ArrowRight}");
+      await waitFor(() => expect(document.querySelector(`[aria-labelledby="${trigger.id}"]`)).not.toBeNull());
+      const sub = document.querySelector(`[aria-labelledby="${trigger.id}"]`)!;
+      const opts = Array.from(sub.querySelectorAll('[role^="menuitem"]'));
       expect(opts.length, trigger.textContent ?? "").toBeGreaterThan(0);
       for (const opt of opts) expect(opt.querySelector("svg"), opt.textContent ?? "").not.toBeNull();
+      await user.keyboard("{ArrowLeft}");
+      await waitFor(() => expect(document.querySelector(`[aria-labelledby="${trigger.id}"]`)).toBeNull());
     }
   });
 });

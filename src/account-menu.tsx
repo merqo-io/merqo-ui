@@ -179,7 +179,7 @@ function PreferenceSubmenu({ preference }: { preference: AccountMenuPreference }
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent>
         {isRadio ? (
-          <DropdownMenuRadioGroup value={options.find((option) => option.checked)?.label}>
+          <DropdownMenuRadioGroup value={options.find((option) => option.checked)?.label ?? ""}>
             {options.map(renderOption)}
           </DropdownMenuRadioGroup>
         ) : (

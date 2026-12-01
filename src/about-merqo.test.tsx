@@ -11,11 +11,11 @@ describe("AboutMerqo", () => {
     ).toBeInTheDocument();
   });
 
-  it("describes qkit as piloting and the rest as in build, never live", () => {
+  it("describes qkit as past its pilot and the rest as in early access, never live", () => {
     const { container } = render(<AboutMerqo />);
     const text = container.textContent ?? "";
-    expect(text).toMatch(/It is running in a pilot\./);
-    expect(text).toMatch(/all still in build \(built, not yet tried with vendors\)/);
+    expect(text).toMatch(/It finished its pilot in Sep 2026 and is open for founding vendors\./);
+    expect(text).toMatch(/all deployed and in early access/);
     expect(text).toMatch(/loopkit/);
     expect(text).toMatch(/paykit/);
     expect(text).toMatch(/stockkit/);

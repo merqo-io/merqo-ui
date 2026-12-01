@@ -33,12 +33,12 @@ export function AboutMerqo({ kitName, className, children }: AboutMerqoProps) {
         <p>
           That mess is where <span className="font-medium text-foreground">qkit</span> came
           from: a queue and order system a small vendor can run with no
-          app for the customer and no extra hardware to buy. It is
-          running in a pilot.
+          app for the customer and no extra hardware to buy. It finished
+          its pilot in Sep 2026 and is open for founding vendors.
         </p>
         <p>
-          Merqo is the shared home for the rest of the family, all still
-          in build (built, not yet tried with vendors): <span className="font-medium text-foreground">loopkit</span> for
+          Merqo is the shared home for the rest of the family, all deployed
+          and in early access: <span className="font-medium text-foreground">loopkit</span> for
           stamp-card loyalty, <span className="font-medium text-foreground">paykit</span> for PayNow and payment
           tracking, <span className="font-medium text-foreground">stockkit</span> for stock, and <span className="font-medium text-foreground">printkit</span> for
           printing qkit orders on a Bluetooth printer.

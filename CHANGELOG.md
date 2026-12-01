@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.69.0] - 2026-12-01
+
+### Changed
+
+- `AboutMerqo` says qkit finished its pilot in Sep 2026 and is open for founding vendors, and that the other kits are deployed and in early access.
+- Pin `cross-spawn` to 7.1.2 through a `pnpm-workspace.yaml` override to clear advisory GHSA-ghv9-86vm-4v8m in the dependency audit.
+
 ## [0.68.0] - 2026-12-01
 
 ### Changed

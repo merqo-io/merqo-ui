@@ -89,6 +89,14 @@ export function useScreenScale(storageKey: string | null) {
     [storageKey],
   );
 
+  const set = useCallback(
+    (scale: number) => {
+      const next = SCREEN_SCALE_STEPS.findIndex((step) => step === scale);
+      if (next >= 0) change(next);
+    },
+    [change],
+  );
+
   return {
     scale: SCREEN_SCALE_STEPS[index],
     percent: Math.round(SCREEN_SCALE_STEPS[index] * 100),
@@ -97,5 +105,6 @@ export function useScreenScale(storageKey: string | null) {
     decrease: () => change(index - 1),
     increase: () => change(index + 1),
     reset: () => change(DEFAULT_INDEX),
+    set,
   };
 }

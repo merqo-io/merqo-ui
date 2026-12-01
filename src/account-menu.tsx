@@ -4,6 +4,7 @@ import * as React from "react";
 import { ContextAppLink } from "./app-link-provider";
 import {
   CreditCard,
+  ExternalLink,
   HelpCircle,
   LayoutGrid,
   LogOut,
@@ -12,7 +13,9 @@ import {
   Moon,
   Settings as SettingsIcon,
   Sun,
+  Type,
   User as UserIcon,
+  type LucideIcon,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 
@@ -23,11 +26,12 @@ import { HelpSheet, type SupportRequest } from "./help-sheet";
 import { isRedirectError } from "./redirect-error";
 import { tierLabel } from "./tier-label";
 import { useAsyncAction } from "./use-async-action";
-import { useScreenScale } from "./use-screen-scale";
+import { SCREEN_SCALE_STEPS, useScreenScale } from "./use-screen-scale";
 import { cn } from "./lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
@@ -113,48 +117,128 @@ export interface AccountMenuProps {
    * A page must have one owner of the root size: do not also mount another
    * text size control (such as qkit's board or display) alongside it. */
   textSizeKey?: string;
+  preferences?: AccountMenuPreference[];
 }
 
-type TextSizeState = ReturnType<typeof useScreenScale>;
+export interface AccountMenuPreferenceOption {
+  label: string;
+  icon: LucideIcon;
+  onSelect: (event: Event) => void;
+  disabled?: boolean;
+  // When any option sets this, the options render as a radio group.
+  checked?: boolean;
+}
 
-// Menu items, not plain buttons, so arrow keys reach them; onSelect prevents
-// the menu from closing so the vendor can step through sizes.
-function TextSizeRow({ state }: { state: TextSizeState }) {
-  const stay = (action: () => void) => (event: Event) => {
-    event.preventDefault();
-    action();
+export interface AccountMenuPreference {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  valueLabel: string;
+  options: AccountMenuPreferenceOption[];
+}
+
+function PreferenceSubmenu({ preference }: { preference: AccountMenuPreference }) {
+  const { label, icon: Icon, valueLabel, options } = preference;
+  const isRadio = options.some((option) => option.checked !== undefined);
+  const renderOption = (option: AccountMenuPreferenceOption) => {
+    const OptionIcon = option.icon;
+    const content = (
+      <>
+        <OptionIcon className="size-4" />
+        {option.label}
+      </>
+    );
+    return isRadio ? (
+      <DropdownMenuRadioItem
+        key={option.label}
+        value={option.label}
+        className={MENU_PRESS}
+        disabled={option.disabled}
+        onSelect={option.onSelect}
+      >
+        {content}
+      </DropdownMenuRadioItem>
+    ) : (
+      <DropdownMenuItem
+        key={option.label}
+        className={cn("min-h-11 sm:min-h-0", MENU_PRESS)}
+        disabled={option.disabled}
+        onSelect={option.onSelect}
+      >
+        {content}
+      </DropdownMenuItem>
+    );
   };
-  const item = "min-h-11 min-w-11 justify-center px-3";
   return (
-    <div role="group" aria-label="Text size" className="flex items-center justify-between gap-2 px-2 py-1">
-      <span className="text-sm">Text size</span>
-      <div className="flex items-center gap-1">
-        <DropdownMenuItem
-          className={cn(item, MENU_PRESS)}
-          disabled={!state.canDecrease}
-          aria-label="Smaller text"
-          onSelect={stay(state.decrease)}
-        >
-          A-
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          className={cn(item, MENU_PRESS, "tabular-nums")}
-          disabled={state.percent === 100}
-          aria-label="Reset text size"
-          onSelect={stay(state.reset)}
-        >
-          {state.percent}%
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          className={cn(item, MENU_PRESS)}
-          disabled={!state.canIncrease}
-          aria-label="Larger text"
-          onSelect={stay(state.increase)}
-        >
-          A+
-        </DropdownMenuItem>
-      </div>
-    </div>
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger className={MENU_PRESS}>
+        <span className="flex items-center gap-2">
+          <Icon className="size-4" />
+          {label} · {valueLabel}
+        </span>
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent>
+        {isRadio ? (
+          <DropdownMenuRadioGroup value={options.find((option) => option.checked)?.label}>
+            {options.map(renderOption)}
+          </DropdownMenuRadioGroup>
+        ) : (
+          options.map(renderOption)
+        )}
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  );
+}
+
+// Presets keep the menu open so the vendor sees the size change live.
+function textSizePreference(state: ReturnType<typeof useScreenScale>): AccountMenuPreference {
+  return {
+    id: "text-size",
+    label: "Text size",
+    icon: Type,
+    valueLabel: `${state.percent}%`,
+    options: SCREEN_SCALE_STEPS.map((scale) => {
+      const percent = Math.round(scale * 100);
+      return {
+        label: scale === 1 ? "100% (Default)" : `${percent}%`,
+        icon: Type,
+        checked: scale === state.scale,
+        onSelect: (event: Event) => {
+          event.preventDefault();
+          state.set(scale);
+        },
+      };
+    }),
+  };
+}
+
+function PreferencesGroup({
+  textSize,
+  preferences = [],
+}: {
+  textSize?: AccountMenuPreference | null;
+  preferences?: AccountMenuPreference[];
+}) {
+  const { theme, setTheme } = useTheme();
+  const { label: themeLabel, Icon: ThemeIcon } = themePresentation(theme);
+  const themePreference: AccountMenuPreference = {
+    id: "theme",
+    label: "Theme",
+    icon: ThemeIcon,
+    valueLabel: themeLabel,
+    options: [
+      { label: "Light", icon: Sun, checked: theme === "light", onSelect: () => setTheme("light") },
+      { label: "Dark", icon: Moon, checked: theme === "dark", onSelect: () => setTheme("dark") },
+      { label: "System", icon: Monitor, checked: theme === "system", onSelect: () => setTheme("system") },
+    ],
+  };
+  return (
+    <DropdownMenuGroup>
+      <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Preferences</DropdownMenuLabel>
+      {[themePreference, textSize, ...preferences].map((preference) =>
+        preference ? <PreferenceSubmenu key={preference.id} preference={preference} /> : null,
+      )}
+    </DropdownMenuGroup>
   );
 }
 
@@ -189,7 +273,7 @@ function HelpMenuEntry({ getHelp, Link, openHelp }: {
   );
   return <DropdownMenuSub>
     <DropdownMenuSubTrigger className={MENU_PRESS}><span className="flex items-center gap-2"><HelpCircle className="size-4" />Get help</span></DropdownMenuSubTrigger>
-    <DropdownMenuSubContent>{getHelp.items.map(item => <DropdownMenuItem key={item.href} asChild className={MENU_PRESS}><Link href={item.href}>{item.label}</Link></DropdownMenuItem>)}</DropdownMenuSubContent>
+    <DropdownMenuSubContent>{getHelp.items.map(item => <DropdownMenuItem key={item.href} asChild className={MENU_PRESS}><Link href={item.href}><ExternalLink className="size-4" />{item.label}</Link></DropdownMenuItem>)}</DropdownMenuSubContent>
   </DropdownMenuSub>;
 }
 
@@ -230,9 +314,7 @@ function ExtraLinkItem({
 // unmounts on close and the hook restores the root font size on unmount.
 export function AccountMenu({ textSizeKey, ...props }: AccountMenuProps) {
   const textSize = useScreenScale(textSizeKey ?? null);
-  return (
-    <AccountMenuBody {...props} textSizeRow={textSizeKey ? <TextSizeRow state={textSize} /> : null} />
-  );
+  return <AccountMenuBody {...props} textSize={textSizeKey ? textSizePreference(textSize) : null} />;
 }
 
 function AccountMenuBody({
@@ -253,8 +335,9 @@ function AccountMenuBody({
   tierBadge,
   switchKits,
   LinkComponent,
-  textSizeRow,
-}: Omit<AccountMenuProps, "textSizeKey"> & { textSizeRow?: React.ReactNode }) {
+  preferences,
+  textSize,
+}: Omit<AccountMenuProps, "textSizeKey"> & { textSize?: AccountMenuPreference | null }) {
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [feedbackOpen, setFeedbackOpen] = React.useState(false);
   const [helpOpen, setHelpOpen] = React.useState(false);
@@ -262,9 +345,6 @@ function AccountMenuBody({
 
   // Keep failures visible until sign-out succeeds or the menu closes.
   const signOut = useAsyncAction(signOutAction);
-  const { theme, setTheme } = useTheme();
-  const { label: themeLabel, Icon: ThemeIcon } = themePresentation(theme);
-
   const extraLinkItem = extraLink ? <ExtraLinkItem link={extraLink} Link={Link} /> : null;
   const extraLinkOnTop = extraLink?.placement === "top";
 
@@ -315,7 +395,7 @@ function AccountMenuBody({
               <DropdownMenuSubContent>
                 {switchKits.map((kit) => (
                   <DropdownMenuItem key={kit.href} asChild className={MENU_PRESS}>
-                    <a href={kit.href}>{kit.label}</a>
+                    <a href={kit.href}><ExternalLink className="size-4" />{kit.label}</a>
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuSubContent>
@@ -356,32 +436,9 @@ function AccountMenuBody({
 
           {extraLinkOnTop ? null : extraLinkItem}
 
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger className={MENU_PRESS}>
-              <span className="flex items-center gap-2">
-                <ThemeIcon className="size-4" />
-                Theme · {themeLabel}
-              </span>
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
-                <DropdownMenuRadioItem value="light" className={MENU_PRESS}>
-                  <Sun className="size-4" />
-                  Light
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="dark" className={MENU_PRESS}>
-                  <Moon className="size-4" />
-                  Dark
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="system" className={MENU_PRESS}>
-                  <Monitor className="size-4" />
-                  System
-                </DropdownMenuRadioItem>
-              </DropdownMenuRadioGroup>
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
+          <DropdownMenuSeparator />
 
-          {textSizeRow}
+          <PreferencesGroup textSize={textSize} preferences={preferences} />
 
           <DropdownMenuSeparator />
 

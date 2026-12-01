@@ -25,6 +25,8 @@ export type {
   AccountMenuProps,
   AccountMenuGetHelp,
   AccountMenuLinkProps,
+  AccountMenuPreference,
+  AccountMenuPreferenceOption,
 } from "./account-menu";
 export { DashboardNav } from "./dashboard-nav";
 export type { DashboardNavProps, DashboardNavLinkProps } from "./dashboard-nav";

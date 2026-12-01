@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.68.0] - 2026-12-01
+
+### Changed
+
+- `AccountMenu` groups Theme and Text size under a muted "Preferences" label with a rule above and below. Text size is now a submenu (`Type` icon, "Text size · 100%") of radio presets from `SCREEN_SCALE_STEPS` that keep the menu open, replacing the A-, percent, A+ row. Submenu links under "Switch products" and the Get help submenu now carry an icon.
+- Kit migration: menu order is now Profile, (Settings, Plan), Get help, Feedback, then the "Preferences" label, then `Theme · <value>` and `Text size · <percent>` menuitems, then Sign out. Tests that expected the three Text size menuitems (A-, 100%, A+) before Sign out should expect one `Text size · 100%` menuitem; the rule count is one higher (a rule above Preferences).
+
+### Added
+
+- `AccountMenu` takes `preferences?: AccountMenuPreference[]` to append settings in the same shape; `AccountMenuPreference` and `AccountMenuPreferenceOption` are exported.
+- `useScreenScale` returns `set(scale)` to pick a step directly.
+
 ## [0.67.0] - 2026-12-01
 
 ### Added

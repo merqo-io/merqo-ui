@@ -53,6 +53,15 @@ describe("useScreenScale", () => {
     expect(window.localStorage.getItem(BOARD)).toBe("1");
   });
 
+  it("sets a known step and ignores unknown scales", () => {
+    const { result } = renderHook(() => useScreenScale(BOARD));
+    act(() => result.current.set(1.3));
+    expect(result.current.percent).toBe(130);
+    act(() => result.current.set(1.2));
+    expect(result.current.percent).toBe(130);
+    expect(window.localStorage.getItem(BOARD)).toBe("1.3");
+  });
+
   it("restores the stored value after a remount", () => {
     const first = renderHook(() => useScreenScale(DISPLAY));
     act(() => first.result.current.increase());

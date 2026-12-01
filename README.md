@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.67.0"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.68.0"
 }
 ```
 
@@ -276,11 +276,29 @@ ReactNode) => ReactNode` overrides the default `<section>` shell entirely
   `tierBadge?: ReactNode` renders next to the vendor name in the dropdown
   header (only when `vendor.subtitle` is also set). The trigger always
   carries `data-tour="nav-account"` for `DashboardTour` step targeting.
-  Optional `textSizeKey?: string` (since v0.66.0) adds a "Text size" row (A-, percent
-  reset, A+; menu items that keep the menu open) and applies the saved scale to the
-  root font size even while the menu is closed. Omit it and the menu is unchanged.
-  A page must have one owner of the root size, so a screen with its own text size
-  control (qkit board and display) should not also mount this row.
+  Optional `textSizeKey?: string` (since v0.66.0) adds a "Text size" submenu to
+  the Preferences group: one radio preset per `SCREEN_SCALE_STEPS` entry (75% to
+  200%, "100% (Default)" for 1) that keeps the menu open so the change shows live,
+  and applies the saved scale to the root font size even while the menu is closed.
+  Omit it and the menu has no Text size row. A page must have one owner of the
+  root size, so a screen with its own text size control (qkit board and display)
+  should not also mount this row.
+  Optional `preferences?: AccountMenuPreference[]` appends kit settings to the
+  Preferences group, each `{ id, label, icon, valueLabel, options }` with options
+  `{ label, icon, onSelect(event), disabled?, checked? }`. If any option sets
+  `checked`, the options render as a radio group; otherwise as plain items. Call
+  `event.preventDefault()` in `onSelect` to keep the menu open.
+
+  Menu rules:
+  - Every row is an icon (`size-4`) plus label with `gap-2`, using `MENU_PRESS`.
+    The icon test in `src/account-menu-text-size.test.tsx` fails on any menu row
+    or submenu option without an svg. Radio options keep their own icon too (the
+    Text size presets use the `Type` icon) next to the radio indicator.
+  - A setting with more than one value is a submenu whose trigger reads
+    "Label · current value" (Theme, Text size). No inline control rows.
+  - Settings live in the Preferences group. Add new ones through the config
+    shape or the `preferences` prop.
+  - Font sizes come from the type scale (`text-sm` rows, `text-xs` label).
   Optional `LinkComponent?: React.ComponentType<{href: string, ...}>` (since
   v0.10.0) renders Profile/Settings/Plan/help-submenu-items/`extraLink`
   through it instead of a plain `<a>` — pass `next/link`'s `Link` in a

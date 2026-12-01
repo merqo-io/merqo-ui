@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.69.0] - 2026-12-01
+
+### Changed
+
+- `AboutMerqo` says qkit finished its pilot in Sep 2026 and is open for founding vendors, and that the other kits are deployed and in early access.
+
 ## [0.68.0] - 2026-12-01
 
 ### Changed

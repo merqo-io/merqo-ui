@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `AboutMerqo` says printkit prints qkit orders on a receipt or label printer, not only a Bluetooth printer, since it now prints through Star CloudPRNT, Feie cloud printers and an Android or Raspberry Pi bridge.
+
 ## [0.69.0] - 2026-12-01
 
 ### Changed

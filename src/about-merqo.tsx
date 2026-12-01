@@ -41,7 +41,7 @@ export function AboutMerqo({ kitName, className, children }: AboutMerqoProps) {
           and in early access: <span className="font-medium text-foreground">loopkit</span> for
           stamp-card loyalty, <span className="font-medium text-foreground">paykit</span> for PayNow and payment
           tracking, <span className="font-medium text-foreground">stockkit</span> for stock, and <span className="font-medium text-foreground">printkit</span> for
-          printing qkit orders on a Bluetooth printer.
+          printing qkit orders on a receipt or label printer.
         </p>
         <p>
           Merqo is a personal software project built and run by Clarence Lee. Merqo is not registered with ACRA or incorporated as a company.

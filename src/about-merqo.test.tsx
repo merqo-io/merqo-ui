@@ -19,7 +19,8 @@ describe("AboutMerqo", () => {
     expect(text).toMatch(/loopkit/);
     expect(text).toMatch(/paykit/);
     expect(text).toMatch(/stockkit/);
-    expect(text).toMatch(/printkit/);
+    expect(text).toMatch(/printkit for printing qkit orders on a receipt or label printer./);
+    expect(text).not.toMatch(/Bluetooth/i);
     expect(text).not.toMatch(/few vendors/);
     expect(text).not.toMatch(/in pilot with/);
     expect(text).not.toMatch(/one sign-in/);

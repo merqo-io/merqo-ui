@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.70.0] - 2026-12-02
+
 ### Changed
 
 - Brand display casing: kit names are PascalCase (QKit, PayKit, PrintKit, LoopKit, StockKit) and the umbrella brand is lowercase `merqo` everywhere a person reads it. This covers `AboutMerqo`, the `Footer` copyright ("a merqo kit"), the `KIT_FAMILY` names used by the account-menu switcher and the README. Identifiers (slugs, tier values, domains, package and repo names, storage keys) are unchanged.

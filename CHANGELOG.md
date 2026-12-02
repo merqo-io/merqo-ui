@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.70.1] - 2026-12-02
+
+### Fixed
+
+- `useScreenScale` keeps a shared stack of root font-size owners, capturing the original size once and restoring it only when the last owner releases. Two instances on one page (for example the account-menu text size and a board header control) no longer leave the root scaled after both unmount, and the remaining instance's scale is re-applied when the top one leaves.
+
 ## [0.70.0] - 2026-12-02
 
 ### Changed

@@ -5,6 +5,8 @@ import { SCREEN_SCALE_STEPS, useScreenScale } from "./use-screen-scale";
 
 const BOARD = "test:scale:board";
 const DISPLAY = "test:scale:display";
+const OWN_A = "test:scale:own-a";
+const OWN_B = "test:scale:own-b";
 
 describe("useScreenScale", () => {
   beforeEach(() => {
@@ -144,5 +146,73 @@ describe("useScreenScale", () => {
     act(() => result.current.increase());
     expect(result.current.percent).toBe(100);
     expect(document.documentElement.style.fontSize).toBe("");
+  });
+
+  describe("root ownership", () => {
+    const size = () => document.documentElement.style.fontSize;
+
+    it("restores the original root size when a single instance unmounts", () => {
+      document.documentElement.style.fontSize = "110%";
+      window.localStorage.setItem(OWN_A, "1.3");
+      const { unmount } = renderHook(() => useScreenScale(OWN_A));
+      expect(size()).toBe("130%");
+      unmount();
+      expect(size()).toBe("110%");
+    });
+
+    it.each([
+      ["first mounted first", 0],
+      ["last mounted first", 1],
+    ])("ends at the original value with two instances, unmounting %s", (_n, first) => {
+      document.documentElement.style.fontSize = "100%";
+      window.localStorage.setItem(OWN_A, "1.3");
+      window.localStorage.setItem(OWN_B, "1.5");
+      const hooks = [
+        renderHook(() => useScreenScale(OWN_A)),
+        renderHook(() => useScreenScale(OWN_B)),
+      ];
+      expect(size()).toBe("150%");
+      hooks[first].unmount();
+      hooks[1 - first].unmount();
+      expect(size()).toBe("100%");
+    });
+
+    it("re-applies the remaining instance when the top one unmounts", () => {
+      window.localStorage.setItem(OWN_A, "1.3");
+      window.localStorage.setItem(OWN_B, "1.5");
+      const a = renderHook(() => useScreenScale(OWN_A));
+      const b = renderHook(() => useScreenScale(OWN_B));
+      expect(size()).toBe("150%");
+      b.unmount();
+      expect(size()).toBe("130%");
+      a.unmount();
+      expect(size()).toBe("");
+    });
+
+    it("releases ownership when an instance returns to 100%", () => {
+      window.localStorage.setItem(OWN_A, "1.3");
+      const a = renderHook(() => useScreenScale(OWN_A));
+      const b = renderHook(() => useScreenScale(OWN_B));
+      act(() => b.result.current.set(1.5));
+      expect(size()).toBe("150%");
+      act(() => b.result.current.reset());
+      expect(size()).toBe("130%");
+      a.unmount();
+      expect(size()).toBe("");
+      b.unmount();
+      expect(size()).toBe("");
+    });
+
+    it("handles two instances on the same key", () => {
+      const a = renderHook(() => useScreenScale(OWN_A));
+      const b = renderHook(() => useScreenScale(OWN_A));
+      act(() => a.result.current.set(1.5));
+      expect(b.result.current.percent).toBe(150);
+      expect(size()).toBe("150%");
+      a.unmount();
+      expect(size()).toBe("150%");
+      b.unmount();
+      expect(size()).toBe("");
+    });
   });
 });

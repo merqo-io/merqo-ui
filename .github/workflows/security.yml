@@ -11,10 +11,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   gitleaks:
     name: secret scan (gitleaks)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -51,6 +56,7 @@ jobs:
   audit:
     name: dependency audit (pnpm)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     # A new advisory must not block unrelated PRs; push and schedule runs still fail.
     continue-on-error: ${{ github.event_name == 'pull_request' }}
     steps:

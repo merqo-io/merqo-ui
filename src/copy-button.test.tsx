@@ -8,7 +8,7 @@ let writeText: ReturnType<typeof vi.fn>;
 
 // user-event installs its own clipboard stub on setup(), so ours goes in after.
 function setup() {
-  const user = userEvent.setup({ delay: null });
+  const user = userEvent.setup({ delay: null, advanceTimers: vi.advanceTimersByTime });
   Object.defineProperty(navigator, "clipboard", {
     value: { writeText },
     configurable: true,
@@ -21,11 +21,20 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
+
+// Testing Library's async wrapper awaits setTimeout(0) and only advances it when
+// it sees a `jest` global with fake timers; without that shim the awaited tap hangs
+// under vitest's fake clock, which is why shouldAdvanceTime (wall-clock driven) was used.
+function useDeterministicTimers() {
+  vi.useFakeTimers();
+  vi.stubGlobal("jest", { advanceTimersByTime: vi.advanceTimersByTime });
+}
 
 describe("CopyButton", () => {
   it("copies on tap, shows the copied label, then resets after 2s", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    useDeterministicTimers();
     const user = setup();
     const onCopied = vi.fn();
     render(<CopyButton value="abc" onCopied={onCopied} />);
@@ -33,6 +42,7 @@ describe("CopyButton", () => {
       keys: "[TouchA]",
       target: screen.getByRole("button", { name: "Copy" }),
     });
+    await act(async () => {});
     expect(writeText).toHaveBeenCalledWith("abc");
     expect(onCopied).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
@@ -88,7 +98,7 @@ describe("CopyButton", () => {
   });
 
   it("clears the timer on unmount", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    useDeterministicTimers();
     const user = setup();
     const { unmount } = render(<CopyButton value="x" />);
     await user.pointer({

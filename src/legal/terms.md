@@ -1,19 +1,19 @@
-# merqo Vendor Terms of Service
+# Merqo Vendor Terms of Service
 
 These Vendor Terms of Service ("Terms") govern a business's ("Vendor",
-"you", "your") use of any merqo kit (QKit, LoopKit, PayKit, StockKit,
-PrintKit, and any other product merqo launches under the merqo name, each a
+"you", "your") use of any Merqo kit (qkit, loopkit, paykit, stockkit,
+printkit, and any other product Merqo launches under the Merqo name, each a
 "Kit" and together the "Service"). By creating an account or using a Kit,
 you agree to these Terms on behalf of the business you represent.
 
 ## Who we are
 
-merqo is a personal software project built and run by Clarence Lee ("merqo", "we", "us", "our").
-merqo is a family of small-business software tools (queueing, loyalty,
+Merqo is a personal software project built and run by Clarence Lee ("Merqo", "we", "us", "our").
+Merqo is a family of small-business software tools (queueing, loyalty,
 payments, inventory, and print-routing kits) built for small and
-medium-sized businesses in Singapore. merqo is not registered with ACRA as
+medium-sized businesses in Singapore. Merqo is not registered with ACRA as
 a business name or incorporated as a company, so Clarence Lee contracts
-with you personally, as set out in General terms below. If merqo is later
+with you personally, as set out in General terms below. If Merqo is later
 registered or incorporated, this document will be updated with its UEN and
 registered address.
 
@@ -61,7 +61,7 @@ if you suspect unauthorised access.
 
 ## Fees and billing
 
-merqo is free during the pilot and no fees are charged. If paid plans are
+Merqo is free during the pilot and no fees are charged. If paid plans are
 introduced, vendors will get at least 30 days' notice first, and the rest
 of this section applies only from then.
 
@@ -69,8 +69,8 @@ If paid plans are introduced, you would be billed by plan, not per Kit. A
 plan includes a set of Kits, as quoted to you beforehand or shown in your
 dashboard. Plans may include a free plan, monthly or annual subscriptions,
 and a prepaid per-event pass. Payment is in advance. Until a payment
-provider is added, payment is collected by PayNow and recorded by merqo by
-hand. Nothing is charged before merqo is registered as a business.
+provider is added, payment is collected by PayNow and recorded by Merqo by
+hand. Nothing is charged before Merqo is registered as a business.
 
 If paid plans are introduced, each business gets one free trial month of
 the top plan. The trial lasts 30 days and starts at the business's first
@@ -93,14 +93,14 @@ The price you join at holds for as long as you stay subscribed, including
 while paused. If you cancel and later return, the list price at that time
 applies.
 
-merqo is not GST-registered, so no GST is charged. If merqo registers for
-GST, the prices of existing subscribers do not change, because merqo
+Merqo is not GST-registered, so no GST is charged. If Merqo registers for
+GST, the prices of existing subscribers do not change, because Merqo
 absorbs the GST. New prices would be shown GST-inclusive.
 
 If paid plans are introduced and you were accepted under a founding
 merchant offer, your terms are as quoted to you, which would be prepaid
 annual billing on the top plan. The price lock above applies. This carries
-over if this agreement is assigned or novated to a merqo company, if one
+over if this agreement is assigned or novated to a Merqo company, if one
 is ever incorporated.
 
 A per-event pass is prepaid. Any top-up is settled within 3 days of the
@@ -127,7 +127,7 @@ the retention schedule in our Privacy Policy, your data is kept.
 ## Our intellectual property
 
 We and our licensors own all right, title, and interest in the Service
-itself, including its software, source code, design, and the merqo
+itself, including its software, source code, design, and the Merqo
 name and logo. Nothing in these Terms transfers any of that ownership to
 you. Subject to these Terms, we grant you a limited, non-exclusive,
 non-transferable licence to access and use the Service for your
@@ -153,7 +153,7 @@ repeat infringer.
 
 ## Data protection
 
-merqo acts in different data protection capacities depending on the
+Merqo acts in different data protection capacities depending on the
 data. We are the controller of your cross-kit vendor identity (the
 account and profile data that lets you use one login across Kits), of
 the cross-kit customer-identity store (the shared record that recognises
@@ -301,13 +301,13 @@ account.
 
 You may not assign or transfer your rights or obligations under these
 Terms without our prior written consent. By agreeing to these Terms, you
-consent in advance to merqo assigning or novating this agreement to a
-merqo private limited company if one is incorporated, with the founder
+consent in advance to Merqo assigning or novating this agreement to a
+Merqo private limited company if one is incorporated, with the founder
 named in Who we are released from further obligation under these Terms
 from the date we give you written notice that the assignment or
 novation has taken effect.
 
 A person who is not a party to these Terms has no right to enforce any
 term of these Terms; the Contracts (Rights of Third Parties) Act 2001 is
-excluded. We will not name you or describe you as a merqo customer in
+excluded. We will not name you or describe you as a Merqo customer in
 our marketing or publicity without your prior consent.

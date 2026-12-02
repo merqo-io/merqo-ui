@@ -48,10 +48,10 @@ describe("pilot-agreement.md", () => {
     const disclaimer = section("Service as-is");
     expect(disclaimer).toMatch(/as to functionality\s+and availability only/i);
     expect(disclaimer).toMatch(
-      /does not exclude or limit merqo's liability for its\s+own negligence/i,
+      /does not exclude or limit Merqo's liability for its\s+own negligence/i,
     );
     expect(disclaimer).toMatch(
-      /not a waiver of\s+merqo's data protection or confidentiality obligations/i,
+      /not a waiver of\s+Merqo's data protection or confidentiality obligations/i,
     );
   });
 

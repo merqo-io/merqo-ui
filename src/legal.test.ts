@@ -41,14 +41,14 @@ describe("legal content getters", () => {
     const source = getLegalDocSource("terms");
     const h1Lines = source.match(/^# .+$/gm) ?? [];
     // the only H1 in the composed document is the base ToS's own title
-    expect(h1Lines).toEqual(["# merqo Vendor Terms of Service"]);
+    expect(h1Lines).toEqual(["# Merqo Vendor Terms of Service"]);
   });
 
   it("demotes a schedule's own sub-headings by one level so they nest under its divider", () => {
     const source = getLegalDocSource("terms");
-    // loopkit.md has "## Rewards are the Vendor's, not merqo's" in its raw file
-    expect(source).toContain("### Rewards are the Vendor's, not merqo's");
-    expect(source.split("\n")).not.toContain("## Rewards are the Vendor's, not merqo's");
+    // loopkit.md has "## Rewards are the Vendor's, not Merqo's" in its raw file
+    expect(source).toContain("### Rewards are the Vendor's, not Merqo's");
+    expect(source.split("\n")).not.toContain("## Rewards are the Vendor's, not Merqo's");
     // the per-schedule divider itself stays at H2
     expect(source).toContain("## loopkit schedule");
   });

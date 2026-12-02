@@ -1,8 +1,5 @@
 # merqo-ui/src/legal/CHANGELOG.md
 
-## 2026-12-02
-Editorial casing change only, no clause moved: "Merqo" is now lowercase "merqo" and kit names are PascalCase (QKit, PayKit, PrintKit, LoopKit, StockKit) in terms.md, privacy.md, pilot-agreement.md, end-customer-notice.md and every schedule. Terms, privacy and pilot bumped to 2026-12-02 because the content hash changed.
-
 ## 2026-11-23
 terms.md Fees and billing and Refunds and cancellation rewritten for plan-based billing (still conditional on paid plans being introduced): trial, billing date, upgrades and downgrades, grace period, pause, price lock, GST absorbed, founding merchant terms and per-event pass. Terms bumped to 2026-11-23.
 

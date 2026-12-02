@@ -40,7 +40,7 @@ describe("LegalDocument", () => {
 
   it("renders the document's own H1 with a slugified id and styling", () => {
     render(<LegalDocument doc="terms" />);
-    const heading = screen.getByText("merqo Vendor Terms of Service");
+    const heading = screen.getByText("Merqo Vendor Terms of Service");
     expect(heading.tagName).toBe("H1");
     expect(heading.id).toBe("merqo-vendor-terms-of-service");
     expect(heading.className).toContain("font-display");

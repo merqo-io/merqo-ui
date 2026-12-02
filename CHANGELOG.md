@@ -10,6 +10,12 @@
 
 - `kitDisplayName(value)`, exported from the package root: maps a kit slug (case-insensitive) to its PascalCase name and passes anything else through. `Footer`, `kitMetadata`, `AboutMerqo` and `Wordmark`'s `label` apply it, so kits that pass `"qkit"` now render "QKit" without changing their props.
 
+## [0.69.2] - 2026-12-02
+
+### Fixed
+
+- `useScreenScale` keeps a shared stack of root font-size owners, capturing the original size once and restoring it only when the last owner releases. Two instances on one page (for example the account-menu text size and a board header control) no longer leave the root scaled after both unmount, and the remaining instance's scale is re-applied when the top one leaves.
+
 ## [0.69.1] - 2026-12-02
 
 ### Fixed

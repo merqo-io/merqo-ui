@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.69.1"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.69.2"
 }
 ```
 
@@ -2385,9 +2385,10 @@ test (`src/type-scale.test.ts`) fails on `text-[..px]`, inline px or numeric
   (0.75 to 2). The choice is stored in `localStorage` under the full
   `storageKey` you pass (for example `"qkit:scale:board"`), validated with
   zod, kept in memory when storage throws, synced across tabs, and applied to
-  the root font size while mounted and restored on unmount. At 100% the hook
-  leaves the root untouched (a kit's own `html { font-size }` wins), and a
-  `null` key does nothing. One owner of the root size per page.
+  the root font size while mounted. Several instances share a stack: the
+  original size is captured once and restored when the last one leaves, and the
+  most recently applied scale wins. At 100% an instance does not own the root
+  (a kit's own `html { font-size }` wins), and a `null` key does nothing.
 - `ScreenSizeControl({ storageKey, className? })` renders the `A-`, percent
   reset and `A+` buttons (44px touch targets) over that hook.
 

@@ -54,13 +54,31 @@ function writeIndex(storageKey: string, index: number): void {
   listeners.forEach((l) => l());
 }
 
+const owners: { size: string }[] = [];
+let originalRootSize = "";
+
+// Shared stack so the root's original size is captured once and restored only
+// when the last owner leaves, whatever the unmount order.
+function claimRoot(size: string): () => void {
+  const root = document.documentElement;
+  if (owners.length === 0) originalRootSize = root.style.fontSize;
+  const entry = { size };
+  owners.push(entry);
+  root.style.fontSize = size;
+  return () => {
+    owners.splice(owners.indexOf(entry), 1);
+    root.style.fontSize = owners.length > 0 ? owners[owners.length - 1].size : originalRootSize;
+  };
+}
+
 /**
  * Per-screen text size, remembered on this device under the caller's own
  * `storageKey` so separate screens can differ while browser zoom (shared by the
  * whole site) stays at 100%. Tailwind sizes are rem, which resolve against the
  * root element, so the scale is applied to the root font size while the screen
- * is mounted and restored on unmount. At 100% the root is left untouched, so
- * a page must have one owner of the root size. A `null` key does nothing. The stored value is read after mount so
+ * is mounted and restored once the last mounted screen leaves; the most recently
+ * applied scale wins while several are mounted. At 100% a screen does not own
+ * the root. A `null` key does nothing. The stored value is read after mount so
  * the first render matches the server.
  */
 export function useScreenScale(storageKey: string | null) {
@@ -72,12 +90,7 @@ export function useScreenScale(storageKey: string | null) {
 
   useEffect(() => {
     if (index === DEFAULT_INDEX) return;
-    const root = document.documentElement;
-    const previous = root.style.fontSize;
-    root.style.fontSize = `${Math.round(SCREEN_SCALE_STEPS[index] * 100)}%`;
-    return () => {
-      root.style.fontSize = previous;
-    };
+    return claimRoot(`${Math.round(SCREEN_SCALE_STEPS[index] * 100)}%`);
   }, [index]);
 
   const change = useCallback(

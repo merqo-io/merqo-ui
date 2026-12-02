@@ -65,7 +65,7 @@ describe("brandIcon", () => {
 
 describe("kitMetadata", () => {
   it("sets the title template and default", () => {
-    expect(kitMetadata("qkit")).toEqual({ title: { default: "qkit", template: "%s | qkit" } });
+    expect(kitMetadata("qkit")).toEqual({ title: { default: "QKit", template: "%s | QKit" } });
   });
 
   it("merges an object title over the kit defaults", () => {
@@ -74,8 +74,8 @@ describe("kitMetadata", () => {
       template: "%s - Q",
     });
     expect(kitMetadata("qkit", { title: { absolute: "Only" } }).title).toEqual({
-      default: "qkit",
-      template: "%s | qkit",
+      default: "QKit",
+      template: "%s | QKit",
       absolute: "Only",
     });
   });
@@ -83,7 +83,7 @@ describe("kitMetadata", () => {
   it("merges overrides and honours a string title", () => {
     const meta = kitMetadata("qkit", { description: "d", title: "qkit | Queues" });
     expect(meta.description).toBe("d");
-    expect(meta.title).toEqual({ default: "qkit | Queues", template: "%s | qkit" });
+    expect(meta.title).toEqual({ default: "qkit | Queues", template: "%s | QKit" });
   });
 });
 
@@ -125,7 +125,7 @@ describe("Wordmark", () => {
         <span>q</span>kit
       </Wordmark>,
     );
-    const el = screen.getByLabelText("qkit");
+    const el = screen.getByLabelText("QKit");
     expect(el).toHaveClass("text-3xl", "extra", "font-display");
     expect(el).not.toHaveAttribute("role");
   });

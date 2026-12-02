@@ -1,7 +1,7 @@
 # @merqo/ui
 
-Shared structural/behavioral components for the Merqo kit family
-(loopkit, merqo, paykit, qkit, stockkit, printkit). Ships **no color, font-family, or
+Shared structural/behavioral components for the merqo kit family
+(LoopKit, merqo, PayKit, QKit, StockKit, PrintKit). Ships **no color, font-family, or
 radius values** — every component styles itself with shadcn's semantic
 Tailwind classes only, so each kit's own `globals.css` token values
 drive the rendered brand color automatically.
@@ -113,7 +113,7 @@ const nextConfig = {
 ```
 
 This is exactly the gap that made merqo's local copy render a raw `<img>`
-behind an eslint-disable. A kit with its own wrapper (e.g. qkit's
+behind an eslint-disable. A kit with its own wrapper (e.g. QKit's
 `MediaImage`, which marks `.svg` sources `unoptimized`) passes that wrapper
 as `imageComponent` instead.
 
@@ -281,7 +281,7 @@ ReactNode) => ReactNode` overrides the default `<section>` shell entirely
   200%, "100% (Default)" for 1) that keeps the menu open so the change shows live,
   and applies the saved scale to the root font size even while the menu is closed.
   Omit it and the menu has no Text size row. A page must have one owner of the
-  root size, so a screen with its own text size control (qkit board and display)
+  root size, so a screen with its own text size control (QKit board and display)
   should not also mount this row.
   Optional `preferences?: AccountMenuPreference[]` appends kit settings to the
   Preferences group, each `{ id, label, icon, valueLabel, options }` with options
@@ -441,7 +441,7 @@ ReactNode) => ReactNode` overrides the default `<section>` shell entirely
   motion), with JPEG/PNG/WebP validation, a size cap, an injected browser-side resize
   step, and an injected storage write (`onUpload`) so the package stays
   backend-agnostic. `uploading` always resets — success, validation failure,
-  or throw. Default `variant` is `"thumb"` — qkit's booth-banner usage
+  or throw. Default `variant` is `"thumb"` — QKit's booth-banner usage
   **must** pass `variant="banner"` explicitly when migrating, or it will
   silently render as a small square with the wrong resize target. The
   preview `<img>` takes `previewAlt` (default "Uploaded image preview",
@@ -587,11 +587,11 @@ Promise<void>`. Picks the tour whose `route` most specifically matches
   2-state up/down contract. `DeltaPill` itself takes `size?: "xs" | "sm"`
   and `downClassName?` since real kits don't share identical pill sizing or
   down-state color. The up state is `bg-success/12 text-success`, so a kit
-  must define `--success` and expose it as the `success` colour (qkit's
+  must define `--success` and expose it as the `success` colour (QKit's
   `globals.css`: `--success` in `:root` and `.dark`, and `--color-success:
   var(--success)` in `@theme inline`; it also maps `--text-color-success`
-  for the text). Without it the up pill renders with no tint. paykit,
-  loopkit, stockkit and merqo have no `--success` yet and must add it when
+  for the text). Without it the up pill renders with no tint. PayKit,
+  LoopKit, StockKit and merqo have no `--success` yet and must add it when
   they move their pin. The token should give at least 4.5:1 for
   `text-success` on the 12% tint over the card, in light and dark. The
   caption sits at `mt-auto`, so in a grid of stretched cards the captions
@@ -603,8 +603,8 @@ Promise<void>`. Picks the tour whose `route` most specifically matches
   contract `AuditLogTable`'s `formatAction` established), so each kit keeps
   its own status set and colors — only the rendering shape (dot, border,
   tint) is shared; the label is `text-xs` medium, not uppercase. Extracted
-  from qkit's original implementation over printkit's/paykit's plain shadcn
-  `Badge` uses, since qkit's was the one built on real semantic status
+  from QKit's original implementation over PrintKit's/PayKit's plain shadcn
+  `Badge` uses, since QKit's was the one built on real semantic status
   tokens rather than raw Tailwind literals mixed in ad hoc.
 - `DataTable<T>({rows, columns, getRowKey, emptyState?})` — the
   rows-of-columns table shell shared across kits' transaction/booking/job-
@@ -615,7 +615,7 @@ Promise<void>`. Picks the tour whose `route` most specifically matches
   `columns: DataTableColumn<T>[]` (`{header, cell, align?, className?}`) is
   caller-supplied, so this component owns only the table shell, never the
   domain columns. Deliberately not extended to kanban/card-grid list views
-  (e.g. qkit's order board) — those are a genuinely different shape.
+  (e.g. QKit's order board) — those are a genuinely different shape.
   **Data shapes.** Set `align: "end"` on numeric columns: the header and
   cells right-align (`text-end`), use tabular figures and stay on one line.
   `className: "text-right"` keeps working; `align: "end"` is preferred.
@@ -634,7 +634,7 @@ Promise<void>`. Picks the tour whose `route` most specifically matches
   `<a>`, same opt-in-router-Link contract as `DashboardNav`'s own prop.
   Promoted 2026-09-16 after being found byte-identical in 2 of 4 kits and
   near-identical in the other 2 (one kit's own copy literally commented
-  "Mirrors qkit's identical component").
+  "Mirrors QKit's identical component").
 - `SearchField({aria-label | aria-labelledby, placeholder?, value?,
   defaultValue?, onValueChange?, clearLabel?, size?, wrapperClassName?, className?,
   ...inputProps})` (`ref` forwarded to the input) — a `type="search"` `Input`
@@ -649,7 +649,7 @@ Promise<void>`. Picks the tour whose `route` most specifically matches
   one clear control. An accessible name is required. `className` styles the
   input, `wrapperClassName` the wrapper (for example `sm:w-64`); `size="lg"`
   is the `Input` size. It does not debounce: debounce in the caller if the
-  list is expensive. A form-submit search (loopkit's customer search) can use
+  list is expensive. A form-submit search (LoopKit's customer search) can use
   it uncontrolled with `name="q"`.
 - `PageHeader({eyebrow?, title, description?, children?, action?, back?,
   responsive?, className, ...rest})` — top of a dashboard/admin page:
@@ -913,7 +913,7 @@ routine, irreversible and high-stakes actions.
   breaks the page. Server-safe.
 - `feedbackSchema` and `FeedbackInput` — zod schema for vendor feedback:
   `nps` (integer 0 to 10) and optional trimmed `message` (max 2000). Shared
-  by paykit, printkit, stockkit and merqo; qkit's wider schema (source,
+  by PayKit, PrintKit, StockKit and merqo; QKit's wider schema (source,
   boothId, orderNumber, token, rating) stays local. Server-safe.
 - `PageHeader` also takes `actions` (alias of `action`, which wins) and
   `back` as `{href, label}` for a plain back link with a 44px target.
@@ -967,7 +967,7 @@ routine, irreversible and high-stakes actions.
 - `ElevatedCard({as?, className, children})` — the polished lifted-shadow
   card shell (`rounded-2xl` and `shadow-sm`, both standard utilities, so no
   literal radius or shadow value ships) used across profile/dashboard/setup pages, deliberately not
-  qkit's own scalloped `Ticket` theme (that stays local to qkit). `as`
+  QKit's own scalloped `Ticket` theme (that stays local to QKit). `as`
   picks `div`/`section`/`li`. Promoted 2026-09-16, same "found
   byte-identical in half the kits" basis as `BackButton`.
 - `SOCIAL_LINK_FIELDS` / `SocialLinks` (from `./social-icons`) — the
@@ -987,22 +987,22 @@ onCommit)` — a controlled dollar-amount `<Input>`. Reformats to the
   left-to-right would otherwise land as "6.01". `MoneyInput` wraps the hook
   as its own component so it's always called at a real component's top
   level, safe to render from inside a `.map()`. Promoted 2026-09-16 from
-  qkit, the only kit that had it — loopkit's own dollar-amount field
+  QKit, the only kit that had it — LoopKit's own dollar-amount field
   (`reward_cost_cents`) hand-rolled a plain `<Input>` with manual
   cents↔dollars conversion instead.
 - `qrSvg(text)` (from `./qr`) — renders `text` as an inline SVG markup
   string via the `qrcode` package, for a caller to embed with
   `dangerouslySetInnerHTML` (a Telegram deep link, a shop-join QR).
   Promoted 2026-09-16 — merqo's own copy of this exact function already
-  documented itself as "same shape/library as loopkit's ... own qrSvg
+  documented itself as "same shape/library as LoopKit's ... own qrSvg
   helper"; this closes that gap instead of leaving a 3rd copy to drift.
-  Unrelated to `react-qr-code` (qkit's booth-QR-poster, paykit's booking-QR
+  Unrelated to `react-qr-code` (QKit's booth-QR-poster, PayKit's booking-QR
   view) — a heavier React-component wrapper for a different use case
   (rendering a full poster page vs. embedding inline SVG), not yet unified.
 - `Footer({wordmark, tagline, kitName, layout?})` — the public-page footer shell
   (`layout="compact"` makes it one ~64px row that wraps to two short rows on
   a phone, links still 44px; it drops the `pb-20` BackToTop clearance):
-  wordmark slot, tagline, "© 2026 {kitName} · a Merqo kit", About link,
+  wordmark slot, tagline, "© 2026 {kitName} · a merqo kit", About link,
   `LegalFooterLinks`, vendor sign-in link, in that fixed order. `wordmark`
   is an already-linked element (own href/anchor behavior — e.g. a
   same-page hash jump needs a native `<a>`, not a router `Link`), same
@@ -1018,15 +1018,15 @@ onCommit)` — a controlled dollar-amount `<Input>`. Reformats to the
 
 `Footer` also takes two optional props for the two consumers whose footer
 was otherwise identical: `showSignIn?: boolean` (default `true`) hides the
-vendor sign-in link, for stockkit, which renders the same footer inside its
+vendor sign-in link, for StockKit, which renders the same footer inside its
 authenticated dashboard; and `copyright?: ReactNode` replaces the whole
 copyright line, for merqo, which is the hub rather than a kit and so should
-not say "a Merqo kit". `signInLabel?: ReactNode` (default
+not say "a merqo kit". `signInLabel?: ReactNode` (default
 `"Vendor sign in →"`) overrides that link's copy, again for merqo, where
 "Vendor sign in" reads oddly on the hub's own landing page.
 `faqHref?: string` is opt-in and off by default: when set, a "FAQ" link to
 that URL renders right after About (same plain `<a>` and touch sizing). Kits
-with a `/faq` page pass `faqHref="/faq"`; printkit has none, and every kit
+with a `/faq` page pass `faqHref="/faq"`; PrintKit has none, and every kit
 renders this footer on public pages and inside dashboards, so it stays off
 unless asked for.
 
@@ -1040,8 +1040,8 @@ button never sits over a link when the page is scrolled to the end.
 
 - `BackToTop` — fixed bottom-right back-to-top button for a long landing
   page. Appears past ~600px of scroll, scrolls smoothly unless the visitor
-  prefers reduced motion. It fades in with no slide and has a pressed state. Promoted 2026-09-19; was byte-identical in qkit,
-  paykit, loopkit and merqo, and differed only in comments in stockkit.
+  prefers reduced motion. It fades in with no slide and has a pressed state. Promoted 2026-09-19; was byte-identical in QKit,
+  PayKit, LoopKit and merqo, and differed only in comments in StockKit.
 - `GoogleMark` — Google's "G" mark for the Google OAuth button on every
   kit's login page. Promoted 2026-09-19; was identical in all five.
 - `safeRedirectPath(next, fallback)` — open-redirect guard. Accepts only a
@@ -1308,8 +1308,8 @@ Security duties that stay with the kit:
   `{qr, secret, factorId?}` or an error string, and `factorId` is handed back
   as `onVerify(code, {factorId})`. `onCancel` adds a secondary button
   (default label "Sign out"). Returned strings from all three callbacks go
-  through `mapError(raw)` like thrown errors. Covers the qkit, loopkit and
-  merqo form and the paykit and stockkit variants, which differ only in
+  through `mapError(raw)` like thrown errors. Covers the QKit, LoopKit and
+  merqo form and the PayKit and StockKit variants, which differ only in
   radius and error copy. A failed attempt, including a code that is too
   short, shakes the code field briefly; skipped under reduced motion.
 - `AdminShell({wordmark, tabs, pathname, actions?, badge?, backHref?,
@@ -1317,7 +1317,7 @@ Security duties that stay with the kit:
   badge (default "Admin"), then a tab bar that scrolls sideways on phones.
   The active tab is the longest `href` that is a prefix of `pathname`, so an
   Overview tab at `/admin` is not active on `/admin/vendors`. `backHref` adds
-  a leading back link (stockkit). Pass `next/link`'s `Link` as
+  a leading back link (StockKit). Pass `next/link`'s `Link` as
   `LinkComponent`. It needs no client boundary, so a server layout can render
   it. It does not render `DashboardNav`, which needs an account menu the admin
   header does not have; put sign-out and the like in `actions`.
@@ -1407,7 +1407,7 @@ colour classes and colour values. Links use a `LinkComponent` prop (pass
   resetLabel?, actions?, onError?})` - client body for `app/error.tsx`. Logs
   the error once (`onError` replaces `console.error`), shows a full-width
   44px "Try again" button and Next's digest as a reference line. Replaces the
-  qkit, paykit and stockkit pages.
+  QKit, PayKit and StockKit pages.
 - `GlobalError({reset, colors, fontFamily?, radius?, lang?, title?, description?,
   resetLabel?})` - client body for `app/global-error.tsx`; renders its own
   `html` and `body` with inline styles because the stylesheet has not loaded
@@ -1416,10 +1416,10 @@ colour classes and colour values. Links use a `LinkComponent` prop (pass
   kit's own token values (copies of its CSS variable values), not new ad-hoc
   colours. `fontFamily` and `radius` (a CSS length for the button) are
   optional and unset by default, so the kit passes its own. The content sits
-  in a `main` landmark. paykit and printkit can now add the file they lack.
+  in a `main` landmark. PayKit and PrintKit can now add the file they lack.
 - `NotFound({wordmark?, code?, media?, signature?, title?, description?, homeHref?, homeLabel?,
   action?, LinkComponent?})` - server-safe body for `app/not-found.tsx`.
-  `code="404"` shows the big number (qkit, stockkit); `action` replaces the
+  `code="404"` shows the big number (QKit, StockKit); `action` replaces the
   default link home. `media` (here and on `ErrorPage`, through `StatusCard`)
   puts an image or illustration in a clipped 16:9 frame above the title.
   `signature` (here, on `ErrorPage`, on `StatusCard` and on `AuthShell`) is
@@ -1449,7 +1449,7 @@ colour classes and colour values. Links use a `LinkComponent` prop (pass
   `@merqo/ui/next`; `Toaster` is sonner (top-right, `richColors`) that follows
   the resolved theme and gives toast action buttons a 44px touch target on
   coarse pointers (desktop size unchanged). `Providers` is both together. Needs
-  the `next-themes` and `sonner` peers; replaces stockkit's local
+  the `next-themes` and `sonner` peers; replaces StockKit's local
   `theme-provider`.
 - `undoToast({message, onUndo, undoLabel?, duration?, onSettle?})` - the Undo
   toast for a reversible action that has already happened. Returns
@@ -1488,10 +1488,17 @@ colour classes and colour values. Links use a `LinkComponent` prop (pass
   ticked. `action` is the kit's server action and receives `FormData` with a
   `next` field; pass an already sanitised `next` (`safeRedirectPath`). The
   page must not run the kit's own legal gate.
-- `AboutMerqo({kitName?, className?, children?})` - the "Why Merqo" story page
+- `kitDisplayName(value)` (root export, from `kit-family`) - the display name
+  of a kit slug: `"qkit"` becomes `"QKit"`, case-insensitively, using the
+  `name` in `KIT_FAMILY` (`QKit`, `PayKit`, `PrintKit`, `LoopKit`, `StockKit`).
+  Any other string passes through unchanged. `Footer`, `kitMetadata`,
+  `AboutMerqo` and `Wordmark`'s `label` apply it, so a kit can keep passing its
+  slug. Display casing: kit names are PascalCase, the umbrella brand is
+  lowercase `merqo`; slugs, domains and package names stay lowercase.
+- `AboutMerqo({kitName?, className?, children?})` - the "Why merqo" story page
   body, shared by every kit's about page. Server-safe, with no button or link
   of its own. `kitName` (for example `"qkit"`) adds the closing "You're
-  reading this on {kitName}" sentence; omit it on merqo itself and the
+  reading this on QKit" sentence; omit it on merqo itself and the
   sentence is left out. `children` render below the story, so each app passes
   its own CTA with its own routing.
 
@@ -1571,7 +1578,7 @@ import Link from "next/link";
 import { AboutMerqo } from "@merqo/ui";
 export default () => (
   <AboutMerqo kitName="qkit">
-    <Link href="/signup">Start with qkit</Link>
+    <Link href="/signup">Start with QKit</Link>
   </AboutMerqo>
 );
 ```
@@ -1642,7 +1649,7 @@ whatever the server or browser zone.
   `EntitlementTier` and `ENTITLEMENT_TIER_LABELS` for the wire enum
   `free | qkit | paid`. `qkit` and `paid` both display as "Pro"
   (`tierLabel` agrees). The schema still accepts the retired `starter` and
-  normalises it to `qkit`. stockkit's `free`/`pro` maps to wire `free`/`paid`.
+  normalises it to `qkit`. StockKit's `free`/`pro` maps to wire `free`/`paid`.
 
 ## Shared primitives (`@merqo/ui/primitives`)
 
@@ -1688,8 +1695,8 @@ import { Button, Dialog, DialogContent, cn } from "@merqo/ui/primitives";
   `--color-gold-foreground: var(--gold-foreground)`), as for `--success`
   above. Text on its background must reach at least 4.5:1 in light and dark.
   A kit that lacks a token renders that badge blank, so add any missing one
-  when you move the pin. `--warning` exists in qkit and printkit; `--gold` and
-  `--gold-foreground` exist in loopkit and merqo. paykit and stockkit have
+  when you move the pin. `--warning` exists in QKit and PrintKit; `--gold` and
+  `--gold-foreground` exist in LoopKit and merqo. PayKit and StockKit have
   none of the three.
 - `Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectGroup`,
   `SelectItem`, `SelectLabel`, `SelectSeparator`, `SelectScrollUpButton`,
@@ -2133,9 +2140,9 @@ export const checkLegalAcceptance = (email: string) =>
 post-login target: `/dashboard`, `/post-login`, ...), `loginPath` (default
 `/login`; failures go to `loginPath?error=oauth`), and the optional
 `nextCookie: { name, path }` (read when the query has no `next`, cleared on
-every redirect), `afterSignIn(supabase)` (stockkit creates the vendor row
+every redirect), `afterSignIn(supabase)` (StockKit creates the vendor row
 here) and `recovery: { path, onRecovery? }` (a password-reset exchange goes
-to `path` instead of `next`; printkit mints its recovery-window cookie in
+to `path` instead of `next`; PrintKit mints its recovery-window cookie in
 `onRecovery`). `next` always goes through `safeRedirectPath`, so an absolute
 URL, `//host`, `/\host` or a control character falls back to `defaultNext`.
 A missing code, a failed or thrown exchange, or a throwing `afterSignIn`
@@ -2200,7 +2207,7 @@ export const POST = (request: Request) =>
 `handleAuthConfirm` options: `createClient`, `defaultNext`, `loginPath`
 (default `/login`; failures go to `loginPath?error=link`), `afterSignIn` and
 `recovery: { path, onRecovery? }` (a `recovery` token goes to `path`, and
-`onRecovery({ supabase, data, response })` may set a cookie such as printkit's
+`onRecovery({ supabase, data, response })` may set a cookie such as PrintKit's
 recovery window). Every redirect is a 303. It rejects (to the login error) a
 non-POST, an `Origin` header that differs from the request origin, a request
 whose `Origin` is absent or the literal `null` (browsers send it on same-origin
@@ -2490,7 +2497,7 @@ queries, no shared server code). This section documents the _shape_ every
 kit's audit trail should follow, the same way the Z-index scale above
 documents a convention without shipping a shared constant. Written here
 (2026-08-18) after a ground-truth check found the pattern already exists,
-independently, in all four live kits (qkit, loopkit, paykit, stockkit) —
+independently, in all four live kits (QKit, LoopKit, PayKit, StockKit) —
 same table shape, copied kit-to-kit, but drifting in coverage. This section
 exists so the next kit that adds or extends its audit trail copies the
 same target, not whatever the most recently-read kit happened to do.
@@ -2513,7 +2520,7 @@ RLS: admins may `select`; no `insert`/`update`/`delete` policy for anyone —
 writes only happen through the service-role client, same as the rest of
 each kit's admin surface.
 
-**Write path** — a small `recordAudit()` helper (paykit's
+**Write path** — a small `recordAudit()` helper (PayKit's
 `src/lib/admin-audit.ts` is the server-only reference implementation) that inserts a
 row and swallows its own failure: the action being recorded must never fail
 _because_ logging it failed, but a logging failure should still surface in
@@ -2531,7 +2538,7 @@ system actor — never a silent service-role bypass.
 `loopkit.stamp_events`, `paykit.transactions`, `stockkit.stock_movements`)
 already serves as a vendor-facing audit trail for that kit's core activity
 and doesn't need to be duplicated into `admin_audit`. A kit whose core
-mutable state has no such ledger (e.g. qkit's `orders.order_status`, a
+mutable state has no such ledger (e.g. QKit's `orders.order_status`, a
 single column overwritten on every transition, no history) should add one
 before calling its own audit story complete.
 

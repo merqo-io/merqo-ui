@@ -1,5 +1,6 @@
 import * as React from "react";
 import { LegalFooterLinks } from "./legal-footer-links";
+import { kitDisplayName } from "./kit-family";
 
 export interface FooterProps {
   /** Already-linked wordmark element (kit-specific markup, own href/anchor
@@ -7,11 +8,11 @@ export interface FooterProps {
    * router `Link`). */
   wordmark: React.ReactNode;
   tagline: React.ReactNode;
-  /** Lowercase kit name for the copyright line, e.g. "qkit". */
+  /** Kit name for the copyright line. A known slug such as "qkit" renders as "QKit". */
   kitName: string;
   /**
    * Replaces the whole copyright line. merqo is the hub, not a kit, so it
-   * renders "(c) 2026 Merqo" with no "a Merqo kit" suffix.
+   * renders "(c) 2026 merqo" with no "a merqo kit" suffix.
    */
   copyright?: React.ReactNode;
   /**
@@ -91,7 +92,7 @@ export function Footer({
           <span>{tagline}</span>
         </div>
         <span className={copyClass}>
-          {copyright ?? `© 2026 ${kitName} · a Merqo kit`}
+          {copyright ?? `© 2026 ${kitDisplayName(kitName)} · a merqo kit`}
         </span>
         <div className={linksClass}>
           <a

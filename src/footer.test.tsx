@@ -17,7 +17,7 @@ describe("Footer", () => {
     expect(screen.getByRole("link", { name: "QKit" })).toBeInTheDocument();
     expect(screen.getByText("Built for booths.")).toBeInTheDocument();
     expect(
-      screen.getByText(`© ${new Date().getFullYear()} qkit · a Merqo kit`),
+      screen.getByText(`© ${new Date().getFullYear()} QKit · a merqo kit`),
     ).toBeInTheDocument();
   });
 
@@ -52,20 +52,20 @@ describe("Footer", () => {
   it("replaces the whole copyright line when copyright is given", () => {
     render(
       <Footer
-        wordmark={<a href="/">Merqo</a>}
+        wordmark={<a href="/">merqo</a>}
         tagline="t"
         kitName="merqo"
-        copyright="© 2026 Merqo"
+        copyright="© 2026 merqo"
       />,
     );
-    expect(screen.getByText("© 2026 Merqo")).toBeInTheDocument();
-    expect(screen.queryByText(/a Merqo kit/)).not.toBeInTheDocument();
+    expect(screen.getByText("© 2026 merqo")).toBeInTheDocument();
+    expect(screen.queryByText(/a merqo kit/)).not.toBeInTheDocument();
   });
 
   it("overrides the sign-in copy when signInLabel is given", () => {
     render(
       <Footer
-        wordmark={<a href="/">Merqo</a>}
+        wordmark={<a href="/">merqo</a>}
         tagline="t"
         kitName="merqo"
         signInLabel="Sign in →"

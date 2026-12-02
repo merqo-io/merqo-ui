@@ -5,21 +5,21 @@ import { AboutMerqo } from "./about-merqo";
 describe("AboutMerqo", () => {
   it("renders the origin story", () => {
     render(<AboutMerqo />);
-    expect(screen.getByText("Why Merqo")).toBeInTheDocument();
+    expect(screen.getByText("Why merqo")).toBeInTheDocument();
     expect(
       screen.getByText(/wedding, in the queue for a coffee cart/),
     ).toBeInTheDocument();
   });
 
-  it("describes qkit as past its pilot and the rest as in early access, never live", () => {
+  it("describes QKit as past its pilot and the rest as in early access, never live", () => {
     const { container } = render(<AboutMerqo />);
     const text = container.textContent ?? "";
     expect(text).toMatch(/It finished its pilot in Sep 2026 and is open for founding vendors\./);
     expect(text).toMatch(/all deployed and in early access/);
-    expect(text).toMatch(/loopkit/);
-    expect(text).toMatch(/paykit/);
-    expect(text).toMatch(/stockkit/);
-    expect(text).toMatch(/printkit for printing qkit orders on a receipt or label printer./);
+    expect(text).toMatch(/LoopKit/);
+    expect(text).toMatch(/PayKit/);
+    expect(text).toMatch(/StockKit/);
+    expect(text).toMatch(/PrintKit for printing QKit orders on a receipt or label printer./);
     expect(text).not.toMatch(/Bluetooth/i);
     expect(text).not.toMatch(/few vendors/);
     expect(text).not.toMatch(/in pilot with/);
@@ -35,7 +35,7 @@ describe("AboutMerqo", () => {
 
   it("names the reader's kit when kitName is given", () => {
     render(<AboutMerqo kitName="qkit" />);
-    expect(screen.getByText(/reading this on qkit/)).toBeInTheDocument();
+    expect(screen.getByText(/reading this on QKit/)).toBeInTheDocument();
   });
 
   it("renders children (a caller-supplied CTA) inside its own container", () => {

@@ -1,5 +1,5 @@
 /**
- * The Merqo kit family, one place — adding a new kit means updating
+ * The merqo kit family, one place — adding a new kit means updating
  * this list, not every kit's own DashboardNav wrapper. Each kit's real
  * production host is its `<slug>.merqo.io` subdomain (matching
  * `NEXT_PUBLIC_AUTH_COOKIE_DOMAIN=.merqo.io`'s shared-session scope) —
@@ -16,11 +16,11 @@ export interface KitFamilyMember {
 }
 
 export const KIT_FAMILY: KitFamilyMember[] = [
-  { slug: "qkit", name: "qkit", url: "https://qkit.merqo.io" },
-  { slug: "loopkit", name: "loopkit", url: "https://loopkit.merqo.io" },
-  { slug: "paykit", name: "paykit", url: "https://paykit.merqo.io" },
-  { slug: "stockkit", name: "stockkit", url: "https://stockkit.merqo.io" },
-  { slug: "printkit", name: "printkit", url: "https://printkit.merqo.io" },
+  { slug: "qkit", name: "QKit", url: "https://qkit.merqo.io" },
+  { slug: "loopkit", name: "LoopKit", url: "https://loopkit.merqo.io" },
+  { slug: "paykit", name: "PayKit", url: "https://paykit.merqo.io" },
+  { slug: "stockkit", name: "StockKit", url: "https://stockkit.merqo.io" },
+  { slug: "printkit", name: "PrintKit", url: "https://printkit.merqo.io" },
 ];
 
 /**
@@ -37,4 +37,14 @@ export function getSwitchKits(
     label: kit.name,
     href: kit.url,
   }));
+}
+
+/**
+ * The PascalCase display name for a kit slug (case-insensitive), e.g.
+ * "qkit" becomes "QKit". Anything that is not a known kit passes through
+ * unchanged, so callers can hand it whatever string a kit gave them.
+ */
+export function kitDisplayName(value: string): string {
+  const key = value.trim().toLowerCase();
+  return KIT_FAMILY.find((kit) => kit.slug === key)?.name ?? value;
 }

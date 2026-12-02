@@ -1,6 +1,7 @@
 import * as React from "react";
 import { DefaultAppLink, type AppLinkComponent } from "./app-link";
 import { cn } from "./lib/utils";
+import { kitDisplayName } from "./kit-family";
 
 export type WordmarkSize = "sm" | "md" | "lg" | "xl";
 
@@ -36,12 +37,13 @@ export function Wordmark({
   LinkComponent = DefaultAppLink,
   className,
 }: WordmarkProps): React.ReactElement {
+  const accessibleName = label === undefined ? undefined : kitDisplayName(label);
   const classes = cn("font-display font-semibold tracking-tight", SIZE_CLASS[size], className);
   if (href) {
     return (
       <LinkComponent
         href={href}
-        aria-label={label}
+        aria-label={accessibleName}
         className={cn("inline-flex min-h-11 items-center", classes)}
       >
         {children}
@@ -49,7 +51,7 @@ export function Wordmark({
     );
   }
   return (
-    <span aria-label={label} className={classes}>
+    <span aria-label={accessibleName} className={classes}>
       {children}
     </span>
   );

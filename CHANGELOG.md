@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Brand display casing: kit names are PascalCase (QKit, PayKit, PrintKit, LoopKit, StockKit) and the umbrella brand is lowercase `merqo` everywhere a person reads it. This covers `AboutMerqo`, the `Footer` copyright ("a merqo kit"), the `KIT_FAMILY` names used by the account-menu switcher, the legal documents and schedules, and the README. Identifiers (slugs, tier values, domains, package and repo names, storage keys) are unchanged.
+- Legal documents re-cased, so the Terms of Service, Privacy Policy and Pilot Agreement versions are bumped to 2026-12-02. Merging requires vendors to re-accept; kits pick it up when they move their pin. Wording is unchanged apart from casing.
+
+### Added
+
+- `kitDisplayName(value)`, exported from the package root: maps a kit slug (case-insensitive) to its PascalCase name and passes anything else through. `Footer`, `kitMetadata`, `AboutMerqo` and `Wordmark`'s `label` apply it, so kits that pass `"qkit"` now render "QKit" without changing their props.
+
 ## [0.69.1] - 2026-12-02
 
 ### Fixed

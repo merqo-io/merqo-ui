@@ -924,7 +924,7 @@ routine, irreversible and high-stakes actions.
 - `ToggleRow({id, label, description?, checked, onCheckedChange, disabled?,
   name?, value?, children?, className?})` — bordered setting row: switch,
   label and help text (wired with `aria-describedby`). `name` posts `value`
-  (default "on") with a form while checked. `children` render under the row,
+  (default "on") with a form only while checked, nothing when off; a form that needs an explicit "false" keeps its own hidden input. `children` render under the row,
   e.g. nested fields shown while on. Controlled.
 - `ColorPicker({value, onChange, label, disabled?, className?})` — swatch
   button opening a hex picker and typed hex field (built on `react-colorful`,

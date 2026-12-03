@@ -6,7 +6,7 @@ export type ChoiceTileProps = Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
   "aria-pressed"
 > & {
-  /** Marks the tile as the current pick; exposed as `aria-pressed`. */
+  /** Current pick, exposed as `aria-pressed`; omit for plain action tiles. */
   selected?: boolean;
 };
 
@@ -16,7 +16,7 @@ export type ChoiceTileProps = Omit<
  * optional description span.
  */
 export function ChoiceTile({
-  selected = false,
+  selected,
   type = "button",
   className,
   children,

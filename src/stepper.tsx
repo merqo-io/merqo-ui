@@ -34,7 +34,7 @@ export function Stepper({
       {steps.map((item, i) => {
         const label = typeof item === "string" ? item : item.label;
         return (
-          <li key={label} className="flex items-center gap-2">
+          <li key={`${i}-${label}`} className="flex items-center gap-2">
             {i > 0 && <span aria-hidden="true">→</span>}
             <span
               aria-current={i === current ? "step" : undefined}

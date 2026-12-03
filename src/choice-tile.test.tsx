@@ -14,9 +14,18 @@ describe("ChoiceTile", () => {
     expect(tile).toHaveAttribute("aria-pressed", "true");
     expect(tile).toHaveAttribute("type", "button");
     expect(tile).toHaveClass("border-primary", "bg-primary/10");
-    rerender(<ChoiceTile aria-label="Stamp">Stamp</ChoiceTile>);
+    rerender(
+      <ChoiceTile aria-label="Stamp" selected={false}>
+        Stamp
+      </ChoiceTile>,
+    );
     expect(screen.getByRole("button")).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByRole("button")).toHaveClass("bg-card");
+  });
+
+  it("renders no aria-pressed when selected is omitted", () => {
+    render(<ChoiceTile aria-label="Style">Style</ChoiceTile>);
+    expect(screen.getByRole("button")).not.toHaveAttribute("aria-pressed");
   });
 
   it("fires onClick on touch and not when disabled", async () => {

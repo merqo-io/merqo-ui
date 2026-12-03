@@ -22,10 +22,10 @@ describe("ColorPicker", () => {
     const user = userEvent.setup();
     const { rerender } = render(<ColorPicker value="#112233" onChange={() => {}} label="Brand" />);
     await user.click(screen.getByRole("button", { name: "Brand" }));
-    const hex = await screen.findByRole("textbox", { name: "Brand hex value" });
+    expect(await screen.findByRole("textbox", { name: "Brand hex value" })).toBeEnabled();
     rerender(<ColorPicker value="#112233" onChange={() => {}} label="Brand" disabled />);
     expect(screen.getByRole("button", { name: "Brand" })).toBeDisabled();
-    expect(hex).toBeDisabled();
+    expect(screen.getByRole("textbox", { name: "Brand hex value" })).toBeDisabled();
   });
 
   it("is exported from the package root", async () => {

@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.70.1"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.71.0"
 }
 ```
 
@@ -907,6 +907,29 @@ routine, irreversible and high-stakes actions.
   lock pill that sends a vendor to the plan page from a gated feature. Tier
   names and copy come from `label`; `onClick` is the hook for logging which
   gate was clicked.
+- `ProMark({label?, className?})` and `ProTeaserLine({children, href,
+  linkLabel?, markLabel?, LinkComponent?, className?})` — the read-only
+  Pro treatment. `ProMark` is a non-interactive lock plus "Pro" span;
+  `ProTeaserLine` is one line of `ProMark`, what Pro adds (`children`) and a
+  link to the plan page (default copy "Unlock with Pro"). Distinct from
+  `ProLock`, which is a clickable pill that is itself the link. Server-safe.
+- `Stepper({steps, current, "aria-label"?, className?})` — horizontal
+  numbered progress list ("1. Type → 2. Basics"). `steps` is strings or
+  `{label}`; `current` is 0-based and gets `aria-current="step"`. Server-safe.
+- `StickyActionBar({children, className?})` — action row pinned to the bottom
+  of the viewport on phones (safe-area aware), a plain row on lg+. Server-safe.
+- `ChoiceTile({selected?, ...buttonProps})` — card-style option button for a
+  small pick-one grid. `selected` maps to `aria-pressed`; `disabled`,
+  `aria-label` and the rest pass through. Server-safe.
+- `ToggleRow({id, label, description?, checked, onCheckedChange, disabled?,
+  name?, value?, children?, className?})` — bordered setting row: switch,
+  label and help text (wired with `aria-describedby`). `name` posts `value`
+  (default "on") with a form while checked. `children` render under the row,
+  e.g. nested fields shown while on. Controlled.
+- `ColorPicker({value, onChange, label, disabled?, className?})` — swatch
+  button opening a hex picker and typed hex field (built on `react-colorful`,
+  a dependency of this package). `disabled` disables both the swatch and the
+  hex field. Has its own build entry (`dist/color-picker.js`).
 - `CustomerTelegramConnect({deepLink, linkLabel, disclosure?, className?})`
   — order-page link that opens a Telegram bot. Minting the deep link is the
   kit's job; a null `deepLink` renders nothing so an upstream outage never

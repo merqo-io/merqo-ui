@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.71.0] - 2026-12-03
+
+### Added
+
+- Setup-flow parts upstreamed from loopkit: `Stepper`, `StickyActionBar`, `ProMark`, `ProTeaserLine`, `ChoiceTile`, `ToggleRow` and `ColorPicker`, each with its own build entry. `ProTeaserLine` takes `href` and `LinkComponent` instead of a hardcoded plan path. `ColorPicker` adds the `react-colorful` dependency; unlike loopkit's local copy, `disabled` also disables the hex field, not just the swatch.
+
 ## [0.70.1] - 2026-12-02
 
 ### Fixed

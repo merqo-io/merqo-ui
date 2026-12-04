@@ -37,4 +37,19 @@ describe("SocialLinksFields", () => {
     await user.clear(screen.getByLabelText(/website/i));
     expect(onChange).toHaveBeenLastCalledWith({});
   });
+
+  it("names each input exactly by its label and hides the icons", () => {
+    const { container } = render(
+      <SocialLinksFields value={{}} onChange={vi.fn()} idPrefix="p" />,
+    );
+    for (const name of ["Website", "Instagram", "Facebook", "TikTok"]) {
+      expect(screen.getByRole("textbox", { name })).toBeInTheDocument();
+    }
+    const svgs = container.querySelectorAll("svg");
+    expect(svgs).toHaveLength(4);
+    svgs.forEach((svg) => {
+      expect(svg).toHaveAttribute("aria-hidden", "true");
+      expect(svg.querySelector("title")?.textContent ?? "").toBe("");
+    });
+  });
 });

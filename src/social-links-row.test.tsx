@@ -34,6 +34,21 @@ describe("SocialLinksRow", () => {
     expect(container.firstElementChild).toHaveClass("mt-4", "flex");
   });
 
+  it("names each link exactly by its label with the icon hidden", () => {
+    const links = {
+      website: "https://a.test",
+      instagram: "https://i.test",
+      facebook: "https://f.test",
+      tiktok: "https://t.test",
+    };
+    render(<SocialLinksRow links={links} />);
+    for (const name of ["Website", "Instagram", "Facebook", "TikTok"]) {
+      const svg = screen.getByRole("link", { name }).querySelector("svg");
+      expect(svg).toHaveAttribute("aria-hidden", "true");
+      expect(svg?.querySelector("title")?.textContent ?? "").toBe("");
+    }
+  });
+
   it("renders the TikTok icon in currentColor with no hard-coded fill", () => {
     const tiktok = SOCIAL_LINK_FIELDS.find((f) => f.key === "tiktok")!;
     const Icon = tiktok.icon;

@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.72.0"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.73.0"
 }
 ```
 
@@ -2405,21 +2405,26 @@ Nothing is smaller than `text-xs`. Inputs, select triggers and the command
 input are `text-base` so iOS does not zoom on focus.
 
 Sizes must be rem, never px: `ScreenSizeControl` and `useScreenScale` change
-the root font size (75% to 200%), and only rem-based sizes follow it. A guard
+the root font size (50% to 200%), and only rem-based sizes follow it. A guard
 test (`src/type-scale.test.ts`) fails on `text-[..px]`, inline px or numeric
 `fontSize`, and sizes below `text-xs`.
 
-- `useScreenScale(storageKey)` returns `{ scale, percent, canDecrease,
-  canIncrease, decrease, increase, reset }`. Steps are `SCREEN_SCALE_STEPS`
-  (0.75 to 2). The choice is stored in `localStorage` under the full
+- `useScreenScale(storageKey, { defaultScale? })` returns `{ scale, percent,
+  canDecrease, canIncrease, decrease, increase, reset, set, isDefault }`. Steps
+  are `SCREEN_SCALE_STEPS` (0.5, 0.6, 0.75, 0.85, 0.9, 1, 1.15, 1.3, 1.5, 1.75,
+  2). `defaultScale` (a `ScreenScaleStep`, default 1) is shown when nothing
+  valid is stored and is where `reset` returns; a non-1 default is applied to
+  the root like any other scale. `AccountMenu`'s text-size list keeps the
+  original eight steps (75% to 200%). The choice is stored in `localStorage` under the full
   `storageKey` you pass (for example `"qkit:scale:board"`), validated with
   zod, kept in memory when storage throws, synced across tabs, and applied to
   the root font size while mounted. Several instances share a stack: the
   original size is captured once and restored when the last one leaves, and the
-  most recently applied scale wins. At 100% an instance does not own the root
+  most recently applied scale wins. At a scale of 1 an instance does not own the root
   (a kit's own `html { font-size }` wins), and a `null` key does nothing.
-- `ScreenSizeControl({ storageKey, className? })` renders the `A-`, percent
-  reset and `A+` buttons (44px touch targets) over that hook.
+- `ScreenSizeControl({ storageKey, defaultScale?, className? })` renders the
+  `A-`, percent reset (disabled at the default) and `A+` buttons (44px touch
+  targets) over that hook.
 
 ### Motion and elevation
 

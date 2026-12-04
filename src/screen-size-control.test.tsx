@@ -27,4 +27,15 @@ describe("ScreenSizeControl", () => {
       expect(b).toHaveClass("min-h-11", "min-w-11");
     }
   });
+
+  it("starts at and resets to defaultScale", () => {
+    render(<ScreenSizeControl storageKey="test:scale:tv" defaultScale={0.6} />);
+    const reset = screen.getByRole("button", { name: "Reset text size" });
+    expect(reset.textContent).toBe("60%");
+    expect(reset).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Larger text" }));
+    expect(reset.textContent).toBe("75%");
+    fireEvent.click(reset);
+    expect(reset.textContent).toBe("60%");
+  });
 });

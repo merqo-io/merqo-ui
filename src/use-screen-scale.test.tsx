@@ -7,6 +7,7 @@ const BOARD = "test:scale:board";
 const DISPLAY = "test:scale:display";
 const OWN_A = "test:scale:own-a";
 const OWN_B = "test:scale:own-b";
+const DEFAULT_KEY = "test:scale:default";
 
 describe("useScreenScale", () => {
   beforeEach(() => {
@@ -43,7 +44,7 @@ describe("useScreenScale", () => {
     for (let i = 0; i < SCREEN_SCALE_STEPS.length + 2; i++) {
       act(() => result.current.decrease());
     }
-    expect(result.current.percent).toBe(75);
+    expect(result.current.percent).toBe(50);
     expect(result.current.canDecrease).toBe(false);
   });
 
@@ -213,6 +214,42 @@ describe("useScreenScale", () => {
       expect(size()).toBe("150%");
       b.unmount();
       expect(size()).toBe("");
+    });
+  });
+
+  it("exposes the new small steps", () => {
+    expect(SCREEN_SCALE_STEPS[0]).toBe(0.5);
+    expect(SCREEN_SCALE_STEPS).toEqual(expect.arrayContaining([0.6, 0.85]));
+    expect(SCREEN_SCALE_STEPS[SCREEN_SCALE_STEPS.length - 1]).toBe(2);
+  });
+
+  describe("defaultScale", () => {
+    it("is used when nothing is stored and applied to the root", () => {
+      const { result } = renderHook(() => useScreenScale(DEFAULT_KEY, { defaultScale: 0.6 }));
+      expect(result.current.percent).toBe(60);
+      expect(result.current.isDefault).toBe(true);
+      expect(document.documentElement.style.fontSize).toBe("60%");
+    });
+
+    it("falls back to the default for an invalid stored value", () => {
+      window.localStorage.setItem(DEFAULT_KEY, "1.2");
+      const { result } = renderHook(() => useScreenScale(DEFAULT_KEY, { defaultScale: 0.85 }));
+      expect(result.current.percent).toBe(85);
+    });
+
+    it("keeps a valid stored value over the default", () => {
+      window.localStorage.setItem(DEFAULT_KEY, "1.5");
+      const { result } = renderHook(() => useScreenScale(DEFAULT_KEY, { defaultScale: 0.6 }));
+      expect(result.current.percent).toBe(150);
+      expect(result.current.isDefault).toBe(false);
+    });
+
+    it("resets to the default", () => {
+      const { result } = renderHook(() => useScreenScale(DEFAULT_KEY, { defaultScale: 0.6 }));
+      act(() => result.current.increase());
+      act(() => result.current.reset());
+      expect(result.current.percent).toBe(60);
+      expect(window.localStorage.getItem(DEFAULT_KEY)).toBe("0.6");
     });
   });
 });

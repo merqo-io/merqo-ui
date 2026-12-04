@@ -2,7 +2,7 @@
 
 import type { ReactElement } from "react";
 
-import { useScreenScale } from "./use-screen-scale";
+import { useScreenScale, type ScreenScaleStep } from "./use-screen-scale";
 import { Button } from "./ui/button";
 import { cn } from "./lib/utils";
 
@@ -11,12 +11,18 @@ const STEP_BUTTON = "min-h-11 min-w-11 rounded-full px-3";
 export interface ScreenSizeControlProps {
   /** localStorage key the choice is remembered under, e.g. "qkit:scale:board". */
   storageKey: string;
+  /** Scale shown when nothing is stored and restored by the percent button. Defaults to 1. */
+  defaultScale?: ScreenScaleStep;
   className?: string;
 }
 
-export function ScreenSizeControl({ storageKey, className }: ScreenSizeControlProps): ReactElement {
-  const { percent, canDecrease, canIncrease, decrease, increase, reset } =
-    useScreenScale(storageKey);
+export function ScreenSizeControl({
+  storageKey,
+  defaultScale,
+  className,
+}: ScreenSizeControlProps): ReactElement {
+  const { percent, isDefault, canDecrease, canIncrease, decrease, increase, reset } =
+    useScreenScale(storageKey, { defaultScale });
   return (
     <div role="group" aria-label="Text size" className={cn("flex items-center gap-1", className)}>
       <Button
@@ -32,7 +38,7 @@ export function ScreenSizeControl({ storageKey, className }: ScreenSizeControlPr
         variant="outline"
         className={cn(STEP_BUTTON, "tabular-nums")}
         onClick={reset}
-        disabled={percent === 100}
+        disabled={isDefault}
         aria-label="Reset text size"
       >
         {percent}%

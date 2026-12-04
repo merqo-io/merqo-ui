@@ -26,7 +26,7 @@ import { HelpSheet, type SupportRequest } from "./help-sheet";
 import { isRedirectError } from "./redirect-error";
 import { tierLabel } from "./tier-label";
 import { useAsyncAction } from "./use-async-action";
-import { SCREEN_SCALE_STEPS, useScreenScale } from "./use-screen-scale";
+import { type ScreenScaleStep, useScreenScale } from "./use-screen-scale";
 import { cn } from "./lib/utils";
 import {
   DropdownMenu,
@@ -190,6 +190,10 @@ function PreferenceSubmenu({ preference }: { preference: AccountMenuPreference }
   );
 }
 
+// A short list keeps the dropdown scannable; the finer small steps are for
+// full-screen displays that use ScreenSizeControl.
+const MENU_SCALES: readonly ScreenScaleStep[] = [0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
+
 // Presets keep the menu open so the vendor sees the size change live.
 function textSizePreference(state: ReturnType<typeof useScreenScale>): AccountMenuPreference {
   return {
@@ -197,7 +201,7 @@ function textSizePreference(state: ReturnType<typeof useScreenScale>): AccountMe
     label: "Text size",
     icon: Type,
     valueLabel: `${state.percent}%`,
-    options: SCREEN_SCALE_STEPS.map((scale) => {
+    options: MENU_SCALES.map((scale) => {
       const percent = Math.round(scale * 100);
       return {
         label: scale === 1 ? "100% (Default)" : `${percent}%`,

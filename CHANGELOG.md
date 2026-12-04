@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.73.0] - 2026-12-04
+
+### Added
+
+- `SCREEN_SCALE_STEPS` gains 0.5, 0.6 and 0.85, and `ScreenScaleStep` is exported.
+- `useScreenScale(key, { defaultScale })` and `<ScreenSizeControl defaultScale>` let a screen choose its own default. It applies when nothing valid is stored and is where reset returns. Omitted means 1, so existing consumers are unchanged.
+
+### Changed
+
+- `AccountMenu`'s text-size list keeps its original eight steps (75% to 200%) rather than growing to 11 entries.
+
 ## [0.72.0] - 2026-12-04
 
 ### Added

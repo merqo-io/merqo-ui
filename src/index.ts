@@ -254,7 +254,7 @@ export { CopyButton } from "./copy-button";
 export type { CopyButtonProps } from "./copy-button";
 export { ScreenSizeControl } from "./screen-size-control";
 export type { ScreenSizeControlProps } from "./screen-size-control";
-export { useScreenScale, SCREEN_SCALE_STEPS } from "./use-screen-scale";
+export { useScreenScale, SCREEN_SCALE_STEPS, type ScreenScaleStep } from "./use-screen-scale";
 export { TYPE } from "./typography";
 export type { TypeRole } from "./typography";
 export { LiveRegion } from "./live-region";

@@ -3,25 +3,31 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { z } from "zod";
 
-export const SCREEN_SCALE_STEPS = [0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2] as const;
+export const SCREEN_SCALE_STEPS = [0.5, 0.6, 0.75, 0.85, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2] as const;
 
-const DEFAULT_SCALE = 1;
-const DEFAULT_INDEX = SCREEN_SCALE_STEPS.indexOf(DEFAULT_SCALE);
+export type ScreenScaleStep = (typeof SCREEN_SCALE_STEPS)[number];
+
+const DEFAULT_SCALE: ScreenScaleStep = 1;
+
+function indexOfScale(scale: ScreenScaleStep): number {
+  const index = SCREEN_SCALE_STEPS.indexOf(scale);
+  return index >= 0 ? index : SCREEN_SCALE_STEPS.indexOf(DEFAULT_SCALE);
+}
 
 const storedScaleSchema = z
   .string()
   .transform((raw) => SCREEN_SCALE_STEPS.findIndex((s) => String(s) === raw))
   .refine((index) => index >= 0);
 
-function readIndex(storageKey: string | null): number {
-  if (storageKey === null) return DEFAULT_INDEX;
+function readIndex(storageKey: string | null, defaultIndex: number): number {
+  if (storageKey === null) return defaultIndex;
   try {
     const raw = window.localStorage.getItem(storageKey);
-    if (raw === null) return DEFAULT_INDEX;
+    if (raw === null) return defaultIndex;
     const parsed = storedScaleSchema.safeParse(raw);
-    return parsed.success ? parsed.data : DEFAULT_INDEX;
+    return parsed.success ? parsed.data : defaultIndex;
   } catch {
-    return DEFAULT_INDEX;
+    return defaultIndex;
   }
 }
 
@@ -39,9 +45,9 @@ function subscribe(onChange: () => void): () => void {
 
 // Only holds a choice storage refused, so a blocked-storage tab still obeys
 // the buttons until it reloads.
-function currentIndex(storageKey: string | null): number {
-  if (storageKey === null) return DEFAULT_INDEX;
-  return memory.get(storageKey) ?? readIndex(storageKey);
+function currentIndex(storageKey: string | null, defaultIndex: number): number {
+  if (storageKey === null) return defaultIndex;
+  return memory.get(storageKey) ?? readIndex(storageKey, defaultIndex);
 }
 
 function writeIndex(storageKey: string, index: number): void {
@@ -79,17 +85,22 @@ function claimRoot(size: string): () => void {
  * is mounted and restored once the last mounted screen leaves; the most recently
  * applied scale wins while several are mounted. At 100% a screen does not own
  * the root. A `null` key does nothing. The stored value is read after mount so
- * the first render matches the server.
+ * the first render matches the server. `defaultScale` is what a screen shows
+ * when nothing valid is stored and what `reset` returns to; it defaults to 1.
  */
-export function useScreenScale(storageKey: string | null) {
+export function useScreenScale(
+  storageKey: string | null,
+  options: { defaultScale?: ScreenScaleStep } = {},
+) {
+  const defaultIndex = indexOfScale(options.defaultScale ?? DEFAULT_SCALE);
   const index = useSyncExternalStore(
     subscribe,
-    () => currentIndex(storageKey),
-    () => DEFAULT_INDEX,
+    () => currentIndex(storageKey, defaultIndex),
+    () => defaultIndex,
   );
 
   useEffect(() => {
-    if (index === DEFAULT_INDEX) return;
+    if (SCREEN_SCALE_STEPS[index] === 1) return;
     return claimRoot(`${Math.round(SCREEN_SCALE_STEPS[index] * 100)}%`);
   }, [index]);
 
@@ -117,7 +128,8 @@ export function useScreenScale(storageKey: string | null) {
     canIncrease: index < SCREEN_SCALE_STEPS.length - 1,
     decrease: () => change(index - 1),
     increase: () => change(index + 1),
-    reset: () => change(DEFAULT_INDEX),
+    reset: () => change(defaultIndex),
+    isDefault: index === defaultIndex,
     set,
   };
 }

@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.72.0] - 2026-12-04
+
+### Added
+
+- `SocialLinksRow({links, className?})`, the customer-facing row of social/website link chips, lifted from qkit. It uses semantic classes only (`border-border bg-background text-foreground`), renders nothing when no link is set, and has no `"use client"` so it works in Server Components. Own build entry `social-links-row`.
+
+### Changed
+
+- The TikTok mark in `SOCIAL_LINK_FIELDS` now renders in `currentColor` instead of its near-black brand colour, so it stays legible in dark mode. This also changes `SocialLinksFields` in every kit's profile form. Instagram and Facebook keep their brand colours.
+
 ## [0.71.0] - 2026-12-03
 
 ### Added

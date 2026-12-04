@@ -160,6 +160,8 @@ export { SOCIAL_LINK_FIELDS } from "./social-icons";
 export type { SocialLinks } from "./social-icons";
 export { SocialLinksFields } from "./social-links-fields";
 export type { SocialLinksFieldsProps } from "./social-links-fields";
+export { SocialLinksRow } from "./social-links-row";
+export type { SocialLinksRowProps } from "./social-links-row";
 export { MoneyInput } from "./money-input";
 export { Money } from "./money-display";
 export type { MoneyProps } from "./money-display";

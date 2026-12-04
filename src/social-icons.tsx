@@ -17,8 +17,9 @@ export type SocialLinks = {
 /**
  * Shared vendor social-link field list: real brand marks + official colors
  * (via Simple Icons, `color="default"`) everywhere a link is shown or
- * edited. `website` has no brand mark — a generic globe, tinted by the
- * caller via currentColor.
+ * edited. `website` has no brand mark (a generic globe) and TikTok's mark is
+ * near-black, so both use currentColor and follow the caller's text colour,
+ * which keeps them legible on dark themes.
  */
 export const SOCIAL_LINK_FIELDS: {
   key: keyof SocialLinks;
@@ -39,6 +40,6 @@ export const SOCIAL_LINK_FIELDS: {
   {
     key: "tiktok",
     label: "TikTok",
-    icon: (props) => <SiTiktok color="default" {...props} />,
+    icon: (props) => <SiTiktok {...props} />,
   },
 ];

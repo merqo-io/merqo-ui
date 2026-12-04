@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.71.0"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.66.0"
 }
 ```
 
@@ -995,9 +995,15 @@ routine, irreversible and high-stakes actions.
   byte-identical in half the kits" basis as `BackButton`.
 - `SOCIAL_LINK_FIELDS` / `SocialLinks` (from `./social-icons`) — the
   vendor social-link field list (website/instagram/facebook/tiktok) with
-  real brand marks and official colors (`@icons-pack/react-simple-icons`,
-  `color="default"`); `website` gets a generic `lucide-react` globe tinted
-  via `currentColor` instead. `SocialLinksFields({value, onChange,
+  real brand marks and official colors for Instagram and Facebook
+  (`@icons-pack/react-simple-icons`, `color="default"`); `website` (a generic
+  `lucide-react` globe) and TikTok (near-black, so it stays legible in dark
+  mode) render in `currentColor` instead. `SocialLinksRow({links,
+  className?})` is the customer-facing icon row: one round, 44px touch-size
+  link chip per set link (new tab, `rel="noopener noreferrer"`, `aria-label`
+  from the field label), `null` when none are set. Semantic classes only
+  (`border-border bg-background text-foreground`), no `"use client"`, so it
+  renders in a Server Component. `SocialLinksFields({value, onChange,
 idPrefix})` is the ready-made form-field group built on it (labeled
   inputs, `idPrefix` namespaces each field's `id` when a page renders more
   than one instance). Promoted 2026-09-16 — same field list and form was

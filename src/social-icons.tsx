@@ -19,27 +19,33 @@ export type SocialLinks = {
  * (via Simple Icons, `color="default"`) everywhere a link is shown or
  * edited. `website` has no brand mark (a generic globe) and TikTok's mark is
  * near-black, so both use currentColor and follow the caller's text colour,
- * which keeps them legible on dark themes.
+ * which keeps them legible on dark themes. Every icon is aria-hidden: each
+ * render site already names the field or link in text, so the mark must not
+ * be announced a second time.
  */
 export const SOCIAL_LINK_FIELDS: {
   key: keyof SocialLinks;
   label: string;
   icon: React.ComponentType<{ className?: string; size?: number }>;
 }[] = [
-  { key: "website", label: "Website", icon: Globe },
+  {
+    key: "website",
+    label: "Website",
+    icon: (props) => <Globe aria-hidden="true" {...props} />,
+  },
   {
     key: "instagram",
     label: "Instagram",
-    icon: (props) => <SiInstagram color="default" {...props} />,
+    icon: (props) => <SiInstagram color="default" title="" aria-hidden="true" {...props} />,
   },
   {
     key: "facebook",
     label: "Facebook",
-    icon: (props) => <SiFacebook color="default" {...props} />,
+    icon: (props) => <SiFacebook color="default" title="" aria-hidden="true" {...props} />,
   },
   {
     key: "tiktok",
     label: "TikTok",
-    icon: (props) => <SiTiktok {...props} />,
+    icon: (props) => <SiTiktok title="" aria-hidden="true" {...props} />,
   },
 ];

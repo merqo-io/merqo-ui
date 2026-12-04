@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.73.1] - 2026-12-05
+
+### Fixed
+
+- The social icons in `SOCIAL_LINK_FIELDS` are hidden from screen readers (`aria-hidden`, empty `<title>`), so `SocialLinksFields` labels and `SocialLinksRow` links are announced once instead of twice.
+
 ## [0.73.0] - 2026-12-04
 
 ### Added

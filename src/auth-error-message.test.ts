@@ -122,6 +122,7 @@ describe("authErrorMessage", () => {
       invalid_credentials: "Email or password is wrong. Try again or reset your password.",
       email_not_confirmed: "Confirm your email first. Check your inbox for the link.",
       email_exists: "That email already has an account. Sign in instead.",
+      signup_disabled: "Sign-ups are closed right now. Ask the team for an invite.",
       weak_password: "That password is too weak. Choose a longer, less common one.",
       same_password: "Pick a password you are not using now.",
       rate_limited: "Too many attempts. Wait a minute and try again.",
@@ -233,4 +234,14 @@ describe("authErrorMessage weak_password copy", () => {
       AUTH_ERROR_MESSAGES.same_password,
     );
   });
+});
+
+describe("signup_disabled", () => {
+  it.each([{ code: "signup_disabled" }, { message: "Signups not allowed for this instance" }])(
+    "maps %o to the closed sign-ups message",
+    (err) => {
+      expect(authErrorKind(err)).toBe("signup_disabled");
+      expect(authErrorMessage(err, "signup")).toBe(AUTH_ERROR_MESSAGES.signup_disabled);
+    },
+  );
 });

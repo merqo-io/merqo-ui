@@ -44,7 +44,7 @@ export function NotFound({
       description={description}
     >
       {action ?? (
-        <Button asChild className="h-11 w-full">
+        <Button asChild className="h-11 w-full text-base">
           <LinkComponent href={homeHref}>{homeLabel}</LinkComponent>
         </Button>
       )}

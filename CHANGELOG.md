@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- `authErrorMessage` maps `signup_disabled` (and "Signups not allowed for this instance") to a friendly message under the new `signup_disabled` kind.
+
+### Fixed
+
+- `NotFound` (via `StatusCard`) renders its description and home link at 16px instead of 14px.
+
 ## [0.73.1] - 2026-12-05
 
 ### Fixed

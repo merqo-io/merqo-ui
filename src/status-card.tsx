@@ -59,7 +59,7 @@ export function StatusCard({
           {code ? <p className="mb-1 font-mono text-5xl font-bold text-primary">{code}</p> : null}
           <h1 className={cn(CARD_TITLE, signature && "pe-12")}>{title}</h1>
           {description ? (
-            <p className="mt-3 text-sm text-muted-foreground">{description}</p>
+            <p className="mt-3 text-base text-muted-foreground">{description}</p>
           ) : null}
           {children ? <div className="mt-7 flex flex-col gap-2.5">{children}</div> : null}
         </ElevatedCard>

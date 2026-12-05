@@ -11,6 +11,7 @@ export type AuthErrorKind =
   | "invalid_credentials"
   | "email_not_confirmed"
   | "email_exists"
+  | "signup_disabled"
   | "weak_password"
   | "same_password"
   | "rate_limited"
@@ -21,6 +22,7 @@ export const AUTH_ERROR_MESSAGES: Readonly<Record<AuthErrorKind, string>> = Obje
   invalid_credentials: "Email or password is wrong. Try again or reset your password.",
   email_not_confirmed: "Confirm your email first. Check your inbox for the link.",
   email_exists: "That email already has an account. Sign in instead.",
+  signup_disabled: "New sign-ups are closed right now. Contact support if you need an account.",
   weak_password: "That password is too weak. Choose a longer, less common one.",
   same_password: "Pick a password you are not using now.",
   rate_limited: "Too many attempts. Wait a minute and try again.",
@@ -55,6 +57,11 @@ const RULES: Rule[] = [
     kind: "email_exists",
     codes: ["user_already_exists", "email_exists"],
     message: /already (been )?registered|already exists/i,
+  },
+  {
+    kind: "signup_disabled",
+    codes: ["signup_disabled"],
+    message: /sign-?ups? (are |is )?(not allowed|disabled)/i,
   },
   {
     kind: "weak_password",

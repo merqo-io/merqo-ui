@@ -122,7 +122,7 @@ describe("authErrorMessage", () => {
       invalid_credentials: "Email or password is wrong. Try again or reset your password.",
       email_not_confirmed: "Confirm your email first. Check your inbox for the link.",
       email_exists: "That email already has an account. Sign in instead.",
-      signup_disabled: "Sign-ups are closed right now. Ask the team for an invite.",
+      signup_disabled: "New sign-ups are closed right now. Contact support if you need an account.",
       weak_password: "That password is too weak. Choose a longer, less common one.",
       same_password: "Pick a password you are not using now.",
       rate_limited: "Too many attempts. Wait a minute and try again.",

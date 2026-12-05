@@ -2,12 +2,15 @@
 
 ## [Unreleased]
 
+## [0.73.2] - 2026-12-06
+
 ### Added
 
 - `authErrorMessage` maps `signup_disabled` (and "Signups not allowed for this instance") to a friendly message under the new `signup_disabled` kind.
 
 ### Fixed
 
+- Privacy Policy (version 2026-12-06) covers qkit's optional order receipt by email: new Order receipts by email section and Resend listed as a sub-processor. Consumers must re-pin the same day.
 - `NotFound` (via `StatusCard`) renders its description and home link at 16px instead of 14px.
 - `ErrorPage` renders the retry button at 16px and the reference line at 14px; `GlobalError` renders its description and button at 16px.
 

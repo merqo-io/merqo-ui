@@ -22,6 +22,7 @@ const REQUIRED_HEADINGS = [
   "## Why we collect it",
   "## Cross-kit customer identity",
   "## Our Telegram bot",
+  "## Order receipts by email",
   "## Cookies",
   "## Who we share it with",
   "## Where your data is stored",
@@ -39,6 +40,7 @@ const REQUIRED_SUBPROCESSORS = [
   "Google",
   "NIIMBOT",
   "Sentry",
+  "Resend",
 ];
 
 describe("privacy.md", () => {
@@ -48,6 +50,13 @@ describe("privacy.md", () => {
 
   it.each(REQUIRED_SUBPROCESSORS)("names sub-processor %s", (name) => {
     expect(source).toContain(name);
+  });
+
+  it("says the receipt email address goes through Resend and is not stored", () => {
+    const receipts = section("Order receipts by email");
+    expect(receipts).toContain("Resend");
+    expect(receipts).toMatch(/do not store the address/i);
+    expect(receipts).toMatch(/never used\s+for marketing/i);
   });
 
   it("discloses the vendor-activity endpoint as an identified data flow", () => {

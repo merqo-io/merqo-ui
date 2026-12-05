@@ -3,7 +3,7 @@
  *  the same day — see the plan's Global Constraints (version-skew finding). */
 export const LEGAL_VERSIONS = {
   terms: "2026-11-23",
-  privacy: "2026-11-10",
+  privacy: "2026-12-06",
   pilot: "2026-11-10",
 } as const;
 

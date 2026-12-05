@@ -56,12 +56,12 @@ export function ErrorPage({
       title={title}
       description={description}
     >
-      <Button type="button" onClick={() => reset()} className="h-11 w-full">
+      <Button type="button" onClick={() => reset()} className="h-11 w-full text-base">
         {resetLabel}
       </Button>
       {actions}
       {error.digest ? (
-        <p className="text-xs text-muted-foreground">Reference: {error.digest}</p>
+        <p className="text-sm text-muted-foreground">Reference: {error.digest}</p>
       ) : null}
     </StatusCard>
   );
@@ -125,7 +125,7 @@ export function GlobalError({
           <h1 style={{ fontSize: "1.25rem", fontWeight: 700, margin: "0 0 0.5rem" }}>{title}</h1>
           <p
             style={{
-              fontSize: "0.875rem",
+              fontSize: "1rem",
               color: colors.mutedForeground,
               margin: "0 0 1.5rem",
               lineHeight: 1.5,
@@ -142,7 +142,7 @@ export function GlobalError({
               borderRadius: radius,
               background: colors.primary,
               color: colors.primaryForeground,
-              fontSize: "0.875rem",
+              fontSize: "1rem",
               fontWeight: 600,
               minHeight: "2.75rem",
               padding: "0.7rem 1.25rem",

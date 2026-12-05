@@ -1,5 +1,8 @@
 # merqo-ui/src/legal/CHANGELOG.md
 
+## 2026-12-06
+privacy.md gains an Order receipts by email section (qkit's optional receipt on the order status page; address used once through Resend and not stored) and lists Resend as a sub-processor. Privacy bumped to 2026-12-06. qkit's earlier "email me when ready" alert, which stored the address, was removed, so nothing about it needed removing from the policy.
+
 ## 2026-11-23
 terms.md Fees and billing and Refunds and cancellation rewritten for plan-based billing (still conditional on paid plans being introduced): trial, billing date, upgrades and downgrades, grace period, pause, price lock, GST absorbed, founding merchant terms and per-event pass. Terms bumped to 2026-11-23.
 

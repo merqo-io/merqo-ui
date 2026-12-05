@@ -50,7 +50,9 @@ payment plan.
 them: phone number, name, Telegram chat ID (where the end customer
 connects Telegram), order or booking history, and, for loopkit's
 birthday-bonus feature, **birthdate** (day and month, used to time a
-loyalty reward).
+loyalty reward). An end customer who asks for an order receipt by email
+gives an email address for that one receipt only; we use it once and do
+not keep it (see Order receipts by email below).
 
 **Referral host data**: loopkit's referral mechanic lets a vendor enter a
 **referral host's** phone number (a named individual who is not
@@ -120,6 +122,14 @@ to it (a message's content and the recipient's Telegram chat ID) is
 processed on Telegram's infrastructure outside Singapore, subject to
 Telegram's own privacy policy (see Who we share it with below).
 
+## Order receipts by email
+
+On qkit's order status page, an end customer can choose to email
+themselves a one-off receipt for their order. The email address typed in
+is used only to send that receipt, through our email provider, Resend.
+We do not store the address after the receipt is sent. It is never used
+for marketing or any other message.
+
 ## Cookies
 
 We use two kinds of cookie, and no others:
@@ -149,6 +159,9 @@ only to the extent needed to provide the Service:
   printkit to print a label, the label's printed text (which can
   include an end customer's name and order number) is sent to the
   NIIMBOT printer firmware to be printed.
+- **Resend**: email delivery, used by qkit to send an order receipt an
+  end customer asks for; the address and receipt content are passed to
+  Resend to send that one email.
 - **Sentry**: error monitoring, used by **paykit only**, and inactive
   unless a paykit deployment has it configured.
 

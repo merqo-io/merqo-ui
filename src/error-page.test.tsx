@@ -87,6 +87,22 @@ describe("GlobalError", () => {
   });
 });
 
+describe("customer font sizes", () => {
+  it("ErrorPage retry button is 16px and the reference line is 14px", () => {
+    render(<ErrorPage error={Object.assign(new Error("x"), { digest: "abc123" })} reset={() => {}} onError={() => {}} />);
+    expect(screen.getByRole("button", { name: "Try again" })).toHaveClass("text-base");
+    const reference = screen.getByText("Reference: abc123");
+    expect(reference).toHaveClass("text-sm");
+    expect(reference).not.toHaveClass("text-xs");
+  });
+
+  it("GlobalError description and button are 16px", () => {
+    const html = renderToStaticMarkup(<GlobalError reset={() => {}} colors={colors} />);
+    expect(html.match(/font-size:1rem/g)).toHaveLength(2);
+    expect(html).not.toContain("font-size:0.875rem");
+  });
+});
+
 describe("ErrorPage media", () => {
   it("threads media to the status card", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});

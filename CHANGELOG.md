@@ -9,6 +9,7 @@
 ### Fixed
 
 - `NotFound` (via `StatusCard`) renders its description and home link at 16px instead of 14px.
+- `ErrorPage` renders the retry button at 16px and the reference line at 14px; `GlobalError` renders its description and button at 16px.
 
 ## [0.73.1] - 2026-12-05
 

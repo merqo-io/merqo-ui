@@ -36,6 +36,12 @@ export interface FooterProps {
    * two short rows under sm. Opt-in; the default keeps the original layout.
    */
   layout?: "compact";
+  /**
+   * Pass on pages that also render `BackToTop`, so the fixed button doesn't
+   * cover the footer links. Off by default: pages without the button would
+   * otherwise show an empty band under the links on a phone.
+   */
+  reserveBackToTop?: boolean;
 }
 
 // Under sm the footer collapses to three left-aligned rows (brand, links, copyright)
@@ -65,13 +71,18 @@ export function Footer({
   signInLabel = "Vendor sign in →",
   faqHref,
   layout,
+  reserveBackToTop = false,
 }: FooterProps): React.ReactElement {
   const compact = layout === "compact";
   // Compact keeps the wrapper groups at every width and lets flex-wrap do the
   // phone fold: brand and copyright share row one, the links take row two.
+  const compactReserve = reserveBackToTop ? " max-sm:pb-14 sm:pr-20" : "";
+  const defaultSpacing = reserveBackToTop
+    ? "gap-2 pt-5 pb-20 sm:pt-6"
+    : "gap-1 pt-4 pb-4 sm:pt-6 sm:pb-6";
   const wrapClass = compact
-    ? "mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-1 px-5 py-2 max-sm:pb-14 sm:pr-20 text-sm text-muted-foreground"
-    : "mx-auto flex max-w-6xl flex-col items-start justify-between gap-2 px-5 pt-5 pb-20 text-sm text-muted-foreground sm:flex-row sm:items-center sm:gap-3 sm:pt-6";
+    ? `mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-1 px-5 py-2${compactReserve} text-sm text-muted-foreground`
+    : `mx-auto flex max-w-6xl flex-col items-start justify-between px-5 ${defaultSpacing} text-sm text-muted-foreground sm:flex-row sm:items-center sm:gap-3`;
   const brandClass = compact
     ? "order-1 flex flex-wrap items-center gap-x-2"
     : "order-1 flex flex-wrap items-center gap-x-2 sm:contents";
@@ -83,7 +94,7 @@ export function Footer({
     : "order-2 flex flex-wrap items-center gap-x-0 sm:contents";
   return (
     <footer className="border-t border-border">
-      {/* Default keeps pb-20 to lift the links above the fixed 48px BackToTop button (24px from the viewport edge). Compact stays ~64px tall, so it reserves the button column with sm:pr-20 and, on a phone where that column would starve the link row, lifts with max-sm:pb-14 instead. */}
+      {/* With reserveBackToTop, the default layout keeps pb-20 to lift the links above the fixed 48px BackToTop button (24px from the viewport edge). Compact stays ~64px tall, so it reserves the button column with sm:pr-20 and, on a phone where that column would starve the link row, lifts with max-sm:pb-14 instead. Without it, neither reserves anything. */}
       <div className={wrapClass}>
         <div className={brandClass}>
           <span className="inline-flex [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center">

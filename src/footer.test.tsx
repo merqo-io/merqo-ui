@@ -179,9 +179,37 @@ describe("Footer", () => {
     expect(nav.className).not.toMatch(/sm:\[&_a\]:min-h-0/);
   });
 
-  it("reserves room below the links so Back to top never covers one", () => {
+  it("default layout reserves no Back to top space unless asked", () => {
     const { container } = render(
       <Footer wordmark={<a href="/">Kit</a>} tagline="t" kitName="kit" />,
+    );
+    const inner = container.querySelector("footer > div") as HTMLElement;
+    expect(inner.className).not.toMatch(/pb-20/);
+    expect(inner).toHaveClass("pt-4", "pb-4", "sm:pt-6", "sm:pb-6", "gap-1");
+  });
+
+  it("compact layout reserves no Back to top space unless asked", () => {
+    const { container } = render(
+      <Footer
+        wordmark={<a href="/">Kit</a>}
+        tagline="t"
+        kitName="kit"
+        layout="compact"
+      />,
+    );
+    const wrap = container.querySelector("footer > div") as HTMLElement;
+    expect(wrap.className).not.toMatch(/max-sm:pb-14|sm:pr-20|pb-20/);
+    expect(wrap).toHaveClass("py-2");
+  });
+
+  it("reserves room below the links so Back to top never covers one", () => {
+    const { container } = render(
+      <Footer
+        wordmark={<a href="/">Kit</a>}
+        tagline="t"
+        kitName="kit"
+        reserveBackToTop
+      />,
     );
     const inner = container.querySelector("footer > div") as HTMLElement;
     expect(inner).toHaveClass("pb-20");
@@ -198,7 +226,12 @@ describe("Footer", () => {
     const user = userEvent.setup();
     render(
       <>
-        <Footer wordmark={<a href="/">Kit</a>} tagline="t" kitName="kit" />
+        <Footer
+          wordmark={<a href="/">Kit</a>}
+          tagline="t"
+          kitName="kit"
+          reserveBackToTop
+        />
         <BackToTop />
       </>,
     );
@@ -216,6 +249,7 @@ describe("Footer", () => {
         kitName="kit"
         faqHref="/faq"
         layout="compact"
+        reserveBackToTop
       />,
     );
     for (const name of ["About", "FAQ", /vendor sign in/i]) {
@@ -232,7 +266,12 @@ describe("Footer", () => {
 
   it("default layout is unchanged", () => {
     const { container } = render(
-      <Footer wordmark={<a href="/">Kit</a>} tagline="t" kitName="kit" />,
+      <Footer
+        wordmark={<a href="/">Kit</a>}
+        tagline="t"
+        kitName="kit"
+        reserveBackToTop
+      />,
     );
     expect(container.querySelector("footer > div")).toHaveClass(
       "pb-20",

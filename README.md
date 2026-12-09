@@ -1030,7 +1030,8 @@ onCommit)` — a controlled dollar-amount `<Input>`. Reformats to the
   (rendering a full poster page vs. embedding inline SVG), not yet unified.
 - `Footer({wordmark, tagline, kitName, layout?})` — the public-page footer shell
   (`layout="compact"` makes it one ~64px row that wraps to two short rows on
-  a phone, links still 44px; it drops the `pb-20` BackToTop clearance):
+  a phone, links still 44px; it drops the `pb-20` BackToTop clearance, and
+  `reserveBackToTop` below re-adds a compact equivalent):
   wordmark slot, tagline, "© 2026 {kitName} · a merqo kit", About link,
   `LegalFooterLinks`, vendor sign-in link, in that fixed order. `wordmark`
   is an already-linked element (own href/anchor behavior — e.g. a
@@ -1058,6 +1059,11 @@ that URL renders right after About (same plain `<a>` and touch sizing). Kits
 with a `/faq` page pass `faqHref="/faq"`; PrintKit has none, and every kit
 renders this footer on public pages and inside dashboards, so it stays off
 unless asked for.
+`reserveBackToTop?: boolean` (default `false`) keeps room below the links for
+the fixed `BackToTop` button (`pb-20` by default; `max-sm:pb-14 sm:pr-20` for
+the compact layout). Pages that render `BackToTop` must pass it; without it
+the footer uses small symmetric padding, so pages with no button show no empty
+band under the links on a phone.
 
 Under `sm` the footer is three centred rows (wordmark and tagline; About,
 Terms, Privacy and sign-in as one wrapping row; copyright), done with CSS

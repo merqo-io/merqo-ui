@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `Footer` no longer reserves bottom space for `BackToTop` unless `reserveBackToTop` is passed, and uses tighter phone padding and stack gap. Kits that render `BackToTop` (paykit, loopkit, qkit, merqo landing pages, stockkit public layout, printkit bluetooth-printers guide) must add the prop when they re-pin.
+
 ## [0.73.2] - 2026-12-06
 
 ### Added

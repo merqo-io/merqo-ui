@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.74.1] - 2026-12-10
+
+### Fixed
+
+- `DialogContent` and `AlertDialogContent` now default to a single `grid-cols-[minmax(0,1fr)]` column, so a child with a wide min-content (long `whitespace-nowrap` text beside `shrink-0` buttons) no longer widens the dialog past its max width and overflows on phones. Long text now wraps or truncates inside the dialog. A consumer that needs different columns or a wider dialog passes its own `grid-cols-*` or `max-w-*` through `className`, which overrides the default.
+
 ## [0.74.0] - 2026-12-09
 
 ### Changed

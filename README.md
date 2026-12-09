@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.74.0"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.74.1"
 }
 ```
 
@@ -1791,7 +1791,7 @@ import { Button, Dialog, DialogContent, cn } from "@merqo/ui/primitives";
   ```
 - `Dialog`, `DialogTrigger`, `DialogContent`, `DialogHeader`, `DialogFooter`,
   `DialogTitle`, `DialogDescription`, `DialogClose`, `DialogOverlay`,
-  `DialogPortal`.
+  `DialogPortal`. `DialogContent` and `AlertDialogContent` lay out as a grid with one `minmax(0,1fr)` column, so wide children wrap or truncate inside the dialog instead of widening it; pass `grid-cols-*` in `className` to override.
 - `AlertDialog`, `AlertDialogTrigger`, `AlertDialogContent`,
   `AlertDialogHeader`, `AlertDialogFooter`, `AlertDialogTitle`,
   `AlertDialogDescription`, `AlertDialogAction`, `AlertDialogCancel`.

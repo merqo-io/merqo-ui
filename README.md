@@ -332,7 +332,9 @@ ReactNode) => ReactNode` overrides the default `<section>` shell entirely
   framework-free guard. Returns `"line N: <class>"` for each literal
   `max-w-*` class (any variant prefix, arbitrary values included) in the
   source, including inside a `<PageContainer className>`, so a kit cannot
-  override the shared width. A kit adds
+  override the shared width. Classes built dynamically (such as
+  `max-w-${x}`) are not caught, and `max-w-*` text in comments or strings is
+  flagged too. A kit adds
   one vitest test that globs `src/app/dashboard/**/{page,loading}.tsx`,
   reads each file and asserts the result is empty.
 - `DashboardNav` — the full sticky-topbar shell (burger-left/avatar-right

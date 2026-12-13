@@ -24,6 +24,9 @@ export interface DashboardToursProps {
    *  `DashboardTour`'s own `onFirstSeen` doc comment for the full contract. */
   onFirstSeen: (tourId: string) => Promise<void>;
   scopeClassName?: string;
+  /** Fires once when the active tour's run ends, with that tour's id. See
+   *  `DashboardTour`'s own `onDestroyed` for exactly when. */
+  onDestroyed?: (tourId: string) => void;
 }
 
 // A route with only one path segment (e.g. "/dashboard") is a section's own
@@ -57,6 +60,7 @@ export function DashboardTours({
   seenTourIds,
   onFirstSeen,
   scopeClassName,
+  onDestroyed,
 }: DashboardToursProps) {
   const active = React.useMemo(
     () =>
@@ -82,6 +86,7 @@ export function DashboardTours({
       isHomeRoute
       navigateHome={() => {}}
       scopeClassName={scopeClassName}
+      onDestroyed={onDestroyed ? () => onDestroyed(active.id) : undefined}
     />
   );
 }

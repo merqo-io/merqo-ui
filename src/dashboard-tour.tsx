@@ -53,6 +53,12 @@ export interface DashboardTourProps {
    * to vary — see above).
    */
   scopeClassName?: string;
+  /** Fires exactly once whenever a tour run ends: completed, closed by the
+   *  user, replaced by a replay starting a new run, or torn down on unmount.
+   *  A run that never reached driver.js (stale or unmounted during the lazy
+   *  import) does not fire. Lets a consumer drop whatever it set up while the
+   *  overlay was live, such as a `body.driver-active` observer. */
+  onDestroyed?: () => void;
 }
 
 // Stable default used when a caller omits `scopeClassName`. See the prop's
@@ -211,7 +217,14 @@ export function DashboardTour({
   isHomeRoute,
   navigateHome,
   scopeClassName = DEFAULT_SCOPE_CLASS_NAME,
+  onDestroyed,
 }: DashboardTourProps) {
+  // Read through a ref so a consumer's inline callback never changes
+  // `start`'s identity.
+  const onDestroyedRef = React.useRef(onDestroyed);
+  React.useEffect(() => {
+    onDestroyedRef.current = onDestroyed;
+  }, [onDestroyed]);
   const driverRef = React.useRef<DriverInstance | null>(null);
   const seenAtMountRef = React.useRef(seen);
   // Set when replay is tapped from another page; resumed once `isHomeRoute`
@@ -249,9 +262,16 @@ export function DashboardTour({
     // begun. Either way, never construct/drive/assign a stale instance.
     if (unmountedRef.current || token !== buildTokenRef.current) return;
 
-    const instance = driver(
+    // Guards per run because driver.js may report one teardown more than
+    // once; a replaced run must also not clear its successor's ref.
+    let fired = false;
+    let instance: DriverInstance | null = null;
+    instance = driver(
       buildDriverConfig(resolvedSteps, scopeClassName, () => {
-        driverRef.current = null;
+        if (fired) return;
+        fired = true;
+        if (driverRef.current === instance) driverRef.current = null;
+        onDestroyedRef.current?.();
       }),
     ) as DriverInstance;
     driverRef.current = instance;

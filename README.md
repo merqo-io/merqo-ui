@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.75.0"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.76.0"
 }
 ```
 
@@ -485,7 +485,11 @@ ReactNode) => ReactNode` overrides the default `<section>` shell entirely
   replay button renders on every page (not just the tour's home route);
   replaying from elsewhere navigates home first, then auto-runs once
   landed. `onFirstSeen` fires once, immediately when an unseen user's tour
-  auto-starts — never on replay, never on completion. Ships the full
+  auto-starts — never on replay, never on completion. Optional
+  `onDestroyed: () => void` fires exactly once per tour run when it ends:
+  completed, closed by the user, replaced by a replay, or torn down on
+  unmount (a run that never reached `driver.js` does not fire), so a kit can
+  drop a `body.driver-active` observer. Ships the full
   cross-kit popover CSS ruleset by default (title, description,
   progress-text, close/prev/next buttons, 4-directional arrow tinting) — a
   migrated kit can delete its own `tour.css` entirely. Popover base class is
@@ -493,7 +497,9 @@ ReactNode) => ReactNode` overrides the default `<section>` shell entirely
 - `DashboardTours` — route-matched router for kits with more than one
   dashboard page tour. Takes `tours: {id, route, steps}[]`, the caller's
   current `pathname`, `seenTourIds: string[]`, and `onFirstSeen: (tourId) =>
-Promise<void>`. Picks the tour whose `route` most specifically matches
+Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
+  once when the active tour's run ends (same contract as `DashboardTour`).
+  Picks the tour whose `route` most specifically matches
   `pathname` (longest match wins, so a nested route like
   `/dashboard/booths/abc123` still resolves to the `/dashboard/booths` tour)
   and mounts only that one via `DashboardTour` internally — a page with no

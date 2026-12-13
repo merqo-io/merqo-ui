@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- `PageContainer` with `width="full" | "form"` (default `full`): one dashboard page width rule for all kits. Wrap `page.tsx` and its `loading.tsx` in the same width so the skeleton matches the page.
+- `findPageWidthViolations(source)`: framework-free guard kits call from a vitest test to flag literal `max-w-*` classes in dashboard `page.tsx` and `loading.tsx` files.
+
 ## [0.74.1] - 2026-12-10
 
 ### Fixed

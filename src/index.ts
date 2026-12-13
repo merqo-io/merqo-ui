@@ -30,6 +30,9 @@ export type {
 } from "./account-menu";
 export { DashboardNav } from "./dashboard-nav";
 export type { DashboardNavProps, DashboardNavLinkProps } from "./dashboard-nav";
+export { PageContainer } from "./page-container";
+export type { PageContainerProps, PageContainerWidth } from "./page-container";
+export { findPageWidthViolations } from "./page-width-guard";
 export { LandingAccountNav } from "./landing-account-nav";
 export type { LandingAccountNavProps } from "./landing-account-nav";
 export { toNavUser, accountLabel } from "./nav-user";

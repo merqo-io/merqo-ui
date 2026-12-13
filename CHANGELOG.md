@@ -6,6 +6,19 @@
 
 - Internal: `PhoneFrame` and `TabletFrame` share one private set of neutral bezel classes (`src/device-bezel.ts`); no visual change. Added tests for `AcceptTermsForm`, `AppLink`, `brandIcon`, `ClosingCall`, `GoogleMark`, `LegalPage`, `PageHeader`, `Providers`, `StatCard`, `TierChip`, `RelativeTimestamp` and `Wordmark`.
 
+## [0.76.0] - 2026-12-13
+
+### Added
+
+- `PageContainer` with `width="full" | "form"` (default `full`): one dashboard page width rule for all kits. Wrap `page.tsx` and its `loading.tsx` in the same width so the skeleton matches the page.
+- `findPageWidthViolations(source)`: framework-free guard kits call from a vitest test to flag literal `max-w-*` classes in dashboard `page.tsx` and `loading.tsx` files.
+
+## [0.75.0] - 2026-12-13
+
+### Added
+
+- `DashboardTour` takes an optional `onDestroyed: () => void` and `DashboardTours` an optional `onDestroyed: (tourId: string) => void`. It fires exactly once per tour run when the run ends: completed, closed by the user, replaced by a replay starting a new run, or torn down on unmount. A run that bailed before driver.js was created does not fire. Consumers can use it instead of watching `body.driver-active` with a MutationObserver.
+
 ## [0.74.1] - 2026-12-10
 
 ### Fixed

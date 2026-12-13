@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.74.1"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.76.0"
 }
 ```
 
@@ -317,6 +317,26 @@ ReactNode) => ReactNode` overrides the default `<section>` shell entirely
   `<ThemeProvider attribute="class">` — without it, `useTheme()` still
   renders safely (no crash), but `setTheme` is a no-op and the control does
   nothing.
+- `PageContainer({width?, className?, ...divProps})` — the one dashboard page
+  width rule. `width="full"` (default) is `w-full` with no cap of its own,
+  since the kit layout's `<main>` already caps at `max-w-7xl` like
+  `DashboardNav`; use it for data and list pages (orders, booths, insights,
+  codes, printers, history, reports, overviews). `width="form"` is
+  `mx-auto w-full max-w-lg md:max-w-4xl`; use it for profile, settings,
+  plan, config, setup and single-record forms. Wrap `page.tsx` and its
+  `loading.tsx` in the same `PageContainer` width so the skeleton and the
+  page cannot diverge and the width does not jump on load. Plain
+  structural component (no `"use client"`); `className` is merged and other
+  div props are forwarded.
+- `findPageWidthViolations(source: string): string[]` — server-safe,
+  framework-free guard. Returns `"line N: <class>"` for each literal
+  `max-w-*` class (any variant prefix, arbitrary values included) in the
+  source, including inside a `<PageContainer className>`, so a kit cannot
+  override the shared width. Classes built dynamically (such as
+  `max-w-${x}`) are not caught, and `max-w-*` text in comments or strings is
+  flagged too. A kit adds
+  one vitest test that globs `src/app/dashboard/**/{page,loading}.tsx`,
+  reads each file and asserts the result is empty.
 - `DashboardNav` — the full sticky-topbar shell (burger-left/avatar-right
   at every viewport). Composes `AccountMenu`, forwarding its own
   `LinkComponent` prop down to it. Links in the burger panel are at least
@@ -329,6 +349,7 @@ ReactNode) => ReactNode` overrides the default `<section>` shell entirely
   `max-w-7xl`/centered (since v0.9.0) to match the content area every kit
   renders below it — a kit rendering wider content below the nav will look
   misaligned again unless its own `<main>` also caps at `max-w-7xl`.
+  Wrap page content in `PageContainer` so the width rule lives in one place.
   Optional `LinkComponent?: React.ComponentType<{href: string, ...}>` (since
   v0.10.0) renders each nav link (desktop and mobile) through it instead of
   a plain `<a>` — same rationale as `AccountMenu`'s prop above. The mobile
@@ -464,7 +485,11 @@ ReactNode) => ReactNode` overrides the default `<section>` shell entirely
   replay button renders on every page (not just the tour's home route);
   replaying from elsewhere navigates home first, then auto-runs once
   landed. `onFirstSeen` fires once, immediately when an unseen user's tour
-  auto-starts — never on replay, never on completion. Ships the full
+  auto-starts — never on replay, never on completion. Optional
+  `onDestroyed: () => void` fires exactly once per tour run when it ends:
+  completed, closed by the user, replaced by a replay, or torn down on
+  unmount (a run that never reached `driver.js` does not fire), so a kit can
+  drop a `body.driver-active` observer. Ships the full
   cross-kit popover CSS ruleset by default (title, description,
   progress-text, close/prev/next buttons, 4-directional arrow tinting) — a
   migrated kit can delete its own `tour.css` entirely. Popover base class is
@@ -472,7 +497,9 @@ ReactNode) => ReactNode` overrides the default `<section>` shell entirely
 - `DashboardTours` — route-matched router for kits with more than one
   dashboard page tour. Takes `tours: {id, route, steps}[]`, the caller's
   current `pathname`, `seenTourIds: string[]`, and `onFirstSeen: (tourId) =>
-Promise<void>`. Picks the tour whose `route` most specifically matches
+Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
+  once when the active tour's run ends (same contract as `DashboardTour`).
+  Picks the tour whose `route` most specifically matches
   `pathname` (longest match wins, so a nested route like
   `/dashboard/booths/abc123` still resolves to the `/dashboard/booths` tour)
   and mounts only that one via `DashboardTour` internally — a page with no

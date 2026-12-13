@@ -170,4 +170,37 @@ describe("DashboardTours — props passthrough", () => {
     await props.onFirstSeen();
     expect(onFirstSeen).toHaveBeenCalledWith("booths");
   });
+
+  it("calls onDestroyed with the matched tour's own id", async () => {
+    const onDestroyed = vi.fn();
+    const { DashboardTour } = await import("./dashboard-tour");
+    render(
+      <DashboardTours
+        tours={[ORDERS, BOOTHS]}
+        pathname="/dashboard/booths"
+        seenTourIds={[]}
+        onFirstSeen={vi.fn()}
+        onDestroyed={onDestroyed}
+      />,
+    );
+    const props = (DashboardTour as unknown as ReturnType<typeof vi.fn>).mock
+      .calls.at(-1)?.[0] as DashboardTourProps;
+    props.onDestroyed?.();
+    expect(onDestroyed).toHaveBeenCalledExactlyOnceWith("booths");
+  });
+
+  it("passes no onDestroyed down when the caller gives none", async () => {
+    const { DashboardTour } = await import("./dashboard-tour");
+    render(
+      <DashboardTours
+        tours={[ORDERS]}
+        pathname="/dashboard"
+        seenTourIds={[]}
+        onFirstSeen={vi.fn()}
+      />,
+    );
+    const props = (DashboardTour as unknown as ReturnType<typeof vi.fn>).mock
+      .calls.at(-1)?.[0] as DashboardTourProps;
+    expect(props.onDestroyed).toBeUndefined();
+  });
 });

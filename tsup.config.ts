@@ -40,6 +40,8 @@ const ENTRIES = {
   "search-field": "src/search-field.tsx",
   "back-to-top": "src/back-to-top.tsx",
   "dashboard-nav": "src/dashboard-nav.tsx",
+  "page-container": "src/page-container.tsx",
+  "page-width-guard": "src/page-width-guard.ts",
   "dashboard-tour": "src/dashboard-tour.tsx",
   "dashboard-tours": "src/dashboard-tours.tsx",
   "data-collection-notice": "src/data-collection-notice.tsx",

@@ -686,3 +686,128 @@ describe("DashboardTour reduced motion", () => {
     ).toHaveClass("motion-reduce:hover:scale-100", "motion-reduce:transition-none");
   });
 });
+
+describe("DashboardTour — onDestroyed contract", () => {
+  type DriverConfig = { onDestroyed: () => void };
+
+  function mockDriver() {
+    const configs: DriverConfig[] = [];
+    const destroys: ReturnType<typeof vi.fn>[] = [];
+    const driverSpy = vi.fn((config: DriverConfig) => {
+      configs.push(config);
+      const destroy = vi.fn(() => config.onDestroyed());
+      destroys.push(destroy);
+      return { drive: vi.fn(), destroy };
+    });
+    vi.doMock("driver.js", () => ({ driver: driverSpy }));
+    return { configs, destroys, driverSpy };
+  }
+
+  async function renderFresh(props: Partial<DashboardTourProps>) {
+    const { DashboardTour: Fresh } = await import("./dashboard-tour");
+    return render(<Fresh {...baseProps({ seen: true, ...props })} />);
+  }
+
+  async function clickReplay() {
+    const button = await screen.findByRole("button", {
+      name: "Replay onboarding tour",
+    });
+    await act(async () => {
+      button.click();
+    });
+  }
+
+  it("does not fire when no run has started", async () => {
+    mockDriver();
+    const onDestroyed = vi.fn();
+    const { unmount } = await renderFresh({ onDestroyed });
+    unmount();
+    expect(onDestroyed).not.toHaveBeenCalled();
+    vi.doUnmock("driver.js");
+  });
+
+  it("fires exactly once when the run completes or is closed, even if driver.js calls the hook twice", async () => {
+    const { configs, driverSpy } = mockDriver();
+    const onDestroyed = vi.fn();
+    await renderFresh({ onDestroyed });
+    await clickReplay();
+    await waitFor(() => expect(driverSpy).toHaveBeenCalledTimes(1));
+    expect(onDestroyed).not.toHaveBeenCalled();
+
+    configs[0].onDestroyed();
+    configs[0].onDestroyed();
+    expect(onDestroyed).toHaveBeenCalledTimes(1);
+    vi.doUnmock("driver.js");
+  });
+
+  it("fires once for the replaced run and once more when the new run ends", async () => {
+    const { configs, driverSpy } = mockDriver();
+    const onDestroyed = vi.fn();
+    await renderFresh({ onDestroyed });
+    await clickReplay();
+    await waitFor(() => expect(driverSpy).toHaveBeenCalledTimes(1));
+
+    await clickReplay();
+    await waitFor(() => expect(driverSpy).toHaveBeenCalledTimes(2));
+    expect(onDestroyed).toHaveBeenCalledTimes(1);
+
+    configs[1].onDestroyed();
+    expect(onDestroyed).toHaveBeenCalledTimes(2);
+
+    configs[0].onDestroyed();
+    expect(onDestroyed).toHaveBeenCalledTimes(2);
+    vi.doUnmock("driver.js");
+  });
+
+  it("fires once when unmounting destroys a live run", async () => {
+    const { driverSpy } = mockDriver();
+    const onDestroyed = vi.fn();
+    const { unmount } = await renderFresh({ onDestroyed });
+    await clickReplay();
+    await waitFor(() => expect(driverSpy).toHaveBeenCalledTimes(1));
+
+    unmount();
+    expect(onDestroyed).toHaveBeenCalledTimes(1);
+    vi.doUnmock("driver.js");
+  });
+
+  it("does not fire for a run that bailed before driver.js was constructed", async () => {
+    const importCalled = vi.fn();
+    let resolveImport: (mod: unknown) => void = () => {};
+    const importPromise = new Promise((resolve) => {
+      resolveImport = resolve;
+    });
+    const driverSpy = vi.fn(() => ({ drive: vi.fn(), destroy: vi.fn() }));
+    vi.doMock("driver.js", () => {
+      importCalled();
+      return importPromise;
+    });
+    const onDestroyed = vi.fn();
+    const { unmount } = await renderFresh({ onDestroyed });
+    await clickReplay();
+    await waitFor(() => expect(importCalled).toHaveBeenCalled());
+    unmount();
+    resolveImport({ driver: driverSpy });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(driverSpy).not.toHaveBeenCalled();
+    expect(onDestroyed).not.toHaveBeenCalled();
+    vi.doUnmock("driver.js");
+  });
+
+  it("still runs the latest onDestroyed after a re-render with a new callback", async () => {
+    const { configs, driverSpy } = mockDriver();
+    const first = vi.fn();
+    const second = vi.fn();
+    const { DashboardTour: Fresh } = await import("./dashboard-tour");
+    const { rerender } = render(
+      <Fresh {...baseProps({ seen: true, onDestroyed: first })} />,
+    );
+    await clickReplay();
+    await waitFor(() => expect(driverSpy).toHaveBeenCalledTimes(1));
+    rerender(<Fresh {...baseProps({ seen: true, onDestroyed: second })} />);
+    configs[0].onDestroyed();
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledTimes(1);
+    vi.doUnmock("driver.js");
+  });
+});

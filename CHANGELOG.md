@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.75.0] - 2026-12-13
+
+### Added
+
+- `DashboardTour` takes an optional `onDestroyed: () => void` and `DashboardTours` an optional `onDestroyed: (tourId: string) => void`. It fires exactly once per tour run when the run ends: completed, closed by the user, replaced by a replay starting a new run, or torn down on unmount. A run that bailed before driver.js was created does not fire. Consumers can use it instead of watching `body.driver-active` with a MutationObserver.
+
 ## [0.74.1] - 2026-12-10
 
 ### Fixed

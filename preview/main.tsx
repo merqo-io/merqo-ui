@@ -265,7 +265,7 @@ function Preview() {
       </Group>
 
       <Group name="PricingLadder">
-        <PricingLadder catalog={FOUNDERS_CATALOG} highlight="all_access" headline showComparison showFaq showEventPass renderAction={() => <Button className="w-full">Choose plan</Button>} />
+        <PricingLadder catalog={FOUNDERS_CATALOG} highlight="all_access" showBillingToggle headline showComparison showFaq showEventPass renderAction={() => <Button className="w-full">Choose plan</Button>} />
       </Group>
 
       <Group name="Faq">

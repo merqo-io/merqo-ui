@@ -576,19 +576,24 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   }
   ```
 
-- `PricingLadder` paywall options: a Monthly/Yearly toggle (default monthly, yearly badge
-  "2 months free", `showBillingToggle` default `true`), `headline?: ReactNode | true`,
+- `PricingLadder` paywall options: an opt-in Monthly/Yearly toggle (default monthly, yearly badge
+  "2 months free", `showBillingToggle` default `false`; off keeps the plain price layout), `headline?: ReactNode | true`,
   `showComparison?: boolean` and `showFaq?: boolean` (both default `false`). The Founders price
   pair (`founders.monthly_cents` / `annual_cents`) shows in `FoundersSpots` via its `billing`
-  prop only when the catalog carries it. `PlanComparisonTable` and `PaywallFaq` render standalone
-  and take `rows` overrides.
+  prop only when the catalog carries it.
+- `PlanComparisonTable` — `{ rows?, className? }` where `rows` is `{ feature, free, pro }[]`
+  (default: the Free vs Pro rows). A semantic table with row and column headers.
+- `PaywallFaq` — `{ rows?, title? }` where `rows` is `FaqRow[]` (default: trial, card, cancel,
+  monthly vs yearly and Founders answers) rendered with `FaqRows`.
 - `FoundersSpots` (since v0.65.0) â€” `{ founders, className? }` where `founders`
   is `PlanCatalog["founders"]`. A small `role="note"` block reading "Founders
   offer", "{spots_left} of {cap} spots left" and either "Ends d MMM yyyy or when
   spots run out" (`closes_at`, shown in Asia/Singapore) or "For the first {cap}
   vendors". Renders nothing when `founders` is missing, `open` is false or
-  `spots_left` is 0. It never shows the founder price. `PricingLadder` renders
-  it on the Pro card automatically.
+  `spots_left` is 0. By default it shows no price. With `billing="monthly"` or
+  `"yearly"` it adds the Founders price (`founders.monthly_cents` / `annual_cents`) when the
+  catalog carries it; `billing="toggle"` only works inside `PricingLadder` with
+  `showBillingToggle`. `PricingLadder` renders it on the Pro card automatically.
 
 - `AuditLogTable` â€” renders a list of audit/activity entries
   (`{id, actor, action, target?, detail?, createdAt}`) as a bordered

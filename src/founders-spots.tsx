@@ -7,7 +7,7 @@ import type { CatalogFounders } from "./plan-catalog";
 export interface FoundersSpotsProps {
   founders: CatalogFounders | null | undefined;
   className?: string;
-  /** Billing period whose Founders price to show; "toggle" follows PricingLadder's switch. Omit to show spots only. */
+  /** Billing period whose Founders price to show; "toggle" only works inside PricingLadder (it relies on the ladder's switch). Omit to show spots only. */
   billing?: "monthly" | "yearly" | "toggle";
 }
 

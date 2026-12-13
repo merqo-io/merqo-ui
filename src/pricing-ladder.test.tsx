@@ -282,7 +282,7 @@ describe("PricingLadder billing toggle and paywall sections", () => {
 
   it("defaults to monthly, with yearly prices and badge ready for the toggle", async () => {
     const user = userEvent.setup();
-    render(<PricingLadder catalog={CATALOG} />);
+    render(<PricingLadder catalog={CATALOG} showBillingToggle />);
     const monthly = screen.getByRole("radio", { name: "Monthly" });
     const yearly = screen.getByRole("radio", { name: /Yearly/ });
     expect(monthly).toBeChecked();
@@ -296,14 +296,22 @@ describe("PricingLadder billing toggle and paywall sections", () => {
     expect(monthly).toBeChecked();
   });
 
-  it("hides the toggle when disabled", () => {
-    render(<PricingLadder catalog={CATALOG} showBillingToggle={false} />);
+  it("keeps the plain price layout and no toggle by default", () => {
+    render(<PricingLadder catalog={pair} />);
     expect(screen.queryByText("2 months free")).toBeNull();
     expect(screen.queryByRole("radio")).toBeNull();
+    expect(screen.queryByText("S$199")).toBeNull();
+    expect(screen.queryByText(/S\$14\.90/)).toBeNull();
+    expect(screen.getByText("19 of 20 spots left")).toBeInTheDocument();
+  });
+
+  it("keeps the toggle radios out of surrounding forms", () => {
+    render(<PricingLadder catalog={CATALOG} showBillingToggle />);
+    for (const radio of screen.getAllByRole("radio")) expect(radio).toHaveAttribute("form", "");
   });
 
   it("shows the Founders price pair for the toggle when present", () => {
-    render(<PricingLadder catalog={pair} />);
+    render(<PricingLadder catalog={pair} showBillingToggle />);
     expect(screen.getByText("S$14.90 a month").className).toContain("ladder:hidden");
     expect(screen.getByText("S$149 a year").className).toContain("ladder:block");
   });
@@ -311,6 +319,7 @@ describe("PricingLadder billing toggle and paywall sections", () => {
   it("shows no Founders price when the pair is absent", () => {
     render(
       <PricingLadder
+        showBillingToggle
         catalog={{
           ...CATALOG,
           founders: { cap: 20, spots_left: 19, closes_at: null, open: true },

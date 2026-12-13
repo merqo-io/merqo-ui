@@ -69,11 +69,11 @@ export const DEFAULT_PAYWALL_FAQ: readonly FaqRow[] = [
   },
   {
     q: "Do I need a card for the trial?",
-    a: "No. The 30-day Pro trial needs no card and starts at your first order.",
+    a: "No. The 30-day Pro trial needs no card.",
   },
   {
     q: "Can I cancel?",
-    a: "Yes. Pro stays until the end of the period you paid for.",
+    a: "Yes. Pro stays until the end of the period you paid for. If you are refunded, Pro ends straight away.",
   },
   {
     q: "Monthly or yearly?",

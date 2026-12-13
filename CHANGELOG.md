@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.75.0] - 2026-12-13
+
 ### Added
 
 - `PageContainer` with `width="full" | "form"` (default `full`): one dashboard page width rule for all kits. Wrap `page.tsx` and its `loading.tsx` in the same width so the skeleton matches the page.

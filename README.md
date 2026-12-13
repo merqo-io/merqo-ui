@@ -331,7 +331,8 @@ ReactNode) => ReactNode` overrides the default `<section>` shell entirely
 - `findPageWidthViolations(source: string): string[]` — server-safe,
   framework-free guard. Returns `"line N: <class>"` for each literal
   `max-w-*` class (any variant prefix, arbitrary values included) in the
-  source, ignoring the opening tag of `<PageContainer>` itself. A kit adds
+  source, including inside a `<PageContainer className>`, so a kit cannot
+  override the shared width. A kit adds
   one vitest test that globs `src/app/dashboard/**/{page,loading}.tsx`,
   reads each file and asserts the result is empty.
 - `DashboardNav` — the full sticky-topbar shell (burger-left/avatar-right

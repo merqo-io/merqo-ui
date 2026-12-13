@@ -63,9 +63,17 @@ describe("findPageWidthViolations", () => {
     ]);
   });
 
-  it("ignores max-w inside a PageContainer opening tag", () => {
-    const src = `<PageContainer\n  className="max-w-sm"\n>\n<div className="max-w-xs" />\n</PageContainer>`;
-    expect(findPageWidthViolations(src)).toEqual(["line 4: max-w-xs"]);
+  it("flags max-w passed through a PageContainer className", () => {
+    const src = `<PageContainer className="max-w-2xl">x</PageContainer>`;
+    expect(findPageWidthViolations(src)).toEqual(["line 1: max-w-2xl"]);
+  });
+
+  it("flags max-w in a multi-line PageContainer opening tag", () => {
+    const src = `<PageContainer\n  width="form"\n  className="md:max-w-5xl"\n>\n<div className="max-w-xs" />\n</PageContainer>`;
+    expect(findPageWidthViolations(src)).toEqual([
+      "line 3: md:max-w-5xl",
+      "line 5: max-w-xs",
+    ]);
   });
 
   it("does not match look-alike class names", () => {

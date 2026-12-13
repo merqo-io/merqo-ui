@@ -576,6 +576,12 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   }
   ```
 
+- `PricingLadder` paywall options: a Monthly/Yearly toggle (default monthly, yearly badge
+  "2 months free", `showBillingToggle` default `true`), `headline?: ReactNode | true`,
+  `showComparison?: boolean` and `showFaq?: boolean` (both default `false`). The Founders price
+  pair (`founders.monthly_cents` / `annual_cents`) shows in `FoundersSpots` via its `billing`
+  prop only when the catalog carries it. `PlanComparisonTable` and `PaywallFaq` render standalone
+  and take `rows` overrides.
 - `FoundersSpots` (since v0.65.0) — `{ founders, className? }` where `founders`
   is `PlanCatalog["founders"]`. A small `role="note"` block reading "Founders
   offer", "{spots_left} of {cap} spots left" and either "Ends d MMM yyyy or when

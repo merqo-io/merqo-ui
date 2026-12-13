@@ -98,6 +98,7 @@ const ENTRIES = {
   "telegram-link": "src/telegram-link.ts",
   "pricing-ladder": "src/pricing-ladder.tsx",
   "founders-spots": "src/founders-spots.tsx",
+  "paywall-sections": "src/paywall-sections.tsx",
   qr: "src/qr.ts",
   "redirect-error": "src/redirect-error.ts",
   "safe-redirect": "src/safe-redirect.ts",

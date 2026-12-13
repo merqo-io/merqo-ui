@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- `PricingLadder` monthly/yearly toggle (default monthly) with a "2 months free" badge on the yearly option; `showBillingToggle?: boolean` (default `true`) turns it off.
+- `PricingLadder` opt-in paywall sections: `headline` (`true` for the default line, or any node), `showComparison` (Free vs Pro table) and `showFaq` (trial, cancel, yearly and Founders answers).
+- `PlanComparisonTable` and `PaywallFaq` are exported with `rows` overrides.
+- `CatalogFounders` gains optional `monthly_cents` and `annual_cents`; `FoundersSpots` takes `billing` and shows the matching Founders price when the catalog carries it. Catalogs without the fields render as before.
+
 ### Changed
 
 - Internal: `PhoneFrame` and `TabletFrame` share one private set of neutral bezel classes (`src/device-bezel.ts`); no visual change. Added tests for `AcceptTermsForm`, `AppLink`, `brandIcon`, `ClosingCall`, `GoogleMark`, `LegalPage`, `PageHeader`, `Providers`, `StatCard`, `TierChip`, `RelativeTimestamp` and `Wordmark`.

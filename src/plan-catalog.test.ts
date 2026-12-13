@@ -113,6 +113,14 @@ describe("fetchPlanCatalog founders", () => {
     expect((await fetchPlanCatalog("https://merqo.test"))?.founders).toEqual(founders);
   });
 
+  it("parses the Founders price pair and tolerates its absence or null", async () => {
+    const pair = { ...founders, monthly_cents: 1490, annual_cents: 14900 };
+    stubFetch(ok({ ...FIXTURE, founders: pair }));
+    expect((await fetchPlanCatalog("https://merqo.test"))?.founders).toEqual(pair);
+    stubFetch(ok({ ...FIXTURE, founders: { ...founders, monthly_cents: null, annual_cents: null } }));
+    expect(await fetchPlanCatalog("https://merqo.test")).not.toBeNull();
+  });
+
   it("rejects a malformed founders block", async () => {
     stubFetch(ok({ ...FIXTURE, founders: { ...founders, spots_left: -1 } }));
     expect(await fetchPlanCatalog("https://merqo.test")).toBeNull();

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { BEZEL_BODY, BEZEL_DETAIL } from "./device-bezel";
 import { cn } from "./lib/utils";
 
 export type TabletFrameProps = {
@@ -27,13 +28,14 @@ export function TabletFrame({
       role="group"
       aria-label={label}
       className={cn(
-        "relative flex shrink-0 flex-col rounded-3xl border border-neutral-600 bg-neutral-900 p-3 dark:border-neutral-500 dark:bg-neutral-950",
+        "relative flex shrink-0 flex-col rounded-3xl border p-3",
+        BEZEL_BODY,
         className,
       )}
     >
       <span
         aria-hidden
-        className="absolute left-1/2 top-1 size-1.5 -translate-x-1/2 rounded-full bg-neutral-600 dark:bg-neutral-500"
+        className={cn("absolute left-1/2 top-1 size-1.5 -translate-x-1/2 rounded-full", BEZEL_DETAIL)}
       />
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-background text-foreground">
         {hasBar && (

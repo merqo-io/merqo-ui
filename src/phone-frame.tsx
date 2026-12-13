@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { BEZEL_BODY, BEZEL_DETAIL, BEZEL_ISLAND } from "./device-bezel";
 import { cn } from "./lib/utils";
 
 export type PhoneFrameProps = {
@@ -19,9 +20,7 @@ export type PhoneFrameProps = {
   statusTime?: string;
 };
 
-const DEVICE =
-  "border-neutral-600 bg-neutral-900 dark:border-neutral-500 dark:bg-neutral-950";
-const KEY = "absolute w-0.5 rounded-full bg-neutral-600 dark:bg-neutral-500";
+const KEY = `absolute w-0.5 rounded-full ${BEZEL_DETAIL}`;
 
 function StatusIcons() {
   return (
@@ -94,7 +93,7 @@ export function PhoneFrame({
       aria-label={label}
       className={cn(
         "relative flex shrink-0 rounded-3xl border p-1",
-        DEVICE,
+        BEZEL_BODY,
         dims,
         className,
       )}
@@ -105,7 +104,7 @@ export function PhoneFrame({
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-card text-foreground">
         <span
           aria-hidden
-          className="absolute left-1/2 top-1.5 z-10 h-3.5 w-14 -translate-x-1/2 rounded-full bg-neutral-900 dark:bg-neutral-950"
+          className={cn("absolute left-1/2 top-1.5 z-10 h-3.5 w-14 -translate-x-1/2 rounded-full", BEZEL_ISLAND)}
         />
         <div
           aria-hidden

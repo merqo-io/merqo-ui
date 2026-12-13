@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Internal: `PhoneFrame` and `TabletFrame` share one private set of neutral bezel classes (`src/device-bezel.ts`); no visual change. Added tests for `AcceptTermsForm`, `AppLink`, `brandIcon`, `ClosingCall`, `GoogleMark`, `LegalPage`, `PageHeader`, `Providers`, `StatCard`, `TierChip`, `RelativeTimestamp` and `Wordmark`.
+
 ## [0.76.0] - 2026-12-13
 
 ### Added

@@ -61,6 +61,12 @@ export { KIT_FAMILY, getSwitchKits, kitDisplayName } from "./kit-family";
 export type { KitFamilyMember } from "./kit-family";
 export { PricingLadder } from "./pricing-ladder";
 export type { PricingLadderProps } from "./pricing-ladder";
+export { PlanComparisonTable, PaywallFaq } from "./paywall-sections";
+export type {
+  ComparisonRow,
+  PlanComparisonTableProps,
+  PaywallFaqProps,
+} from "./paywall-sections";
 export {
   fetchPlanCatalog,
   formatCatalogPrice,

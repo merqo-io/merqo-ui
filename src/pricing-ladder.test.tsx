@@ -1,6 +1,7 @@
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { PricingLadder } from "./pricing-ladder";
 import type { CatalogPlan, PlanCatalog } from "./plan-catalog";
 
@@ -53,7 +54,7 @@ const card = (name: string) =>
 describe("PricingLadder prices", () => {
   it("sets the price in tabular figures so plan cards align", () => {
     render(<PricingLadder catalog={CATALOG} />);
-    const price = screen.getByText("S$19.90", { exact: false, selector: "p" });
+    const price = screen.getByText("S$19.90", { selector: "p" });
     expect(price).toHaveClass("tabular-nums");
   });
 
@@ -66,7 +67,7 @@ describe("PricingLadder prices", () => {
 
   it("renders different numbers for a different catalog", () => {
     render(<PricingLadder catalog={ALTERNATE_CATALOG_WITH_INACTIVE_PLANS} />);
-    expect(within(card("Pro")).getByText(/S\$17\.33/)).toBeInTheDocument();
+    expect(within(card("Pro")).getByText("S$17.33")).toBeInTheDocument();
     expect(screen.getByText("or S$173.30 a year")).toBeInTheDocument();
     expect(screen.getByText("or S$410 a year")).toBeInTheDocument();
     expect(screen.queryByText(/S\$19\.90/)).not.toBeInTheDocument();
@@ -263,5 +264,86 @@ describe("PricingLadder founders spots", () => {
   it("hides the block when showFounders is false", () => {
     render(<PricingLadder catalog={withFounders} showFounders={false} />);
     expect(screen.queryByText("19 of 20 spots left")).toBeNull();
+  });
+});
+
+describe("PricingLadder billing toggle and paywall sections", () => {
+  const pair: PlanCatalog = {
+    ...CATALOG,
+    founders: {
+      cap: 20,
+      spots_left: 19,
+      closes_at: null,
+      open: true,
+      monthly_cents: 1490,
+      annual_cents: 14900,
+    },
+  };
+
+  it("defaults to monthly, with yearly prices and badge ready for the toggle", async () => {
+    const user = userEvent.setup();
+    render(<PricingLadder catalog={CATALOG} showBillingToggle />);
+    const monthly = screen.getByRole("radio", { name: "Monthly" });
+    const yearly = screen.getByRole("radio", { name: /Yearly/ });
+    expect(monthly).toBeChecked();
+    expect(screen.getByText("2 months free")).toBeInTheDocument();
+    expect(screen.getByText("S$19.90").className).toContain("ladder:hidden");
+    expect(screen.getByText("S$199").className).toContain("ladder:block");
+    await user.click(yearly);
+    expect(yearly).toBeChecked();
+    expect(monthly).not.toBeChecked();
+    await user.click(monthly);
+    expect(monthly).toBeChecked();
+  });
+
+  it("keeps the plain price layout and no toggle by default", () => {
+    render(<PricingLadder catalog={pair} />);
+    expect(screen.queryByText("2 months free")).toBeNull();
+    expect(screen.queryByRole("radio")).toBeNull();
+    expect(screen.queryByText("S$199")).toBeNull();
+    expect(screen.queryByText(/S\$14\.90/)).toBeNull();
+    expect(screen.getByText("19 of 20 spots left")).toBeInTheDocument();
+  });
+
+  it("keeps the toggle radios out of surrounding forms", () => {
+    render(<PricingLadder catalog={CATALOG} showBillingToggle />);
+    for (const radio of screen.getAllByRole("radio")) expect(radio).toHaveAttribute("form", "");
+  });
+
+  it("shows the Founders price pair for the toggle when present", () => {
+    render(<PricingLadder catalog={pair} showBillingToggle />);
+    expect(screen.getByText("S$14.90 a month").className).toContain("ladder:hidden");
+    expect(screen.getByText("S$149 a year").className).toContain("ladder:block");
+  });
+
+  it("shows no Founders price when the pair is absent", () => {
+    render(
+      <PricingLadder
+        showBillingToggle
+        catalog={{
+          ...CATALOG,
+          founders: { cap: 20, spots_left: 19, closes_at: null, open: true },
+        }}
+      />,
+    );
+    expect(screen.getByText("19 of 20 spots left")).toBeInTheDocument();
+    expect(screen.queryByText(/S\$14\.90/)).toBeNull();
+  });
+
+  it("renders headline, comparison and FAQ only when opted in", () => {
+    const { container, rerender } = render(<PricingLadder catalog={CATALOG} />);
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.queryByText("Can I cancel?")).toBeNull();
+    rerender(<PricingLadder catalog={CATALOG} headline showComparison showFaq />);
+    expect(screen.getByRole("heading", { level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole("table")).toBeInTheDocument();
+    expect(screen.getByText("Can I cancel?")).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/[\u2014\u2013]/);
+    expect(container.textContent).not.toMatch(/for life|Charging starts|1 Jan/i);
+  });
+
+  it("accepts a custom headline", () => {
+    render(<PricingLadder catalog={CATALOG} headline="Pick your plan" />);
+    expect(screen.getByRole("heading", { level: 2, name: "Pick your plan" })).toBeInTheDocument();
   });
 });

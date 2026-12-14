@@ -1,10 +1,14 @@
 import * as React from "react";
 import { cn } from "./lib/utils";
+import { MONTHLY_ONLY, YEARLY_ONLY } from "./billing-period";
+import { formatCatalogPrice } from "./plan-catalog";
 import type { CatalogFounders } from "./plan-catalog";
 
 export interface FoundersSpotsProps {
   founders: CatalogFounders | null | undefined;
   className?: string;
+  /** Billing period whose Founders price to show; "toggle" only works inside PricingLadder (it relies on the ladder's switch). Omit to show spots only. */
+  billing?: "monthly" | "yearly" | "toggle";
 }
 
 const dateFormat = new Intl.DateTimeFormat("en-SG", {
@@ -23,12 +27,14 @@ function closingLine(founders: CatalogFounders): string {
 }
 
 /**
- * Remaining Founders spots, shown beside (never inside) a plan price. It
- * deliberately omits the founder price: the catalog price stays the only one.
+ * Remaining Founders spots, shown beside (never inside) a plan price. The
+ * Founders price appears only when `billing` is set and the catalog carries it.
  * Renders nothing unless the offer is open with spots left.
  */
-export function FoundersSpots({ founders, className }: FoundersSpotsProps) {
+export function FoundersSpots({ founders, className, billing }: FoundersSpotsProps) {
   if (!founders || !founders.open || founders.spots_left <= 0) return null;
+  const monthly = billing && billing !== "yearly" ? (founders.monthly_cents ?? null) : null;
+  const annual = billing === "yearly" || billing === "toggle" ? (founders.annual_cents ?? null) : null;
   return (
     <div
       role="note"
@@ -39,6 +45,16 @@ export function FoundersSpots({ founders, className }: FoundersSpotsProps) {
       )}
     >
       <p className="font-semibold">Founders offer</p>
+      {monthly === null ? null : (
+        <p className={cn("font-semibold tabular-nums", billing === "toggle" && MONTHLY_ONLY)}>
+          {`${formatCatalogPrice(monthly)} a month`}
+        </p>
+      )}
+      {annual === null ? null : (
+        <p className={cn("font-semibold tabular-nums", billing === "toggle" && YEARLY_ONLY)}>
+          {`${formatCatalogPrice(annual)} a year`}
+        </p>
+      )}
       <p className="tabular-nums">
         {`${founders.spots_left} of ${founders.cap} spots left`}
       </p>

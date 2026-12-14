@@ -25,6 +25,8 @@ const foundersSchema = z.object({
   spots_left: z.number().int().nonnegative(),
   closes_at: z.string().nullable(),
   open: z.boolean(),
+  monthly_cents: z.number().int().nullish(),
+  annual_cents: z.number().int().nullish(),
 });
 
 export const planCatalogSchema = z.object({

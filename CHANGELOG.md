@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.78.0] - 2026-12-19
+
+### Added
+
+- `DataTableColumn.header` accepts any React node, and a new optional `id` is the column's React key (defaults to a string `header`, else the column index).
+
+### Changed
+
+- `DataTable` headers wrap at word boundaries (`break-words hyphens-auto`) instead of splitting anywhere, so narrow screens with many columns stay readable. `align: "end"` headers still stay on one line. String headers behave as before.
+
 ## [0.77.0] - 2026-12-15
 
 ### Added

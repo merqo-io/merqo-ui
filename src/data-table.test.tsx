@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { DataTable, type DataTableColumn } from "./data-table";
 
@@ -44,8 +44,42 @@ describe("DataTable", () => {
     render(<DataTable rows={ROWS} columns={COLUMNS} getRowKey={(r) => r.id} />);
     for (const el of [screen.getByText("Name"), screen.getByText("Alice")]) {
       expect(el.className).not.toContain("whitespace-nowrap");
-      expect(el).toHaveClass("wrap-anywhere");
     }
+    expect(screen.getByText("Alice")).toHaveClass("wrap-anywhere");
+  });
+
+  it("wraps header text at word boundaries, not anywhere", () => {
+    render(<DataTable rows={ROWS} columns={COLUMNS} getRowKey={(r) => r.id} />);
+    const th = screen.getByText("Name");
+    expect(th).not.toHaveClass("wrap-anywhere");
+    expect(th).toHaveClass("break-words", "hyphens-auto");
+  });
+
+  it("keeps end-aligned headers on one line", () => {
+    render(
+      <DataTable
+        rows={ROWS}
+        columns={[{ header: "Total", cell: (r) => r.amount, align: "end" }]}
+        getRowKey={(r) => r.id}
+      />,
+    );
+    expect(screen.getByText("Total")).toHaveClass("whitespace-nowrap");
+    expect(screen.getByText("Total")).not.toHaveClass("break-words");
+  });
+
+  it("renders node headers and uses id as the key without warnings", () => {
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const columns: DataTableColumn<Row>[] = [
+      { id: "a", header: <span data-testid="h1">Kit</span>, cell: (r) => r.name },
+      { id: "b", header: <span data-testid="h2">Kit</span>, cell: (r) => r.id },
+      { header: <b>No id</b>, cell: (r) => r.id },
+    ];
+    render(<DataTable rows={ROWS} columns={columns} getRowKey={(r) => r.id} />);
+    expect(screen.getByTestId("h1")).toBeInTheDocument();
+    expect(screen.getByTestId("h2")).toBeInTheDocument();
+    expect(screen.getByText("No id")).toBeInTheDocument();
+    expect(err).not.toHaveBeenCalled();
+    err.mockRestore();
   });
 
   it("names the table for assistive tech when given a caption", () => {

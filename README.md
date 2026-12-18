@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.77.0"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.78.0"
 }
 ```
 
@@ -650,10 +650,15 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   (not a wrapper over each consumer's own shadcn `Table`), styled to match
   shadcn/ui's own `Table` primitives exactly, so it carries no cross-
   package import-path dependency — same reasoning as `AuditLogTable`.
-  `columns: DataTableColumn<T>[]` (`{header, cell, align?, className?}`) is
+  `columns: DataTableColumn<T>[]` (`{header, cell, align?, className?, id?}`) is
   caller-supplied, so this component owns only the table shell, never the
   domain columns. Deliberately not extended to kanban/card-grid list views
   (e.g. QKit's order board) — those are a genuinely different shape.
+  `header` is text or any node; header text wraps at word boundaries (only a
+  single overlong word breaks), `align: "end"` headers stay on one line, and
+  the table scrolls horizontally when columns still do not fit. Set `id` as the
+  React key when headers are nodes or repeat; it defaults to a string `header`,
+  else the column index.
   **Data shapes.** Set `align: "end"` on numeric columns: the header and
   cells right-align (`text-end`), use tabular figures and stay on one line.
   `className: "text-right"` keeps working; `align: "end"` is preferred.

@@ -3,7 +3,13 @@ import { DataTablePager, type DataTablePagerProps } from "./data-table-pager";
 import { cn } from "./lib/utils";
 
 export interface DataTableColumn<T> {
-  header: string;
+  /** Text or any node. Plain text wraps at word boundaries; only a single overlong word breaks. */
+  header: React.ReactNode;
+  /**
+   * React key for this column. Defaults to `header` when it is a string, else the column index;
+   * set it when headers are nodes or two columns share a label so keys stay stable and unique.
+   */
+  id?: string;
   cell: (row: T) => React.ReactNode;
   /**
    * "end" right-aligns the header and every cell (following text direction),
@@ -35,6 +41,10 @@ export interface DataTableProps<T> {
 }
 
 const END = "text-end tabular-nums";
+const HEADER_WRAP = "text-left break-words hyphens-auto";
+
+const columnKey = <T,>(col: DataTableColumn<T>, index: number) =>
+  col.id ?? (typeof col.header === "string" ? col.header : String(index));
 
 /**
  * The rows-of-columns list shell shared across every kit's transaction/
@@ -67,12 +77,12 @@ export function DataTable<T>({ rows, columns, getRowKey, emptyState, pagination,
           {caption ? <caption className="sr-only">{caption}</caption> : null}
           <thead className="[&_tr]:border-b">
             <tr className="border-b transition-colors hover:bg-muted/50">
-              {columns.map((col) => (
+              {columns.map((col, i) => (
                 <th
-                  key={col.header}
+                  key={columnKey(col, i)}
                   className={cn(
                     "h-10 px-2 align-middle font-medium text-foreground",
-                    col.align === "end" ? cn(END, "whitespace-nowrap") : "text-left wrap-anywhere",
+                    col.align === "end" ? cn(END, "whitespace-nowrap") : HEADER_WRAP,
                     col.className,
                   )}
                 >
@@ -84,9 +94,9 @@ export function DataTable<T>({ rows, columns, getRowKey, emptyState, pagination,
           <tbody className="[&_tr:last-child]:border-0">
             {visible.map((row) => (
               <tr key={getRowKey(row)} className="border-b transition-colors hover:bg-muted/50">
-                {columns.map((col) => (
+                {columns.map((col, i) => (
                   <td
-                    key={col.header}
+                    key={columnKey(col, i)}
                     className={cn(
                       "p-2 align-middle",
                       col.align === "end" ? cn(END, "whitespace-nowrap") : "wrap-anywhere",

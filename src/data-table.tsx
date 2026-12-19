@@ -41,7 +41,7 @@ export interface DataTableProps<T> {
 }
 
 const END = "text-end tabular-nums";
-const HEADER_WRAP = "text-left break-words hyphens-auto";
+const HEADER_WRAP = "text-left break-words";
 
 const columnKey = <T,>(col: DataTableColumn<T>, index: number) =>
   col.id ?? (typeof col.header === "string" ? col.header : String(index));
@@ -99,7 +99,7 @@ export function DataTable<T>({ rows, columns, getRowKey, emptyState, pagination,
                     key={columnKey(col, i)}
                     className={cn(
                       "p-2 align-middle",
-                      col.align === "end" ? cn(END, "whitespace-nowrap") : "wrap-anywhere",
+                      col.align === "end" ? cn(END, "whitespace-nowrap") : "break-words",
                       col.className,
                     )}
                   >

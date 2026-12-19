@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.79.0"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.80.0"
 }
 ```
 
@@ -587,9 +587,7 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   monthly vs yearly and Founders answers) rendered with `FaqRows`.
 - `FoundersSpots` (since v0.65.0) — `{ founders, className? }` where `founders`
   is `PlanCatalog["founders"]`. A small `role="note"` block reading "Founders
-  offer", "{spots_left} of {cap} spots left" and either "Ends d MMM yyyy or when
-  spots run out" (`closes_at`, shown in Asia/Singapore) or "For the first {cap}
-  vendors". Renders nothing when `founders` is missing, `open` is false or
+  offer" and "Limited spots" (never the count, cap or an end date). Renders nothing when `founders` is missing, `open` is false or
   `spots_left` is 0. By default it shows no price. With `billing="monthly"` or
   `"yearly"` it adds the Founders price (`founders.monthly_cents` / `annual_cents`) when the
   catalog carries it; `billing="toggle"` only works inside `PricingLadder` with

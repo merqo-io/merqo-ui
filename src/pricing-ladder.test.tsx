@@ -255,15 +255,15 @@ describe("PricingLadder founders spots", () => {
     const pro = screen.getByRole("heading", { name: "Pro" }).closest("li");
     expect(pro).not.toBeNull();
     const card = within(pro as HTMLElement);
-    const spots = card.getByText("19 of 20 spots left");
+    const spots = card.getByText("Limited spots");
     expect(spots.closest("p")?.textContent).not.toContain("S$");
     expect(card.getByText("S$19.90").closest("del, s")).toBeNull();
-    expect(screen.getAllByText("19 of 20 spots left")).toHaveLength(1);
+    expect(screen.getAllByText("Limited spots")).toHaveLength(1);
   });
 
   it("hides the block when showFounders is false", () => {
     render(<PricingLadder catalog={withFounders} showFounders={false} />);
-    expect(screen.queryByText("19 of 20 spots left")).toBeNull();
+    expect(screen.queryByText("Limited spots")).toBeNull();
   });
 });
 
@@ -302,7 +302,7 @@ describe("PricingLadder billing toggle and paywall sections", () => {
     expect(screen.queryByRole("radio")).toBeNull();
     expect(screen.queryByText("S$199")).toBeNull();
     expect(screen.queryByText(/S\$14\.90/)).toBeNull();
-    expect(screen.getByText("19 of 20 spots left")).toBeInTheDocument();
+    expect(screen.getByText("Limited spots")).toBeInTheDocument();
   });
 
   it("keeps the toggle radios out of surrounding forms", () => {
@@ -326,7 +326,7 @@ describe("PricingLadder billing toggle and paywall sections", () => {
         }}
       />,
     );
-    expect(screen.getByText("19 of 20 spots left")).toBeInTheDocument();
+    expect(screen.getByText("Limited spots")).toBeInTheDocument();
     expect(screen.queryByText(/S\$14\.90/)).toBeNull();
   });
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.80.0] - 2026-12-19
+
+### Changed
+
+- `FoundersSpots` shows "Limited spots" instead of "N of CAP spots left" and the end-date or "first N vendors" line, so the Founders offer never reveals a count, cap or end date. It still renders nothing when closed or full.
+
 ## [0.79.0] - 2026-12-19
 
 ### Changed

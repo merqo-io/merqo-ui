@@ -21,15 +21,16 @@ describe("FoundersSpots", () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it("shows spots and the Singapore end date when closes_at is set", () => {
-    render(<FoundersSpots founders={OPEN} />);
-    expect(screen.getByText("19 of 20 spots left")).toBeTruthy();
-    // 16:00Z on 1 Mar is already 2 Mar in Singapore.
-    expect(screen.getByText("Ends 2 Mar 2027 or when spots run out")).toBeTruthy();
+  it("shows only Limited spots, never a count, cap, first or date", () => {
+    const { container } = render(<FoundersSpots founders={OPEN} />);
+    expect(screen.getByText("Limited spots")).toBeTruthy();
+    const text = container.textContent ?? "";
+    expect(text).not.toMatch(/spots left|of 20|first|Ends|2027|\d/i);
   });
 
-  it("falls back to the first-vendors line when closes_at is null", () => {
+  it("shows the same line when closes_at is null", () => {
     render(<FoundersSpots founders={{ ...OPEN, closes_at: null }} />);
-    expect(screen.getByText("For the first 20 vendors")).toBeTruthy();
+    expect(screen.getByText("Limited spots")).toBeTruthy();
+    expect(screen.queryByText(/first|spots left/i)).toBeNull();
   });
 });

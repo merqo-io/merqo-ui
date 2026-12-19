@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.78.0"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.79.0"
 }
 ```
 
@@ -668,7 +668,7 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   absolute time first so server and client markup match, then switches after
   mount. `AuditLogTable` now uses
   `formatDateTime` by default, so `dateFormatter` is only for a different
-  format. Text cells wrap anywhere, so a long email or ID never widens the
+  format. Text cells wrap at word boundaries and break mid-word only when one word cannot fit, so a long email or ID never widens the
   table past a phone. Truncate only when the full value is one tap away;
   otherwise wrap.
 - `BackButton({href, label, LinkComponent?})` — the "leave this page" nav

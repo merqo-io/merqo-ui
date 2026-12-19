@@ -45,14 +45,14 @@ describe("DataTable", () => {
     for (const el of [screen.getByText("Name"), screen.getByText("Alice")]) {
       expect(el.className).not.toContain("whitespace-nowrap");
     }
-    expect(screen.getByText("Alice")).toHaveClass("wrap-anywhere");
+    expect(screen.getByText("Alice")).toHaveClass("break-words");
   });
 
   it("wraps header text at word boundaries, not anywhere", () => {
     render(<DataTable rows={ROWS} columns={COLUMNS} getRowKey={(r) => r.id} />);
     const th = screen.getByText("Name");
-    expect(th).not.toHaveClass("wrap-anywhere");
-    expect(th).toHaveClass("break-words", "hyphens-auto");
+    expect(th).not.toHaveClass("wrap-anywhere", "hyphens-auto");
+    expect(th).toHaveClass("break-words");
   });
 
   it("keeps end-aligned headers on one line", () => {
@@ -126,12 +126,12 @@ describe("DataTable data shapes", () => {
       />,
     );
     const cell = screen.getByText("Alice");
-    expect(cell).toHaveClass("w-32", "wrap-anywhere");
+    expect(cell).toHaveClass("w-32", "break-words");
     expect(cell).not.toHaveClass("text-end", "tabular-nums");
     expect(screen.getByRole("columnheader", { name: "Name" })).toHaveClass("text-left", "w-32");
   });
 
-  it("lets a long unbroken string wrap anywhere so it cannot widen the table", () => {
+  it("breaks a long unbroken string so it cannot widen the table", () => {
     render(
       <DataTable
         rows={[{ id: "1", name: LONG, amount: 1 }]}
@@ -140,7 +140,7 @@ describe("DataTable data shapes", () => {
       />,
     );
     const cell = screen.getByText(LONG);
-    expect(cell).toHaveClass("wrap-anywhere");
-    expect(cell.className).not.toMatch(/break-words/);
+    expect(cell).toHaveClass("break-words");
+    expect(cell.className).not.toMatch(/wrap-anywhere/);
   });
 });

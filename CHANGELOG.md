@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.79.0] - 2026-12-19
+
+### Changed
+
+- `DataTable` body cells wrap at word boundaries (`break-words`) instead of anywhere, so short words like status badges stay whole and only a word wider than the cell breaks. Headers no longer hyphenate (`hyphens-auto` removed).
+
 ## [0.78.0] - 2026-12-19
 
 ### Added

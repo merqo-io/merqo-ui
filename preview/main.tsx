@@ -168,7 +168,7 @@ function MotionGroup() {
         <TabsContent value="b">Menu panel</TabsContent>
         <TabsContent value="c">Reports panel</TabsContent>
       </Tabs>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <StatTile card animateValue label="Revenue" value={`S$${n.toLocaleString("en-US")}.50`} />
         <Button onClick={() => setN((v) => (v === 128 ? 98765 : 128))}>Toggle value</Button>
         <Popover>

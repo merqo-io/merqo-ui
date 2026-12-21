@@ -62,7 +62,7 @@ function EnrolmentDetails({ enrolment }: { enrolment: MfaEnrolment }) {
     <div className="space-y-2">
       {/* Only data:image/ sources render: the value comes from a callback, and any other URL would load a remote image. */}
       {isImageDataUrl(enrolment.qr) ? (
-        <img src={enrolment.qr} alt="Authenticator QR code" className="size-44" />
+        <img src={enrolment.qr} alt="Authenticator QR code" className="aspect-square size-44 bg-muted" />
       ) : null}
       <p className="text-left text-xs text-muted-foreground">
         Can&rsquo;t scan? Enter this key instead:

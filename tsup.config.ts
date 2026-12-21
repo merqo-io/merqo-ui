@@ -105,6 +105,7 @@ const ENTRIES = {
   section: "src/section.tsx",
   "social-icons": "src/social-icons.tsx",
   skeletons: "src/skeletons.tsx",
+  "skeleton-reveal": "src/skeleton-reveal.tsx",
   "social-links-fields": "src/social-links-fields.tsx",
   "social-links-row": "src/social-links-row.tsx",
   "stat-card": "src/stat-card.tsx",

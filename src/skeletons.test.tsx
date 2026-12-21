@@ -108,3 +108,28 @@ describe("class handling", () => {
     expect(root).not.toHaveClass("p-4", "flex-col");
   });
 });
+
+describe.each([
+  ["DataTableSkeleton", (p: object) => <DataTableSkeleton {...p} />],
+  ["StatTileSkeleton", (p: object) => <StatTileSkeleton {...p} />],
+  ["ListSkeleton", (p: object) => <ListSkeleton {...p} />],
+])("%s delayMs", (_name, ui) => {
+  it("shows at once by default", () => {
+    render(ui({}));
+    const root = screen.getByRole("status");
+    expect(root).not.toHaveClass("animate-in");
+    expect(root.style.animationDelay).toBe("");
+  });
+
+  it("holds invisible for the delay, then fades in; reduced motion keeps the delay with a 1ms fade", () => {
+    render(ui({ delayMs: 150 }));
+    const root = screen.getByRole("status");
+    expect(root).toHaveClass("animate-in", "fade-in", "fill-mode-backwards", "motion-reduce:duration-1");
+    expect(root.style.animationDelay).toBe("150ms");
+  });
+
+  it("treats zero as no delay", () => {
+    render(ui({ delayMs: 0 }));
+    expect(screen.getByRole("status")).not.toHaveClass("animate-in");
+  });
+});

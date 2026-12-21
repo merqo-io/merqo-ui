@@ -139,6 +139,17 @@ describe("PricingLadder highlight", () => {
   });
 });
 
+describe("PricingLadder billing toggle", () => {
+  it("gives each billing option a 44px minimum touch target", () => {
+    render(<PricingLadder catalog={CATALOG} showBillingToggle />);
+    for (const name of ["Monthly", "Yearly"]) {
+      const label = screen.getByRole("radio", { name: new RegExp(name) }).closest("label");
+      expect(label).toHaveClass("min-h-11");
+      expect(label).not.toHaveClass("min-h-9");
+    }
+  });
+});
+
 describe("PricingLadder copy", () => {
   it("honours description overrides", () => {
     render(

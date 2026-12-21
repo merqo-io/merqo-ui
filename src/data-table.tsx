@@ -43,6 +43,27 @@ export interface DataTableProps<T> {
 const END = "text-end tabular-nums";
 const HEADER_WRAP = "text-left break-words";
 
+// overflow-wrap: break-word does not lower a column's min-content width, so a
+// long email would widen the table past its wrapper; wrap-anywhere would fix
+// that but also lets the table layout squeeze short words mid-word. Wrapping
+// only whitespace-free runs past this length keeps ordinary words whole.
+const LONG_TOKEN = 16;
+
+function wrapLongTokens(value: React.ReactNode): React.ReactNode {
+  if (typeof value !== "string") return value;
+  const parts = value.split(/(\s+)/);
+  if (!parts.some((part) => part.length > LONG_TOKEN)) return value;
+  return parts.map((part, i) =>
+    part.length > LONG_TOKEN ? (
+      <span key={i} className="wrap-anywhere">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 const columnKey = <T,>(col: DataTableColumn<T>, index: number) =>
   col.id ?? (typeof col.header === "string" ? col.header : String(index));
 
@@ -103,7 +124,7 @@ export function DataTable<T>({ rows, columns, getRowKey, emptyState, pagination,
                       col.className,
                     )}
                   >
-                    {col.cell(row)}
+                    {wrapLongTokens(col.cell(row))}
                   </td>
                 ))}
               </tr>

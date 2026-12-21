@@ -100,6 +100,8 @@ export type {
   StatTileSkeletonProps,
   ListSkeletonProps,
 } from "./skeletons";
+export { SkeletonReveal } from "./skeleton-reveal";
+export type { SkeletonRevealProps } from "./skeleton-reveal";
 export { DataTablePager, useDataTablePage } from "./data-table-pager";
 export type {
   DataTablePagerProps,

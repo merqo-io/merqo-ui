@@ -1027,3 +1027,18 @@ describe("ImageUploader: undo is withdrawn when the value changes elsewhere", ()
     unmount();
   });
 });
+
+describe("ImageUploader reserved space", () => {
+  it("sizes the preview slot and tints it before the image loads", () => {
+    const { container } = render(<ImageUploader {...baseProps({ value: "https://cdn.example.test/a.webp", variant: "banner" })} />);
+    const slot = container.querySelector("[data-slot='image-preview']")?.parentElement;
+    expect(slot).toHaveClass("bg-muted", "h-40", "w-full");
+  });
+  it("sizes the thumb slot as a fixed square", () => {
+    const { container } = render(
+      <ImageUploader {...baseProps({ value: "https://cdn.example.test/a.webp", variant: "thumb" })} />,
+    );
+    const slot = container.querySelector("[data-slot='image-preview']")?.parentElement;
+    expect(slot).toHaveClass("bg-muted", "size-20");
+  });
+});

@@ -1913,7 +1913,7 @@ uncontrolled, never blocks typing beyond `maxLength`, and is linked by
 90% and when it reaches the limit. Off by default; with it off the bare element
 renders as before. `countLabels={{ warning, limit }}` translates the two
 announcements (defaults: "Approaching character limit", "Character limit
-reached"); the numbers use the viewer's locale. The counter wraps the field in a `div`, so give width
+reached"). Numbers render as plain digits with no grouping, so server and client markup match. The counter wraps the field in a `div`, so give width
 classes to the field via `className` as usual.
 
 ## Shared tooling entries (since v0.35.0)

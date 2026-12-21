@@ -119,7 +119,7 @@ function CountedField({
           level === "limit" && "text-destructive",
         )}
       >
-        {length.toLocaleString()} / {maxLength.toLocaleString()}
+        {length} / {maxLength}
       </span>
       <LiveRegion message={announce[level]} />
     </div>

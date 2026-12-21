@@ -2,6 +2,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { Input } from "./input";
@@ -110,5 +111,23 @@ describe.each([
     const ref = React.createRef<HTMLInputElement & HTMLTextAreaElement>();
     render(<Field aria-label="f" showCount maxLength={5} ref={ref as never} />);
     expect(ref.current).toBe(screen.getByLabelText("f"));
+  });
+});
+
+describe("showCount hydration", () => {
+  it("renders the same markup on the server and the client for large counts", () => {
+    const el = (
+      <Textarea
+        aria-label="f"
+        id="f"
+        showCount
+        maxLength={5000}
+        defaultValue={"x".repeat(1234)}
+      />
+    );
+    const server = renderToString(el);
+    expect(server.replaceAll("<!-- -->", "")).toContain("1234 / 5000");
+    const { container } = render(el);
+    expect(container.textContent).toContain("1234 / 5000");
   });
 });

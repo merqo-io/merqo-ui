@@ -99,7 +99,7 @@ export function DataTable<T>({ rows, columns, getRowKey, emptyState, pagination,
                     key={columnKey(col, i)}
                     className={cn(
                       "p-2 align-middle",
-                      col.align === "end" ? cn(END, "whitespace-nowrap") : "break-words",
+                      col.align === "end" ? cn(END, "whitespace-nowrap") : "[overflow-wrap:anywhere]",
                       col.className,
                     )}
                   >

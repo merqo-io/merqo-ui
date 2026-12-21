@@ -577,7 +577,7 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   ```
 
 - `PricingLadder` paywall options: an opt-in Monthly/Yearly toggle (default monthly, yearly badge
-  "2 months free", `showBillingToggle` default `false`; off keeps the plain price layout), `headline?: ReactNode | true`,
+  "2 months free", `showBillingToggle` default `false` (its options are 44px tall); off keeps the plain price layout), `headline?: ReactNode | true`,
   `showComparison?: boolean` and `showFaq?: boolean` (both default `false`). The Founders price
   pair (`founders.monthly_cents` / `annual_cents`) shows in `FoundersSpots` via its `billing`
   prop only when the catalog carries it.
@@ -670,7 +670,7 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   absolute time first so server and client markup match, then switches after
   mount. `AuditLogTable` now uses
   `formatDateTime` by default, so `dateFormatter` is only for a different
-  format. Text cells wrap at word boundaries and break mid-word only when one word cannot fit, so a long email or ID never widens the
+  format. Text cells wrap at word boundaries and break mid-word only when one word cannot fit, so a long email or ID never widens the Body cells use `overflow-wrap: anywhere` so such a token shrinks the column instead of overflowing it.
   table past a phone. Truncate only when the full value is one tap away;
   otherwise wrap.
 - `BackButton({href, label, LinkComponent?})` — the "leave this page" nav

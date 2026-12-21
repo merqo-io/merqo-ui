@@ -46,7 +46,7 @@ const PRO_INCLUDES =
 
 function BillingToggle({ name }: { name: string }) {
   const option =
-    "inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-3 text-sm font-medium text-muted-foreground has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring";
+    "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-4 text-sm font-medium text-muted-foreground has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring";
   return (
     <fieldset className="flex w-fit gap-1 rounded-lg border border-border p-1">
       <legend className="sr-only">Billing period</legend>

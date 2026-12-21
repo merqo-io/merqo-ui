@@ -120,11 +120,20 @@ function findSmallTargets(page: Page): Promise<SmallTarget[]> {
           x <= box.left && y <= box.top && x + width >= box.right && y + height >= box.bottom;
         return covers && width >= min && height >= min ? height : box.height;
       };
+      // A visually hidden input (sr-only, clipped to 1x1) is never what a
+      // finger lands on; its label is, so the label is what gets measured.
+      const tapTarget = (el: HTMLElement) => {
+        const box = el.getBoundingClientRect();
+        const label = el instanceof HTMLInputElement ? el.labels?.[0] : undefined;
+        return label && box.width <= 1 && box.height <= 1 ? label : el;
+      };
       for (const el of document.querySelectorAll<HTMLElement>(`#preview-root ${selector}`)) {
         if (el.matches(inline)) continue;
         if (!isVisible(el)) continue;
-        const box = el.getBoundingClientRect();
-        if (effectiveHeight(el, box, min) >= min) continue;
+        const target = tapTarget(el);
+        if (target !== el && !isVisible(target)) continue;
+        const box = target.getBoundingClientRect();
+        if (effectiveHeight(target, box, min) >= min) continue;
         const label =
           el.getAttribute("aria-label") ??
           (el.textContent?.trim() || el.getAttribute("placeholder") || el.tagName.toLowerCase());

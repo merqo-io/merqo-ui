@@ -1,6 +1,7 @@
 import * as React from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { ElevatedCard } from "./elevated-card";
+import { CountUp } from "./count-up";
 import { cn } from "./lib/utils";
 
 export interface DeltaPillProps {
@@ -67,6 +68,8 @@ export interface StatTileProps {
   valueTrailing?: React.ReactNode;
   /** Renders the `ElevatedCard` chrome (border, background, shadow, padding) on the tile itself; `className` then styles the card. */
   card?: boolean;
+  /** Counts the number from its previous value to the new one when `value` changes. Off by default; reduced motion shows the final value at once. */
+  animateValue?: boolean;
 }
 
 /**
@@ -92,7 +95,9 @@ export function StatTile({
   deltaDownClassName,
   valueTrailing,
   card,
+  animateValue,
 }: StatTileProps) {
+  const valueNode = animateValue ? <CountUp value={value} /> : value;
   const deltaContent =
     deltaSlot !== undefined
       ? deltaSlot
@@ -128,7 +133,7 @@ export function StatTile({
           valueClassName,
         )}
       >
-        {value}
+        {valueNode}
       </p>
       {valueTrailing}
     </div>
@@ -139,7 +144,7 @@ export function StatTile({
         valueClassName,
       )}
     >
-      {value}
+      {valueNode}
     </p>
   );
 

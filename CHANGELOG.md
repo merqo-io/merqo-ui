@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- `StatTile` takes `animateValue` (off by default) to count the number from its previous value to the new one. Reduced motion shows the final value at once and screen readers only hear the final text.
+
+### Changed
+
+- `TabsList` shows a sliding active indicator that follows the active tab, replacing the per-trigger tint fade. Reduced motion collapses the slide.
+- `PopoverContent`, `DropdownMenuContent`, `DropdownMenuSubContent` and `TooltipContent` scale out of their trigger (Radix transform origin) instead of their centre.
+
 ## [0.80.0] - 2026-12-19
 
 ### Changed

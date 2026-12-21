@@ -798,8 +798,20 @@ routine, irreversible and high-stakes actions.
   widths vary in fixed steps, so server and client render the same markup.
   The pulse stops under `prefers-reduced-motion` (it is `Skeleton`'s). The
   table uses a fixed layout, so it never overflows a 360px phone. To
-  cross-fade into the loaded content, use the recipe under `Skeleton` in
-  Shared primitives. No client code, so they render in a Server Component.
+  cross-fade into the loaded content, wrap them in `SkeletonReveal`. All
+  three take `delayMs` (default 0, so existing kits are unchanged): the
+  skeleton stays invisible, with its space reserved, for that long and then
+  fades in, so a load under about 150ms never flashes one. Reduced motion
+  keeps the delay and drops the fade to 1ms. No client code, so they render
+  in a Server Component.
+- `SkeletonReveal({loading, skeleton, children, className?})`: shows
+  `skeleton` while `loading`, then the children in a wrapper that fades in
+  from transparent (200ms, 1ms under reduced motion). No state, server-safe.
+- Image and QR slots reserve their size before the picture loads: `Avatar`
+  is a square `size-8` with a `bg-muted` placeholder, the `ImageUploader`
+  preview box is sized by variant with a `bg-muted` fill, and the `MfaForm`
+  and `VendorTelegramSection` QR images are fixed squares (`size-44`,
+  `size-20`), so nothing shifts when the image arrives.
 - `Faq({items, id?, eyebrow?, title?, className?})` — accordion FAQ on
   native `<details>`, so it works by touch, keyboard and screen reader.
   `items` is `{question, answer}[]` (nodes allowed); the content stays in
@@ -1911,6 +1923,17 @@ exceptions. Nothing else in `src/` carries a literal colour.
 
 `DashboardTour` no longer has a literal: its card shadow is
 `var(--shadow-lg, none)`, so a kit's own shadow token drives it.
+
+`Input` and `Textarea` accept `showCount` (needs `maxLength`): a live
+`n / max` counter under the field, `tabular-nums`, muted until 90% of the limit,
+then `text-warning`, then `text-destructive` at the limit. Works controlled or
+uncontrolled, never blocks typing beyond `maxLength`, and is linked by
+`aria-describedby`. A polite live region announces only when the field crosses
+90% and when it reaches the limit. Off by default; with it off the bare element
+renders as before. `countLabels={{ warning, limit }}` translates the two
+announcements (defaults: "Approaching character limit", "Character limit
+reached"). Numbers render as plain digits with no grouping, so server and client markup match. The counter wraps the field in a `div`, so give width
+classes to the field via `className` as usual.
 
 ## Shared tooling entries (since v0.35.0)
 

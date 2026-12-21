@@ -28,6 +28,8 @@ import {
   ListSkeleton,
   Money,
   Timestamp,
+  SkeletonReveal,
+  Avatar,
 } from "../src";
 import type { AuditLogEntry, PlanCatalog } from "../src";
 import { StatusCard } from "../src/status-card";
@@ -259,6 +261,11 @@ function Preview() {
         </div>
         <DataTableSkeleton />
         <ListSkeleton media actions />
+        <div data-testid="delayed-skeleton">
+          <ListSkeleton delayMs={400} label="Delayed" />
+        </div>
+        <RevealDemo />
+        <Avatar name="Slow Photo" avatarUrl="https://httpbin.org/delay/8/image/png" />
       </Group>
 
       <Group name="StatusCard">
@@ -370,6 +377,7 @@ function Preview() {
           <div className="space-y-1.5">
             <Label htmlFor="pv-note">Note to customers</Label>
             <Textarea id="pv-note" placeholder="Anything customers should know" />
+            <Textarea aria-label="Counted note" showCount maxLength={280} placeholder="Counted note" />
           </div>
         </div>
       </Group>
@@ -397,6 +405,20 @@ function Preview() {
       <ControlsGroup />
 
       <Sheets />
+    </div>
+  );
+}
+
+function RevealDemo() {
+  const [loading, setLoading] = React.useState(true);
+  return (
+    <div data-testid="reveal-demo">
+      <Button type="button" onClick={() => setLoading((v) => !v)}>
+        Toggle loading
+      </Button>
+      <SkeletonReveal loading={loading} skeleton={<ListSkeleton />}>
+        <p data-testid="reveal-content">Loaded content</p>
+      </SkeletonReveal>
     </div>
   );
 }

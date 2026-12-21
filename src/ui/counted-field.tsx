@@ -7,9 +7,15 @@ import { cn } from "../lib/utils";
 
 const WARN_RATIO = 0.9;
 
-const ANNOUNCE = {
-  ok: "",
-  warn: "Approaching character limit",
+type CountLabels = {
+  /** Announced once when the count reaches 90% of `maxLength`. */
+  warning?: string;
+  /** Announced once when the count reaches `maxLength`. */
+  limit?: string;
+};
+
+const DEFAULT_LABELS = {
+  warning: "Approaching character limit",
   limit: "Character limit reached",
 } as const;
 
@@ -21,6 +27,7 @@ type CountedFieldProps = {
   as: "input" | "textarea";
   maxLength: number;
   fieldClassName: string;
+  countLabels?: CountLabels;
   // Not a ref callback: Server Components cannot pass functions here, and
   // `ref` itself is forwarded through React 19 props.
 } & Record<string, unknown>;
@@ -35,6 +42,7 @@ function CountedField({
   as: Tag,
   maxLength,
   fieldClassName,
+  countLabels,
   id,
   value,
   defaultValue,
@@ -44,9 +52,26 @@ function CountedField({
 }: CountedFieldProps) {
   const autoId = React.useId();
   const counterId = `${(id as string | undefined) ?? autoId}-count`;
+  const wrapperRef = React.useRef<HTMLDivElement>(null);
   const controlled = value !== undefined;
   const [typed, setTyped] = React.useState(() => lengthOf(defaultValue));
   const length = controlled ? lengthOf(value) : typed;
+
+  // A form reset restores defaultValue without firing input or change, so the
+  // count would go stale. The reset applies after the event, hence the frame.
+  React.useEffect(() => {
+    const form = wrapperRef.current?.querySelector(Tag)?.form;
+    if (!form || controlled) return;
+    let frame = 0;
+    const onReset = () => {
+      frame = requestAnimationFrame(() => setTyped(lengthOf(defaultValue)));
+    };
+    form.addEventListener("reset", onReset);
+    return () => {
+      form.removeEventListener("reset", onReset);
+      cancelAnimationFrame(frame);
+    };
+  }, [Tag, controlled, defaultValue]);
 
   let level: "ok" | "warn" | "limit" = "ok";
   if (length >= maxLength) level = "limit";
@@ -71,8 +96,18 @@ function CountedField({
     ...(controlled ? { value } : { defaultValue }),
   });
 
+  const announce = {
+    ok: "",
+    warn: countLabels?.warning ?? DEFAULT_LABELS.warning,
+    limit: countLabels?.limit ?? DEFAULT_LABELS.limit,
+  };
+
   return (
-    <div data-slot="counted-field" className="grid w-full gap-1">
+    <div
+      ref={wrapperRef}
+      data-slot="counted-field"
+      className="grid w-full gap-1"
+    >
       {field}
       <span
         id={counterId}
@@ -84,11 +119,12 @@ function CountedField({
           level === "limit" && "text-destructive",
         )}
       >
-        {length} / {maxLength}
+        {length.toLocaleString()} / {maxLength.toLocaleString()}
       </span>
-      <LiveRegion message={ANNOUNCE[level]} />
+      <LiveRegion message={announce[level]} />
     </div>
   );
 }
 
 export { CountedField };
+export type { CountLabels };

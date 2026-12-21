@@ -1,13 +1,15 @@
 import * as React from "react";
 
 import { cn } from "../lib/utils";
-import { CountedField } from "./counted-field";
+import { CountedField, type CountLabels } from "./counted-field";
 
 // `size` is the visual scale; the native numeric attribute is omitted on purpose.
 type InputProps = Omit<React.ComponentProps<"input">, "size"> & {
   size?: "default" | "lg";
   /** Show a live "n / maxLength" counter. Needs `maxLength`; off by default. */
   showCount?: boolean;
+  /** Translatable screen-reader announcements for the counter. */
+  countLabels?: CountLabels;
 };
 
 function Input({
@@ -15,6 +17,7 @@ function Input({
   type,
   size = "default",
   showCount,
+  countLabels,
   ...props
 }: InputProps) {
   const classes = cn(
@@ -31,6 +34,7 @@ function Input({
         type={type}
         data-slot="input"
         fieldClassName={classes}
+        countLabels={countLabels}
         {...props}
         maxLength={props.maxLength}
       />

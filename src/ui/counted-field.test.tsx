@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it } from "vitest";
@@ -74,6 +74,36 @@ describe.each([
     await user.type(f, "xy");
     expect(seen).toBe("xy");
     expect(screen.getByText("2 / 5")).toBeTruthy();
+  });
+
+  it("resets the count when the owning form resets", async () => {
+    const user = userEvent.setup();
+    render(
+      <form>
+        <Field aria-label="f" showCount maxLength={10} defaultValue="ab" />
+        <button type="reset">reset</button>
+      </form>,
+    );
+    await user.type(screen.getByLabelText("f"), "cde");
+    expect(screen.getByText("5 / 10")).toBeTruthy();
+    await user.click(screen.getByText("reset"));
+    await waitFor(() => expect(screen.getByText("2 / 10")).toBeTruthy());
+  });
+
+  it("uses translated announcements", async () => {
+    const user = userEvent.setup();
+    render(
+      <Field
+        aria-label="f"
+        showCount
+        maxLength={10}
+        countLabels={{ warning: "Casi", limit: "Limite" }}
+      />,
+    );
+    await user.type(screen.getByLabelText("f"), "123456789");
+    expect(screen.getByRole("status").textContent).toBe("Casi");
+    await user.type(screen.getByLabelText("f"), "0");
+    expect(screen.getByRole("status").textContent).toBe("Limite");
   });
 
   it("forwards ref", () => {

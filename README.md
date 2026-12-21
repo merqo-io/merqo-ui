@@ -1911,7 +1911,9 @@ then `text-warning`, then `text-destructive` at the limit. Works controlled or
 uncontrolled, never blocks typing beyond `maxLength`, and is linked by
 `aria-describedby`. A polite live region announces only when the field crosses
 90% and when it reaches the limit. Off by default; with it off the bare element
-renders as before. The counter wraps the field in a `div`, so give width
+renders as before. `countLabels={{ warning, limit }}` translates the two
+announcements (defaults: "Approaching character limit", "Character limit
+reached"); the numbers use the viewer's locale. The counter wraps the field in a `div`, so give width
 classes to the field via `className` as usual.
 
 ## Shared tooling entries (since v0.35.0)

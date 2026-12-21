@@ -333,6 +333,7 @@ function Preview() {
           <div className="space-y-1.5">
             <Label htmlFor="pv-note">Note to customers</Label>
             <Textarea id="pv-note" placeholder="Anything customers should know" />
+            <Textarea aria-label="Counted note" showCount maxLength={280} placeholder="Counted note" />
           </div>
         </div>
       </Group>

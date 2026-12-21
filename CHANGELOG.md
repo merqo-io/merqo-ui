@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- `Input` and `Textarea` take an opt-in `showCount` prop (with `maxLength`) that shows a live "n / max" counter under the field. It turns warning-toned from 90% and destructive-toned at the limit, announces politely only on crossing those two points, and links to the field with `aria-describedby`. Off by default, where the plain element renders unchanged.
+
 ## [0.80.0] - 2026-12-19
 
 ### Changed

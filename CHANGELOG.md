@@ -15,6 +15,10 @@
 - `TabsList` shows a sliding active indicator that follows the active tab, replacing the per-trigger tint fade. Reduced motion collapses the slide.
 - `PopoverContent`, `DropdownMenuContent`, `DropdownMenuSubContent` and `TooltipContent` scale out of their trigger (Radix transform origin) instead of their centre.
 
+### Security
+
+- Dev tooling only: the lockfile pins `minimatch` to 11.0.10, which fixes a denial-of-service issue in 11.0.6 to 11.0.9 (GHSA-3924-r96c-gp9w). Nothing the kits receive changes.
+
 ## [0.80.0] - 2026-12-19
 
 ### Changed

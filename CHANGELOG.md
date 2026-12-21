@@ -4,6 +4,7 @@
 
 ### Added
 
+- CI now runs the Playwright render suite (`pnpm test:render`) on every pull request and push to `main`, so layout regressions at 360px and 1280px fail the build.
 - `Input` and `Textarea` take an opt-in `showCount` prop (with `maxLength`) that shows a live "n / max" counter under the field. It turns warning-toned from 90% and destructive-toned at the limit, announces politely only on crossing those two points, and links to the field with `aria-describedby`. Off by default, where the plain element renders unchanged.
 - `SkeletonReveal`: swaps a skeleton for loaded content with a short fade (1ms under reduced motion).
 - `DataTableSkeleton`, `StatTileSkeleton` and `ListSkeleton` take `delayMs` (default 0, unchanged): the skeleton stays invisible for that long and then fades in, so a fast load never flashes one.

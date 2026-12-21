@@ -491,7 +491,7 @@ export function ImageUploader({
       {value ? (
         <div
           className={cn(
-            "border-border relative overflow-hidden rounded-xl border",
+            "border-border bg-muted relative overflow-hidden rounded-xl border",
             box,
           )}
         >

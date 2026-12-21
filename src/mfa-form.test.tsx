@@ -237,6 +237,7 @@ describe("MfaForm enrolment", () => {
       "src",
       "data:image/svg+xml;base64,AAA",
     );
+    expect(screen.getByAltText("Authenticator QR code")).toHaveClass("size-44", "aspect-square");
     expect(screen.getByText("ABCD EFGH")).toBeInTheDocument();
     await user.type(screen.getByLabelText("6-digit code"), "654321");
     await user.click(screen.getByRole("button", { name: "Verify" }));

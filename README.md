@@ -794,8 +794,20 @@ routine, irreversible and high-stakes actions.
   widths vary in fixed steps, so server and client render the same markup.
   The pulse stops under `prefers-reduced-motion` (it is `Skeleton`'s). The
   table uses a fixed layout, so it never overflows a 360px phone. To
-  cross-fade into the loaded content, use the recipe under `Skeleton` in
-  Shared primitives. No client code, so they render in a Server Component.
+  cross-fade into the loaded content, wrap them in `SkeletonReveal`. All
+  three take `delayMs` (default 0, so existing kits are unchanged): the
+  skeleton stays invisible, with its space reserved, for that long and then
+  fades in, so a load under about 150ms never flashes one. Reduced motion
+  keeps the delay and drops the fade to 1ms. No client code, so they render
+  in a Server Component.
+- `SkeletonReveal({loading, skeleton, children, className?})`: shows
+  `skeleton` while `loading`, then the children in a wrapper that fades in
+  from transparent (200ms, 1ms under reduced motion). No state, server-safe.
+- Image and QR slots reserve their size before the picture loads: `Avatar`
+  is a square `size-8` with a `bg-muted` placeholder, the `ImageUploader`
+  preview box is sized by variant with a `bg-muted` fill, and the `MfaForm`
+  and `VendorTelegramSection` QR images are fixed squares (`size-44`,
+  `size-20`), so nothing shifts when the image arrives.
 - `Faq({items, id?, eyebrow?, title?, className?})` — accordion FAQ on
   native `<details>`, so it works by touch, keyboard and screen reader.
   `items` is `{question, answer}[]` (nodes allowed); the content stays in

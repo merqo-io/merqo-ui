@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "./lib/utils";
 import { ElevatedCard } from "./elevated-card";
-import { Skeleton } from "./ui/skeleton";
+import { Skeleton, skeletonDelay } from "./ui/skeleton";
 import { Item, ItemActions, ItemContent, ItemGroup, ItemMedia } from "./ui/item";
 
 // Fixed width steps so rows look like content without Math.random, which would
@@ -13,6 +13,11 @@ interface SkeletonBaseProps {
   className?: string;
   /** Read by screen readers only, never drawn. Pass a translated string if the page is not English. */
   label?: string;
+  /**
+   * Milliseconds to hold the skeleton invisible before it fades in, so a load
+   * that finishes sooner never flashes one. Defaults to 0 (shown at once).
+   */
+  delayMs?: number;
 }
 
 function Label({ children }: { children: string }) {
@@ -39,11 +44,18 @@ export function DataTableSkeleton({
   header = true,
   label = "Loading",
   className,
+  delayMs,
 }: DataTableSkeletonProps) {
+  const delay = skeletonDelay(delayMs);
   const cols = Array.from({ length: Math.max(1, Math.floor(columns)) }, (_, i) => i);
   const body = Array.from({ length: Math.max(0, Math.floor(rows)) }, (_, i) => i);
   return (
-    <div role="status" aria-busy="true" className={cn("relative w-full", className)}>
+    <div
+      role="status"
+      aria-busy="true"
+      className={cn("relative w-full", delay.className, className)}
+      style={delay.style}
+    >
       <Label>{label}</Label>
       <table aria-hidden="true" className="w-full table-fixed caption-bottom text-sm">
         {header ? (
@@ -79,13 +91,20 @@ export interface StatTileSkeletonProps extends SkeletonBaseProps {
 }
 
 /** The loading shape of `StatTile`: a label line, a large value line and a caption line. */
-export function StatTileSkeleton({ card = true, label = "Loading", className }: StatTileSkeletonProps) {
+export function StatTileSkeleton({
+  card = true,
+  label = "Loading",
+  className,
+  delayMs,
+}: StatTileSkeletonProps) {
+  const delay = skeletonDelay(delayMs);
   const Root = card ? ElevatedCard : "div";
   return (
     <Root
       role="status"
       aria-busy="true"
-      className={cn("flex flex-col gap-2", card && "p-4", className)}
+      className={cn("flex flex-col gap-2", card && "p-4", delay.className, className)}
+      style={delay.style}
     >
       <Label>{label}</Label>
       <Skeleton aria-hidden="true" className="h-3 w-1/3" />
@@ -111,10 +130,17 @@ export function ListSkeleton({
   actions = false,
   label = "Loading",
   className,
+  delayMs,
 }: ListSkeletonProps) {
+  const delay = skeletonDelay(delayMs);
   const items = Array.from({ length: Math.max(0, Math.floor(rows)) }, (_, i) => i);
   return (
-    <ItemGroup role="status" aria-busy="true" className={className}>
+    <ItemGroup
+      role="status"
+      aria-busy="true"
+      className={cn(delay.className, className)}
+      style={delay.style}
+    >
       <Label>{label}</Label>
       {items.map((i) => (
         <Item key={i} aria-hidden="true">

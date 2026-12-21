@@ -98,7 +98,7 @@ function ConnectPanel({
           <img
             src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(link.qrSvgMarkup)}`}
             alt="Telegram connect QR code"
-            className="size-20"
+            className="aspect-square size-20"
           />
         </div>
         <div className="w-full min-w-0 flex-1 space-y-2">

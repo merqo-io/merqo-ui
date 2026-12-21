@@ -83,3 +83,10 @@ describe("AvatarIdentity full value", () => {
     );
   });
 });
+
+describe("Avatar reserved space", () => {
+  it("holds a square slot with a soft placeholder before the photo decodes", () => {
+    const { container } = render(<Avatar name="Ada" avatarUrl="/a.png" />);
+    expect(container.querySelector("img")).toHaveClass("size-8", "aspect-square", "bg-muted");
+  });
+});

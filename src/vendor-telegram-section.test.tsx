@@ -211,6 +211,8 @@ describe("VendorTelegramSection", () => {
     expect(img.getAttribute("src")).toBe(
       `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`,
     );
+    expect(img).toHaveClass("size-20", "aspect-square");
+    expect(img.parentElement).toHaveClass("bg-white");
     expect(container.querySelector("script")).toBeNull();
     expect(container.querySelector("rect")).toBeNull();
     expect(container.querySelector("[onload]")).toBeNull();

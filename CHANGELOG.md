@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- `SkeletonReveal`: swaps a skeleton for loaded content with a short fade (1ms under reduced motion).
+- `DataTableSkeleton`, `StatTileSkeleton` and `ListSkeleton` take `delayMs` (default 0, unchanged): the skeleton stays invisible for that long and then fades in, so a fast load never flashes one.
+
+### Changed
+
+- `Avatar`, the `ImageUploader` preview box, and the `MfaForm` and `VendorTelegramSection` QR images keep a fixed square with a soft `bg-muted` placeholder before the image loads, so nothing jumps.
+
 ## [0.80.0] - 2026-12-19
 
 ### Changed

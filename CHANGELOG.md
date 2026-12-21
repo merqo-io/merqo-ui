@@ -11,7 +11,7 @@
 
 ### Changed
 
-- `DataTable` body cells use `overflow-wrap: anywhere` again (was `break-words`, which does not shrink a column's minimum width, so a long email widened the table past its scroll wrapper at 360px). Ordinary words still wrap at word boundaries; only a token wider than its column breaks. Headers stay un-hyphenated.
+- `DataTable` string cells wrap any whitespace-free run longer than 16 characters (an email, ID or URL) anywhere, so it shrinks its column instead of widening the table past its scroll wrapper at 360px. Ordinary words keep `break-words` and still wrap only at word boundaries; headers stay un-hyphenated.
 - `PricingLadder` billing toggle options are 44px tall (was 36px) so they are comfortable to tap on a phone.
 - `Avatar`, the `ImageUploader` preview box, and the `MfaForm` and `VendorTelegramSection` QR images keep a fixed square with a soft `bg-muted` placeholder before the image loads, so nothing jumps.
 - `TabsList` shows a sliding active indicator that follows the active tab, replacing the per-trigger tint fade. Reduced motion collapses the slide.

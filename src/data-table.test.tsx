@@ -45,12 +45,39 @@ describe("DataTable", () => {
     for (const el of [screen.getByText("Name"), screen.getByText("Alice")]) {
       expect(el.className).not.toContain("whitespace-nowrap");
     }
-    expect(screen.getByText("Alice")).toHaveClass("[overflow-wrap:anywhere]");
+    expect(screen.getByText("Alice")).toHaveClass("break-words");
   });
 
-  it("lets only an unbreakable body token shrink the column, keeping word-boundary wrapping", () => {
-    render(<DataTable rows={ROWS} columns={COLUMNS} getRowKey={(r) => r.id} />);
-    expect(screen.getByText("Alice")).not.toHaveClass("break-all", "wrap-anywhere");
+  it("wraps only a long whitespace-free token in a wrap-anywhere span", () => {
+    const EMAIL = "mei.ling.tan.very.long@example-vendor.com";
+    render(
+      <DataTable
+        rows={[{ id: "1", name: `Hi there ${EMAIL}`, amount: 1 }]}
+        getRowKey={(r) => r.id}
+        columns={[{ header: "Name", cell: (r) => r.name }]}
+      />,
+    );
+    const span = screen.getByText(EMAIL);
+    expect(span).toHaveClass("wrap-anywhere");
+    expect(span.parentElement).toHaveClass("break-words");
+    expect(span.parentElement).not.toHaveClass("wrap-anywhere");
+    expect(screen.getByRole("cell")).toHaveTextContent(`Hi there ${EMAIL}`);
+  });
+
+  it("leaves short words and node cells unwrapped", () => {
+    render(
+      <DataTable
+        rows={ROWS}
+        getRowKey={(r) => r.id}
+        columns={[
+          { header: "Name", cell: (r) => r.name },
+          { header: "Node", cell: () => <b data-testid="node">averyveryverylongunbrokenword</b> },
+        ]}
+      />,
+    );
+    expect(screen.getByText("Alice").querySelector(".wrap-anywhere")).toBeNull();
+    expect(screen.getAllByTestId("node")[0]!.parentElement).toHaveClass("break-words");
+    expect(screen.getAllByTestId("node")[0]!).not.toHaveClass("wrap-anywhere");
   });
 
   it("wraps header text at word boundaries, not anywhere", () => {
@@ -131,7 +158,7 @@ describe("DataTable data shapes", () => {
       />,
     );
     const cell = screen.getByText("Alice");
-    expect(cell).toHaveClass("w-32", "[overflow-wrap:anywhere]");
+    expect(cell).toHaveClass("w-32", "break-words");
     expect(cell).not.toHaveClass("text-end", "tabular-nums");
     expect(screen.getByRole("columnheader", { name: "Name" })).toHaveClass("text-left", "w-32");
   });
@@ -145,7 +172,7 @@ describe("DataTable data shapes", () => {
       />,
     );
     const cell = screen.getByText(LONG);
-    expect(cell).toHaveClass("[overflow-wrap:anywhere]");
-    expect(cell.className).not.toMatch(/wrap-anywhere/);
+    expect(cell).toHaveClass("wrap-anywhere");
+    expect(cell.parentElement).toHaveClass("break-words");
   });
 });

@@ -620,7 +620,11 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   (a breakdown-popover trigger, an icon) — mutually exclusive with `delta`.
   `valueTrailing?: ReactNode` renders content beside the value itself, for a
   richer indicator (e.g. a 3-state trend) that doesn't fit `DeltaPill`'s
-  2-state up/down contract. `DeltaPill` itself takes `size?: "xs" | "sm"`
+  2-state up/down contract. `animateValue?: boolean` (off by default) counts
+  the number from the one on screen to the new `value` over 500ms when it
+  changes, keeping prefix, suffix, decimals and grouping; strings it cannot
+  round-trip swap without counting, reduced motion shows the final value at
+  once, and screen readers only get the final text. `DeltaPill` itself takes `size?: "xs" | "sm"`
   and `downClassName?` since real kits don't share identical pill sizing or
   down-state color. The up state is `bg-success/12 text-success`, so a kit
   must define `--success` and expose it as the `success` colour (QKit's
@@ -1882,9 +1886,12 @@ import { Button, Dialog, DialogContent, cn } from "@merqo/ui/primitives";
   content's wrapper `transition-opacity duration-200 ease-out starting:opacity-0
   motion-reduce:duration-1` so it fades in when it replaces the skeleton. The
   component itself stays unchanged.
-- `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`. The active tint and
-  colour ease over 200ms (CSS only, so Radix behaviour is unchanged; the tint
-  fades rather than slides because the triggers are separate elements).
+- `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`. A sliding indicator
+  (`data-slot="tabs-indicator"`) sits behind the active trigger and follows
+  click, touch, arrow keys and controlled changes over 200ms; mount and resize
+  snap, and reduced motion collapses the slide to 1ms. Until the list is
+  measured (server render) the active trigger carries the tint itself. The
+  colour still eases over 200ms.
 - `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`,
   `CardContent`, `CardFooter`.
 - `Tooltip`, `TooltipTrigger`, `TooltipContent`, `TooltipProvider`. A tooltip

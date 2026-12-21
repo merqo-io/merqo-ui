@@ -197,3 +197,12 @@ describe("StatTile long values", () => {
     expect(value).toHaveClass("min-w-0", "break-words");
   });
 });
+
+describe("StatTile animateValue", () => {
+  it("renders the plain value by default and when opted in at rest", () => {
+    const { rerender } = render(<StatTile label="Sales" value="120" />);
+    expect(screen.getByText("120")).toBeInTheDocument();
+    rerender(<StatTile label="Sales" value="120" animateValue />);
+    expect(screen.getByText("120")).toBeInTheDocument();
+  });
+});

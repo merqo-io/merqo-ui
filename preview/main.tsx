@@ -38,6 +38,9 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle }
 import { Label } from "../src/ui/label";
 import { Textarea } from "../src/ui/textarea";
 import { Button } from "../src/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../src/ui/tabs";
+import { Popover, PopoverContent, PopoverTrigger } from "../src/ui/popover";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../src/ui/dropdown-menu";
 import { formatMoney } from "../src/money";
 import "./theme.css";
 
@@ -151,6 +154,43 @@ function ControlsGroup() {
   );
 }
 
+function MotionGroup() {
+  const [n, setN] = React.useState(128);
+  return (
+    <>
+      <Tabs defaultValue="a">
+        <TabsList>
+          <TabsTrigger value="a">Orders</TabsTrigger>
+          <TabsTrigger value="b">Menu</TabsTrigger>
+          <TabsTrigger value="c">Reports</TabsTrigger>
+        </TabsList>
+        <TabsContent value="a">Orders panel</TabsContent>
+        <TabsContent value="b">Menu panel</TabsContent>
+        <TabsContent value="c">Reports panel</TabsContent>
+      </Tabs>
+      <div className="flex flex-wrap items-center gap-3">
+        <StatTile card animateValue label="Revenue" value={`S$${n.toLocaleString("en-US")}.50`} />
+        <Button onClick={() => setN((v) => (v === 128 ? 98765 : 128))}>Toggle value</Button>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline">Popover</Button>
+          </PopoverTrigger>
+          <PopoverContent>Grows from the trigger</PopoverContent>
+        </Popover>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline">Menu</Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem>One</DropdownMenuItem>
+            <DropdownMenuItem>Two</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </>
+  );
+}
+
 function Pager() {
   const [page, setPage] = React.useState(1);
   return <DataTablePager page={page} pageCount={5} onPageChange={setPage} />;
@@ -200,6 +240,10 @@ function Preview() {
           actions={<Button>Add a dish</Button>}
         />
         <EmptyState title={LONG_STALL} description={LONG_STALL} actions={<Button>Create a stall</Button>} />
+      </Group>
+
+      <Group name="Motion">
+        <MotionGroup />
       </Group>
 
       <Group name="StatTile">

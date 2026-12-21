@@ -89,6 +89,16 @@ describe("CountUp", () => {
     expect(container.textContent).toBe("0");
   });
 
+  it("never steps backwards when the first frame timestamp precedes the start", () => {
+    const { container, rerender } = render(<CountUp value="0" />);
+    rerender(<CountUp value="100" />);
+    now = 100;
+    const early = frames;
+    frames = [];
+    act(() => early.forEach((cb) => cb(50)));
+    expect(Number(shown(container))).toBeGreaterThanOrEqual(0);
+  });
+
   it("keeps decimals, grouping and affixes while counting", () => {
     const { container, rerender } = render(<CountUp value="$1,000.00" />);
     rerender(<CountUp value="$2,000.00" />);

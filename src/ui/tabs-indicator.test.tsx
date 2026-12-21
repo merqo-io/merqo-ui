@@ -107,7 +107,10 @@ describe("TabsList indicator", () => {
     const { container } = render(<Example />);
     await user.pointer({ keys: "[TouchA]", target: screen.getByRole("tab", { name: "Beta" }) });
     widths.Beta = 70;
+    const realNow = Date.now();
+    vi.spyOn(Date, "now").mockReturnValue(realNow + 1000);
     act(() => resize?.());
+    vi.mocked(Date.now).mockRestore();
     widths.Beta = 50;
     const pill = indicator(container)!;
     expect(pill).toHaveClass("transition-none");
@@ -127,5 +130,54 @@ describe("TabsList without layout", () => {
     const { container } = render(<Example />);
     expect(indicator(container)).toBeNull();
     expect(container.querySelector("[data-slot='tabs-list']")).not.toHaveAttribute("data-indicator");
+  });
+});
+
+describe("TabsList dynamic and mid-slide behaviour", () => {
+  it("measures a tab added after mount", async () => {
+    function Dynamic({ extra }: { extra: boolean }) {
+      return (
+        <Tabs value={extra ? "c" : "a"}>
+          <TabsList>
+            <TabsTrigger value="a">Alpha</TabsTrigger>
+            {extra && <TabsTrigger value="c">Gamma</TabsTrigger>}
+          </TabsList>
+        </Tabs>
+      );
+    }
+    const { container, rerender } = render(<Dynamic extra={false} />);
+    rerender(<Dynamic extra />);
+    await waitFor(() => expect(indicator(container)!.style.width).toBe("60px"));
+  });
+
+  it("keeps sliding when an unrelated resize fires mid-slide", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Example />);
+    await user.pointer({ keys: "[TouchA]", target: screen.getByRole("tab", { name: "Beta" }) });
+    await waitFor(() => expect(indicator(container)!.style.width).toBe("50px"));
+    act(() => resize?.());
+    expect(indicator(container)).not.toHaveClass("transition-none");
+  });
+
+  it("passes the list node to a consumer ref once", () => {
+    const calls: unknown[] = [];
+    const ref = (node: HTMLDivElement | null) => {
+      calls.push(node);
+    };
+    const { rerender } = render(
+      <Tabs defaultValue="a">
+        <TabsList ref={ref}>
+          <TabsTrigger value="a">Alpha</TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    );
+    rerender(
+      <Tabs defaultValue="a">
+        <TabsList ref={ref}>
+          <TabsTrigger value="a">Alpha</TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    );
+    expect(calls.filter((c) => c === null)).toHaveLength(0);
   });
 });

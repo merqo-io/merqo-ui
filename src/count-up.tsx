@@ -78,7 +78,7 @@ export function CountUp({ value }: { value: string }) {
     let id = 0;
     setText(to.format(from));
     function tick(time: number) {
-      const t = Math.min(1, (time - startedAt) / COUNT_UP_MS);
+      const t = Math.max(0, Math.min(1, (time - startedAt) / COUNT_UP_MS));
       if (t >= 1) {
         shownN.current = to!.n;
         setText(null);

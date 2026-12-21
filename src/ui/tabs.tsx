@@ -19,6 +19,8 @@ function Tabs({
   );
 }
 
+const SLIDE_MS = 200;
+
 type Pill = { x: number; y: number; w: number; h: number; slides: boolean };
 
 function TabsList({
@@ -30,16 +32,29 @@ function TabsList({
   const listRef = React.useRef<HTMLDivElement | null>(null);
   const [pill, setPill] = React.useState<Pill | null>(null);
   const lastActive = React.useRef<HTMLElement | null>(null);
+  const slidStartedAt = React.useRef(0);
 
   // The indicator is measured from the active trigger so it follows any label
   // width or resize. It only slides when the active trigger changes; mount and
   // size-only re-measures snap, so it never slides in from the corner or lags a
-  // resize. A MutationObserver on data-state covers click, touch, keyboard and
-  // controlled changes without wrapping Radix's state.
+  // resize, except that a resize during a slide leaves it running so the slide
+  // is not cut short. A MutationObserver covers click, touch, keyboard,
+  // controlled changes and tabs added or removed later without wrapping
+  // Radix's state.
   React.useLayoutEffect(() => {
     const list = listRef.current;
     if (!list) return;
-    function measure(slideIfChanged: boolean) {
+    const resizeObserver =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => measure());
+    function observeTriggers() {
+      if (!resizeObserver) return;
+      resizeObserver.observe(list!);
+      for (const trigger of list!.querySelectorAll('[data-slot="tabs-trigger"]')) {
+        resizeObserver.observe(trigger);
+      }
+    }
+    function measure() {
+      observeTriggers();
       const active = list!.querySelector<HTMLElement>(
         '[data-slot="tabs-trigger"][data-state="active"]',
       );
@@ -50,42 +65,37 @@ function TabsList({
       }
       const changed = lastActive.current !== null && lastActive.current !== active;
       lastActive.current = active;
+      if (changed) slidStartedAt.current = Date.now();
       const next = {
         x: active.offsetLeft,
         y: active.offsetTop,
         w: active.offsetWidth,
         h: active.offsetHeight,
       };
-      const slides = slideIfChanged && changed;
-      setPill((prev) =>
-        prev && prev.x === next.x && prev.y === next.y && prev.w === next.w && prev.h === next.h
-          ? { ...prev, slides }
-          : { ...next, slides },
-      );
+      const sliding = Date.now() - slidStartedAt.current < SLIDE_MS;
+      setPill((prev) => {
+        if (prev && prev.x === next.x && prev.y === next.y && prev.w === next.w && prev.h === next.h) {
+          return prev;
+        }
+        const slides = changed || (sliding && !!prev?.slides);
+        return { ...next, slides };
+      });
     }
-    measure(true);
-    const remeasure = () => measure(false);
-    const resizeObserver =
-      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(remeasure);
-    if (resizeObserver) {
-      resizeObserver.observe(list);
-      for (const trigger of list.querySelectorAll('[data-slot="tabs-trigger"]')) {
-        resizeObserver.observe(trigger);
-      }
-    }
+    measure();
     const mutationObserver =
       typeof MutationObserver === "undefined"
         ? null
-        : new MutationObserver(() => measure(true));
+        : new MutationObserver(() => measure());
     mutationObserver?.observe(list, {
       attributes: true,
       attributeFilter: ["data-state"],
+      childList: true,
       subtree: true,
     });
     let cancelled = false;
     if (typeof document !== "undefined" && document.fonts?.ready) {
       void document.fonts.ready.then(() => {
-        if (!cancelled) remeasure();
+        if (!cancelled) measure();
       });
     }
     return () => {
@@ -95,15 +105,20 @@ function TabsList({
     };
   }, []);
 
+  const setRefs = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      listRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
+
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
       data-indicator={pill ? "on" : undefined}
-      ref={(node) => {
-        listRef.current = node;
-        if (typeof ref === "function") ref(node);
-        else if (ref) ref.current = node;
-      }}
+      ref={setRefs}
       className={cn(
         "group/tabs-list relative inline-flex w-full items-center gap-1 rounded-xl border border-border bg-card p-1",
         className,

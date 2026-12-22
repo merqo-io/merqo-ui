@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Security
+
+- CI only: the workflow token is limited to `contents: read` (CodeQL `actions/missing-workflow-permissions`). Nothing the kits receive changes.
+
 ## [0.81.0] - 2026-12-22
 
 ### Added

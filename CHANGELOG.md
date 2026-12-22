@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Security
+
+- Lockfile-only bump of `parse5` to 8.1.1 (GHSA-wp8c-jm64-5g84); it arrives through `jsdom`, a test-only dev dependency, so consumers are unaffected.
+
 ### Added
 
 - CI now runs the Playwright render suite (`pnpm test:render`) on every pull request and push to `main`, so layout regressions at 360px and 1280px fail the build.

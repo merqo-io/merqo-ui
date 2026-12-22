@@ -22,11 +22,14 @@ pnpm install --frozen-lockfile
 pnpm check          # eslint and tsc --noEmit
 pnpm build          # tsup, then scripts/build-index.mjs, then declarations
 pnpm test           # vitest; needs a prior pnpm build for build-output tests
-pnpm test:coverage  # what CI runs; 80% minimum on every metric
+pnpm test:coverage  # CI runs this; 80% minimum on every metric
+pnpm test:render    # Playwright layout checks at 360px and 1280px; CI runs it too
 ```
 
-CI (`.github/workflows/ci.yml`) runs lint, typecheck, build and
-`pnpm test:coverage` on every pull request and on `main`.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, build,
+`pnpm test:coverage` and `pnpm test:render` on every pull request and on
+`main`. A first local run of `pnpm test:render` needs
+`pnpm exec playwright install chromium`.
 
 ## Module and client boundaries
 

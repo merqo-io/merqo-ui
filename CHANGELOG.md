@@ -2,9 +2,7 @@
 
 ## [Unreleased]
 
-### Security
-
-- Lockfile-only bump of `parse5` to 8.1.1 (GHSA-wp8c-jm64-5g84); it arrives through `jsdom`, a test-only dev dependency, so consumers are unaffected.
+## [0.81.0] - 2026-12-22
 
 ### Added
 
@@ -24,6 +22,7 @@
 
 ### Security
 
+- Lockfile-only bump of `parse5` to 8.1.1 (GHSA-wp8c-jm64-5g84); it arrives through `jsdom`, a test-only dev dependency, so consumers are unaffected.
 - Dev tooling only: the lockfile pins `minimatch` to 11.0.10, which fixes a denial-of-service issue in 11.0.6 to 11.0.9 (GHSA-3924-r96c-gp9w). Nothing the kits receive changes.
 
 ## [0.80.0] - 2026-12-19

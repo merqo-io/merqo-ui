@@ -116,7 +116,10 @@ export function AdminShell({
           />
         </div>
       </header>
-      <AdminTabStrip active={active}>
+      <AdminTabStrip
+        active={active}
+        items={JSON.stringify([backHref && backLabel, tabs.map((tab) => [tab.href, tab.label])])}
+      >
         {backHref ? (
           <Link
             href={backHref}

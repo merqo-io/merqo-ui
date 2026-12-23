@@ -174,7 +174,9 @@ describe("AdminShell tab strip on a narrow screen", () => {
     calls = [];
     reduced = false;
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(WIDTH);
-    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(TAB * tabs.length);
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(function (this: HTMLElement) {
+      return TAB * this.children.length;
+    });
     vi.spyOn(HTMLElement.prototype, "scrollLeft", "get").mockImplementation(() => position);
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
       if (this.tagName === "NAV") return new DOMRect(0, 0, WIDTH, 44);
@@ -184,7 +186,7 @@ describe("AdminShell tab strip on a narrow screen", () => {
     HTMLElement.prototype.scrollTo = function (this: HTMLElement, options?: ScrollToOptions | number) {
       const to = options as ScrollToOptions;
       calls.push(to);
-      position = Math.max(0, Math.min(to.left ?? 0, TAB * tabs.length - WIDTH));
+      position = Math.max(0, Math.min(to.left ?? 0, this.scrollWidth - WIDTH));
     } as HTMLElement["scrollTo"];
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: reduced && query.includes("reduce") }));
   });
@@ -244,5 +246,65 @@ describe("AdminShell tab strip on a narrow screen", () => {
     const { rerender } = render(shell("/admin"));
     rerender(shell("/admin/feedback"));
     expect(calls.at(-1)?.behavior).toBe("auto");
+  });
+
+  // jsdom has no notion of keyboard versus pointer focus.
+  const focusVisible = (visible: boolean) => {
+    const matches = Element.prototype.matches;
+    vi.spyOn(Element.prototype, "matches").mockImplementation(function (this: Element, selector: string) {
+      return selector === ":focus-visible" ? visible : matches.call(this, selector);
+    });
+  };
+  const link = (name: string) => screen.getByRole("link", { name });
+
+  it("moves a tab focused from the keyboard clear of the cue", () => {
+    setup("/admin");
+    focusVisible(true);
+    // The second tab ends at 300, under the trailing cue.
+    fireEvent.focus(link("Vendors"));
+    expect(position).toBe(40);
+    expect(calls.at(-1)?.behavior).toBe("auto");
+    position = 130;
+    // The first tab starts off-screen, under the leading cue.
+    fireEvent.focus(link("Overview"));
+    expect(position).toBe(0);
+  });
+
+  it("leaves the strip still when a pointer focuses a tab", () => {
+    setup("/admin");
+    focusVisible(false);
+    calls = [];
+    fireEvent.focus(link("Vendors"));
+    expect(position).toBe(0);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("measures and observes again when tabs are added under the same active tab", () => {
+    const observed = new Set<Element>();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe(element: Element) {
+          observed.add(element);
+        }
+        disconnect() {}
+      },
+    );
+    const two = tabs.slice(0, 2);
+    const { container, rerender } = render(<AdminShell wordmark="Kit" tabs={two} pathname="/admin" />);
+    expect(cue(container, "later")).toBeNull();
+    rerender(<AdminShell wordmark="Kit" tabs={tabs} pathname="/admin" />);
+    expect(cue(container, "later")).not.toBeNull();
+    expect(observed).toContain(link("Feedback"));
+  });
+
+  it("keeps the reader's place when the same tabs render again", () => {
+    const { rerender } = render(shell("/admin"));
+    position = 150;
+    fireEvent.scroll(nav());
+    calls = [];
+    rerender(<AdminShell wordmark="Kit" tabs={tabs.map((tab) => ({ ...tab }))} pathname="/admin" />);
+    expect(position).toBe(150);
+    expect(calls).toHaveLength(0);
   });
 });

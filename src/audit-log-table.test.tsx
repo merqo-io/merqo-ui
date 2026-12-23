@@ -238,8 +238,14 @@ describe("AuditLogTable columns", () => {
     const lines = Array.from(frame.children) as HTMLElement[];
     expect(lines).toHaveLength(3);
     for (const line of lines) {
-      expect(line).toHaveClass("sm:col-span-4", "sm:grid-cols-subgrid", "sm:gap-x-4");
-      expect(line.className).not.toContain("sm:grid-cols-[");
+      expect(line).toHaveClass(
+        "sm:col-span-4",
+        "sm:supports-[grid-template-columns:subgrid]:grid-cols-subgrid",
+        "sm:gap-x-4",
+      );
+      // Without subgrid a line still needs its own four columns, or its cells stack.
+      expect(line).not.toHaveClass("sm:grid-cols-subgrid");
+      expect(line).toHaveClass("sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]");
     }
   });
 });

@@ -7,8 +7,7 @@ import { cn } from "./lib/utils";
 // The width of a cue (`w-10`, `scroll-px-10`): an active tab clears it.
 const CUE = 40;
 
-function reveal(strip: HTMLElement, behavior: ScrollBehavior) {
-  const tab = strip.querySelector<HTMLElement>('[aria-current="page"]');
+function reveal(strip: HTMLElement, tab: Element | null, behavior: ScrollBehavior) {
   if (!tab) return;
   const box = strip.getBoundingClientRect();
   const target = tab.getBoundingClientRect();
@@ -40,12 +39,17 @@ function Cue({ side }: { side: "earlier" | "later" }) {
  * The scrolling row of `AdminShell`. It lives in its own client module so the
  * shell stays usable from a Server Component.
  */
+const current = (strip: HTMLElement) => strip.querySelector('[aria-current="page"]');
+
 export function AdminTabStrip({
   active,
+  items,
   children,
 }: {
   /** Href of the current tab; a change brings that tab into view. */
   active?: string;
+  /** Names every link in the strip; a change means new elements to watch. */
+  items: string;
   children: React.ReactNode;
 }): React.ReactElement {
   const ref = React.useRef<HTMLElement>(null);
@@ -67,7 +71,7 @@ export function AdminTabStrip({
     const changed = shown.current !== active;
     shown.current = active;
     const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    reveal(el, changed && !still ? "smooth" : "auto");
+    reveal(el, current(el), changed && !still ? "smooth" : "auto");
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const size = () => `${el.clientWidth} ${el.scrollWidth}`;
@@ -77,7 +81,7 @@ export function AdminTabStrip({
       // would cut the smooth scroll short.
       if (size() !== last) {
         last = size();
-        reveal(el, "auto");
+        reveal(el, current(el), "auto");
       }
       measure();
     });
@@ -85,7 +89,14 @@ export function AdminTabStrip({
     // Tabs change width when the web font arrives.
     for (const child of el.children) observer.observe(child);
     return () => observer.disconnect();
-  }, [active, measure]);
+  }, [active, items, measure]);
+
+  // Browsers leave a partly visible link where it is on focus, even under a
+  // cue. Only for keyboard focus: a pointer focuses on the way down, and moving
+  // the tab then would lose the press.
+  const onFocus = (event: React.FocusEvent<HTMLElement>) => {
+    if (event.target.matches(":focus-visible")) reveal(event.currentTarget, event.target, "auto");
+  };
 
   return (
     <div className="relative mx-auto max-w-5xl">
@@ -93,6 +104,7 @@ export function AdminTabStrip({
         ref={ref}
         aria-label="Admin sections"
         onScroll={measure}
+        onFocus={onFocus}
         className="flex scroll-px-10 items-center gap-1 overflow-x-auto px-5 pt-3 pb-1"
       >
         {children}

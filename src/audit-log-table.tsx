@@ -55,10 +55,12 @@ function Outcome({ value }: { value: AuditLogEntry["outcome"] }) {
 }
 
 // The frame alone sizes the columns and each line is a subgrid of it, so the
-// header and every row share the same column starts whatever they hold.
+// header and every row share the same column starts whatever they hold. A
+// browser without subgrid keeps each line's own four columns.
 const COLUMNS = "sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:gap-x-4";
 // The gap is repeated because a row's own `gap-1` would replace the inherited one.
-const LINE = "sm:col-span-4 sm:grid-cols-subgrid sm:gap-x-4";
+const LINE =
+  "sm:col-span-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:supports-[grid-template-columns:subgrid]:grid-cols-subgrid sm:gap-x-4";
 
 function formatTimestamp(value: string | Date, dateFormatter?: (date: Date) => string) {
   const date = typeof value === "string" ? new Date(value) : value;

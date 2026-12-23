@@ -604,3 +604,100 @@ test("admin tabs keep the current one in view and show what is off-screen", asyn
     ).toBeLessThanOrEqual(0);
   }
 });
+
+// The frame's subgrid rules only apply where `@supports` passes, so deleting
+// them from the built stylesheet is what an older browser sees.
+function dropSubgridRules(page: Page) {
+  return page.evaluate(() => {
+    let dropped = 0;
+    type Holder = { cssRules: CSSRuleList; deleteRule(index: number): void };
+    const walk = (holder: Holder) => {
+      for (let i = holder.cssRules.length - 1; i >= 0; i -= 1) {
+        const rule = holder.cssRules[i];
+        if (rule instanceof CSSSupportsRule && rule.conditionText.includes("subgrid")) {
+          holder.deleteRule(i);
+          dropped += 1;
+        } else if ("cssRules" in rule) {
+          walk(rule as unknown as Holder);
+        }
+      }
+    };
+    for (const sheet of document.styleSheets) walk(sheet);
+    return dropped;
+  });
+}
+
+test("activity rows stay in four columns without subgrid", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const lines = () =>
+    page.locator('[data-group="AuditLogTable uneven rows"] span').first().evaluate((span) =>
+      [...span.parentElement!.parentElement!.children].map((line) => ({
+        template: getComputedStyle(line).gridTemplateColumns,
+        stacked: [...line.children].some(
+          (cell) => cell.getBoundingClientRect().top >= line.children[0].getBoundingClientRect().bottom,
+        ),
+        lefts: [...line.children].map((cell) => Math.round(cell.getBoundingClientRect().left)),
+      })),
+    );
+  for (const line of await lines()) expect(line.template).toContain("subgrid");
+  expect(await dropSubgridRules(page)).toBeGreaterThan(0);
+  for (const line of await lines()) {
+    expect(line.template.split(" ")).toHaveLength(4);
+    expect(new Set(line.lefts).size).toBe(4);
+    expect(line.stacked).toBe(false);
+  }
+});
+
+// Whether the focused link is wholly inside the strip and clear of both cues.
+function focusClear(page: Page) {
+  return page.evaluate(() => {
+    const link = document.activeElement!;
+    const nav = link.closest("nav")!;
+    const box = nav.getBoundingClientRect();
+    const own = link.getBoundingClientRect();
+    const cue = (side: string) =>
+      nav.parentElement!.querySelector(`[data-slot="${side}-tabs"]`)?.getBoundingClientRect();
+    return own.left >= (cue("earlier")?.right ?? box.left) - 0.5 && own.right <= (cue("later")?.left ?? box.right) + 0.5;
+  });
+}
+
+test("a tab focused from the keyboard is never under a cue", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.reload();
+  const links = page.locator('[data-group="AdminShell with ten tabs"] nav a');
+  const count = await links.count();
+  const walk = async (key: string, order: number[]) => {
+    for (const index of order) {
+      await page.keyboard.press(key);
+      await expect(links.nth(index)).toBeFocused();
+      const height = await page.evaluate(() => window.scrollY);
+      await expect.poll(() => focusClear(page), { message: `${key} to link ${index}` }).toBe(true);
+      expect(await page.evaluate(() => window.scrollY)).toBe(height);
+    }
+  };
+  const forward = [...Array(count).keys()];
+  await links.first().focus();
+  await walk("Tab", forward.slice(1));
+  await walk("Shift+Tab", forward.slice(0, -1).reverse());
+});
+
+test("pressing a partly covered tab does not move it", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.reload();
+  const nav = page.locator('[data-group="AdminShell with ten tabs"] nav');
+  await nav.scrollIntoViewIfNeeded();
+  // Puts the second to last tab half under the leading cue.
+  const point = await nav.evaluate((el) => {
+    const links = el.querySelectorAll("a");
+    const link = links[links.length - 2];
+    el.scrollLeft += link.getBoundingClientRect().left - el.getBoundingClientRect().left - 10;
+    const box = link.getBoundingClientRect();
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  });
+  const before = await nav.evaluate((el) => el.scrollLeft);
+  await page.mouse.move(point.x, point.y);
+  await page.mouse.down();
+  expect(await nav.evaluate((el) => el.scrollLeft)).toBe(before);
+  await page.mouse.up();
+  await expect(nav.locator("a").nth((await nav.locator("a").count()) - 2)).toHaveAttribute("aria-current", "page");
+});

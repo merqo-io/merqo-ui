@@ -48,6 +48,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { formatMoney } from "../src/money";
 import { AdminPages } from "./admin-pages";
 import { FestiveGallery } from "./festive-gallery";
+import { FestiveScene, sceneFromUrl } from "./festive-scenes";
 import "./theme.css";
 
 const LONG_STALL = "Ah Seng Traditional Charcoal Teh Tarik and Kopi Peng Stall (Blk 123 Bedok North Hawker Centre)";
@@ -520,4 +521,5 @@ function RevealDemo() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(<Preview />);
+const scene = sceneFromUrl();
+createRoot(document.getElementById("root")!).render(scene ? <FestiveScene scene={scene} /> : <Preview />);

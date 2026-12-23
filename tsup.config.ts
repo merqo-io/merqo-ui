@@ -14,6 +14,12 @@ const mdLoader = (options: { loader?: Record<string, string> }) => {
 const ENTRIES = {
   "about-merqo": "src/about-merqo.tsx",
   "account-menu": "src/account-menu.tsx",
+  "use-festival": "src/use-festival.ts",
+  "festive-calendar": "src/festive-calendar.ts",
+  "festive-strip": "src/festive-strip.tsx",
+  "festive-backdrop": "src/festive-backdrop.tsx",
+  "festive-login-decoration": "src/festive-login-decoration.tsx",
+  "festive-motif": "src/festive-motif.tsx",
   "app-link-provider": "src/app-link-provider.tsx",
   "async-submit-button": "src/async-submit-button.tsx",
   "copy-button": "src/copy-button.tsx",

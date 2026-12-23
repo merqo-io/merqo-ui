@@ -21,6 +21,12 @@ export type AuthShellProps = {
    * colour through `currentColor`. The library ships no art.
    */
   signature?: React.ReactNode;
+  /**
+   * A full page layer behind the card, such as `FestiveLoginDecoration`. It
+   * positions itself against `main`; one carrying `data-festive="login"` also
+   * pushes the content below its top strip.
+   */
+  decoration?: React.ReactNode;
   className?: string;
 };
 
@@ -37,12 +43,20 @@ export function AuthShell({
   children,
   footer,
   signature,
+  decoration,
   className,
 }: AuthShellProps): React.ReactElement {
   const centred = align === "center" ? "text-center" : undefined;
   return (
-    <main className={cn("flex min-h-screen items-center justify-center p-5", className)}>
-      <div className="w-full max-w-md">
+    <main
+      className={cn(
+        "flex min-h-screen items-center justify-center p-5",
+        decoration && "relative has-data-[festive=login]:pt-16",
+        className,
+      )}
+    >
+      {decoration}
+      <div className={cn("w-full max-w-md", decoration && "relative")}>
         {wordmark || tagline ? (
           <div className="mb-8 text-center">
             {wordmark}
@@ -51,11 +65,11 @@ export function AuthShell({
         ) : null}
         <ElevatedCard className={cn("px-7 pt-9 pb-8", signature && "relative")}>
           {signature ? (
-            <div aria-hidden="true" className="pointer-events-none absolute top-4 end-4 size-10 text-primary [&_img]:size-full [&_img]:object-contain [&_svg]:size-full">
+            <div aria-hidden="true" className="peer pointer-events-none absolute top-4 end-4 size-10 text-primary [&_img]:size-full [&_img]:object-contain [&_svg]:size-full">
               {signature}
             </div>
           ) : null}
-          <h1 className={cn(PAGE_TITLE, centred, signature && (align === "center" ? "px-12" : "pe-12"))}>{title}</h1>
+          <h1 className={cn(PAGE_TITLE, centred, signature && (align === "center" ? "px-12 peer-empty:px-0" : "pe-12 peer-empty:pe-0"))}>{title}</h1>
           {subtitle ? (
             <p className={cn("mt-1.5 text-sm text-muted-foreground", centred)}>{subtitle}</p>
           ) : null}

@@ -21,11 +21,13 @@ import { useTheme } from "next-themes";
 
 import { AvatarIdentity } from "./avatar";
 import { FeedbackSheet, type FeedbackData } from "./feedback-sheet";
+import { festivePreference } from "./festive-preference";
 import { TierChip } from "./tier-chip";
 import { HelpSheet, type SupportRequest } from "./help-sheet";
 import { isRedirectError } from "./redirect-error";
 import { tierLabel } from "./tier-label";
 import { useAsyncAction } from "./use-async-action";
+import { useFestiveSwitch } from "./use-festival";
 import { type ScreenScaleStep, useScreenScale } from "./use-screen-scale";
 import { cn } from "./lib/utils";
 import {
@@ -117,6 +119,10 @@ export interface AccountMenuProps {
    * A page must have one owner of the root size: do not also mount another
    * text size control (such as qkit's board or display) alongside it. */
   textSizeKey?: string;
+  /** When set, the menu shows a "Festive decorations" On / Off row while a
+   * festival run is on. The choice is saved on the device and applies to every
+   * festive component at once. */
+  festiveSwitch?: boolean;
   preferences?: AccountMenuPreference[];
 }
 
@@ -218,9 +224,11 @@ function textSizePreference(state: ReturnType<typeof useScreenScale>): AccountMe
 
 function PreferencesGroup({
   textSize,
+  festive,
   preferences = [],
 }: {
   textSize?: AccountMenuPreference | null;
+  festive?: AccountMenuPreference | null;
   preferences?: AccountMenuPreference[];
 }) {
   const { theme, setTheme } = useTheme();
@@ -239,7 +247,7 @@ function PreferencesGroup({
   return (
     <DropdownMenuGroup>
       <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Preferences</DropdownMenuLabel>
-      {[themePreference, textSize, ...preferences].map((preference) =>
+      {[themePreference, textSize, festive, ...preferences].map((preference) =>
         preference ? <PreferenceSubmenu key={preference.id} preference={preference} /> : null,
       )}
     </DropdownMenuGroup>
@@ -316,9 +324,16 @@ function ExtraLinkItem({
 
 // The hook runs here, outside the dropdown content, because that content
 // unmounts on close and the hook restores the root font size on unmount.
-export function AccountMenu({ textSizeKey, ...props }: AccountMenuProps) {
+export function AccountMenu({ textSizeKey, festiveSwitch, ...props }: AccountMenuProps) {
   const textSize = useScreenScale(textSizeKey ?? null);
-  return <AccountMenuBody {...props} textSize={textSizeKey ? textSizePreference(textSize) : null} />;
+  const festive = useFestiveSwitch();
+  return (
+    <AccountMenuBody
+      {...props}
+      textSize={textSizeKey ? textSizePreference(textSize) : null}
+      festive={festiveSwitch && festive.running ? festivePreference(festive) : null}
+    />
+  );
 }
 
 function AccountMenuBody({
@@ -341,7 +356,11 @@ function AccountMenuBody({
   LinkComponent,
   preferences,
   textSize,
-}: Omit<AccountMenuProps, "textSizeKey"> & { textSize?: AccountMenuPreference | null }) {
+  festive,
+}: Omit<AccountMenuProps, "textSizeKey" | "festiveSwitch"> & {
+  textSize?: AccountMenuPreference | null;
+  festive?: AccountMenuPreference | null;
+}) {
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [feedbackOpen, setFeedbackOpen] = React.useState(false);
   const [helpOpen, setHelpOpen] = React.useState(false);
@@ -442,7 +461,7 @@ function AccountMenuBody({
 
           <DropdownMenuSeparator />
 
-          <PreferencesGroup textSize={textSize} preferences={preferences} />
+          <PreferencesGroup textSize={textSize} festive={festive} preferences={preferences} />
 
           <DropdownMenuSeparator />
 

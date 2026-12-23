@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- Festive decorations that show by themselves during a festival run: `FestiveStrip`, `FestiveBackdrop`, `FestiveLoginDecoration` and `FestiveMotif`, with the `useFestival` hook and the `festivalOn` date lookup. The strip makes one entrance a day, none under reduced motion.
+- `AccountMenu` takes `festiveSwitch` to add a per-device "Festive decorations" On / Off row while a run is on.
+- `AuthShell` takes `decoration`, a layer behind the card.
+
+### Changed
+
+- `AuthShell` drops the title padding when its `signature` renders nothing.
+
 ## [0.82.0] - 2026-12-24
 
 ### Added

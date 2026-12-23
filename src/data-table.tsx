@@ -77,8 +77,16 @@ const STICKY_CELL =
   "sticky left-0 z-[1] bg-background after:bg-border after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:opacity-0 group-data-[scrolled=true]/scroll:after:opacity-100 group-hover/row:bg-linear-to-r group-hover/row:from-muted/50 group-hover/row:to-muted/50";
 
 // Table cells ignore max-width, so the limit sits on a box inside the cell.
-function pinned(content: React.ReactNode) {
-  return <div className="w-max max-w-36 wrap-anywhere sm:max-w-xs">{content}</div>;
+// `whitespace-normal` undoes the nowrap an end-aligned cell passes down, and
+// the auto margin aligns the box itself, which `text-end` cannot move.
+function pinned(content: React.ReactNode, end: boolean) {
+  return (
+    <div
+      className={cn("w-max max-w-36 whitespace-normal wrap-anywhere sm:max-w-xs", end && "ms-auto")}
+    >
+      {content}
+    </div>
+  );
 }
 
 const columnKey = <T,>(col: DataTableColumn<T>, index: number) =>
@@ -136,7 +144,7 @@ export function DataTable<T>({
                   col.className,
                 )}
               >
-                {stickyFirstColumn && i === 0 ? pinned(col.header) : col.header}
+                {stickyFirstColumn && i === 0 ? pinned(col.header, col.align === "end") : col.header}
               </th>
             ))}
           </tr>
@@ -155,7 +163,7 @@ export function DataTable<T>({
                   )}
                 >
                   {stickyFirstColumn && i === 0
-                    ? pinned(col.cell(row))
+                    ? pinned(col.cell(row), col.align === "end")
                     : wrapLongTokens(col.cell(row))}
                 </td>
               ))}

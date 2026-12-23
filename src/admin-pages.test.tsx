@@ -1,0 +1,237 @@
+import * as React from "react";
+import { describe, expect, it, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+import { AdminActivityPage } from "./admin-activity-page";
+import { parseAdminActivityParams, parseAdminVendorListParams, sliceAdminPage } from "./admin-list-params";
+import { defineAdmin } from "./admin-manifest";
+import { AdminActivityPageSkeleton, AdminVendorListSkeleton, AdminVendorPageSkeleton } from "./admin-page-skeletons";
+import { AdminVendorList, type AdminVendorListProps, type AdminVendorRow } from "./admin-vendor-list";
+import { AdminVendorPage, type AdminVendorDetail } from "./admin-vendor-page";
+
+const admin = defineAdmin({
+  kit: "loopkit",
+  sections: [],
+  capabilities: { "loopkit.card.remove": { label: "Remove card", risk: "severe" } },
+});
+const none = { capabilities: {} };
+
+const VENDORS: AdminVendorRow[] = [
+  { id: "1", name: "Kopi Stall", href: "/admin/vendors/1", status: "attention", email: "kopi@example.com" },
+  { id: "2", name: "Teh Stall", href: "/admin/vendors/2", status: null },
+];
+
+function list(props: Partial<AdminVendorListProps<AdminVendorRow>> = {}, params: Record<string, string> = {}) {
+  return render(
+    <AdminVendorList state={parseAdminVendorListParams(params, props)} result={{ rows: VENDORS, total: 2 }} {...props} />,
+  );
+}
+
+const link = (name: string | RegExp) => screen.getByRole("link", { name });
+const queryLink = (name: string | RegExp) => screen.queryByRole("link", { name });
+
+describe("AdminVendorList", () => {
+  it("shows the names as links, the status in words and the count", () => {
+    list();
+    expect(link("Kopi Stall")).toHaveAttribute("href", "/admin/vendors/1");
+    expect(link("Kopi Stall")).toHaveClass("min-h-11");
+    const table = screen.getByRole("table");
+    expect(within(table).getByText("Needs attention")).toBeInTheDocument();
+    expect(within(table).getByText("No status")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("2 vendors");
+    expect(screen.getByRole("cell", { name: /Kopi Stall/ })).toHaveClass("sticky", "bg-card");
+    expect(queryLink("Clear filters")).toBeNull();
+  });
+
+  it("opens a vendor by touch through the kit's link component", async () => {
+    const onOpen = vi.fn();
+    const Link = ({ href, ...props }: React.ComponentProps<"a"> & { href: string }) => (
+      <a
+        {...props}
+        href={href}
+        onClick={(event) => {
+          event.preventDefault();
+          onOpen(href);
+        }}
+      />
+    );
+    list({ LinkComponent: Link });
+    await userEvent.setup().pointer({ keys: "[TouchA]", target: link("Teh Stall") });
+    expect(onOpen).toHaveBeenCalledWith("/admin/vendors/2");
+  });
+
+  it("filters with links and a GET form that keeps the other filters and drops the page", () => {
+    const filters = [{ name: "plan", label: "Plan", options: [{ value: "pro", label: "Pro" }] }];
+    list({ filters }, { q: "stall", status: "stuck", plan: "pro", page: "1" });
+    const form = screen.getByRole("search");
+    expect(form).toHaveAttribute("method", "get");
+    expect(form).toHaveAttribute("action", "/admin/vendors");
+    expect(Object.fromEntries(new FormData(form as HTMLFormElement))).toEqual({ q: "stall", status: "stuck", plan: "pro" });
+    const status = screen.getByRole("navigation", { name: "Status" });
+    expect(within(status).getByRole("link", { name: "Stuck" })).toHaveAttribute("aria-current", "true");
+    expect(within(status).getByRole("link", { name: "Healthy" })).toHaveAttribute("href", "/admin/vendors?q=stall&status=healthy&plan=pro");
+    expect(within(status).queryByRole("link", { name: "Expiring" })).toBeNull();
+    expect(within(screen.getByRole("navigation", { name: "Plan" })).getByRole("link", { name: "All" })).toHaveAttribute(
+      "href",
+      "/admin/vendors?q=stall&status=stuck",
+    );
+    expect(link("Clear filters")).toHaveAttribute("href", "/admin/vendors");
+  });
+
+  it("adds kit columns after Vendor and Status", () => {
+    list({ columns: [{ header: "Products", cell: () => 3 }] });
+    expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Vendor", "Status", "Products"]);
+  });
+
+  it("pages with links", () => {
+    list({ ...{ pageSize: 2 }, result: { rows: VENDORS, total: 7 } }, { page: "2", q: "s" });
+    expect(screen.getByRole("status")).toHaveTextContent("3 to 4 of 7 vendors");
+    expect(link("Previous page")).toHaveAttribute("href", "/admin/vendors?q=s");
+    expect(link("Next page")).toHaveAttribute("href", "/admin/vendors?q=s&page=3");
+    expect(screen.getByText("Page 2 of 4")).toBeInTheDocument();
+  });
+
+  it("disables the pager at the ends", () => {
+    list({ pageSize: 2, result: { rows: VENDORS, total: 3 } });
+    expect(screen.getByRole("button", { name: "Previous page" })).toBeDisabled();
+  });
+
+  it("offers the last page when the page is past the end", () => {
+    list({ pageSize: 2, result: sliceAdminPage(VENDORS, 9, 2) }, { page: "9" });
+    expect(screen.getByText("That page is empty")).toBeInTheDocument();
+    expect(link("Go to the last page")).toHaveAttribute("href", "/admin/vendors");
+    expect(screen.queryByRole("navigation", { name: "Pagination" })).toBeNull();
+  });
+
+  it("tells nothing yet, no results and failed apart", () => {
+    const empty = { rows: [], total: 0 };
+    const first = list({ result: empty });
+    expect(screen.getByText("No vendors yet")).toBeInTheDocument();
+    expect(screen.queryByRole("search")).toBeNull();
+    first.unmount();
+
+    const second = list({ result: empty }, { q: "zzz" });
+    expect(screen.getByText("No vendors match")).toBeInTheDocument();
+    expect(screen.getByRole("search")).toBeInTheDocument();
+    expect(link("Clear filters")).toHaveAttribute("href", "/admin/vendors");
+    second.unmount();
+
+    list({ result: null }, { q: "zzz", page: "2" });
+    expect(screen.getByRole("alert")).toHaveTextContent("Could not load vendors.");
+    expect(link("Try again")).toHaveAttribute("href", "/admin/vendors?q=zzz&page=2");
+  });
+});
+
+const VENDOR: AdminVendorDetail = {
+  name: "Kopi Stall",
+  email: "kopi@example.com",
+  status: "stuck",
+  facts: [{ label: "Plan", value: "Pro", href: "https://hub.example/plans" }],
+  attention: [{ id: "a", title: "Payment stuck", detail: "Since Monday", href: "/admin/payments/a" }],
+  activity: [{ id: "1", actor: "staff", action: "loopkit.card.remove", createdAt: "2026-12-01T00:00:00Z" }],
+};
+
+const headings = () => screen.getAllByRole("heading").map((h) => h.textContent);
+
+describe("AdminVendorPage", () => {
+  it("keeps the standard order, with kit panels before recent activity", () => {
+    render(
+      <AdminVendorPage
+        manifest={admin}
+        vendor={VENDOR}
+        actions={<button>Remove card</button>}
+        panels={[{ title: "Booths", content: "Two booths" }]}
+        activityHref="/admin/activity"
+      />,
+    );
+    expect(headings()).toEqual(["Kopi Stall", "Actions", "Needs attention", "Booths", "Recent activity"]);
+    expect(screen.getByText("Stuck")).toBeInTheDocument();
+    expect(link("All vendors")).toHaveAttribute("href", "/admin/vendors");
+    expect(link("Pro")).toHaveAttribute("href", "https://hub.example/plans");
+    expect(link("Payment stuck")).toHaveAttribute("href", "/admin/payments/a");
+    expect(link("All activity")).toHaveAttribute("href", "/admin/activity");
+    expect(screen.getByText("Remove card", { selector: "span" })).toBeInTheDocument();
+  });
+
+  it("looks complete with every optional part absent", () => {
+    const { container } = render(
+      <AdminVendorPage
+        manifest={none}
+        vendor={{ name: "Teh Stall", attention: [], activity: [] }}
+        actions={false}
+      />,
+    );
+    expect(headings()).toEqual(["Teh Stall", "Needs attention", "Recent activity"]);
+    expect(screen.getByText("No status")).toBeInTheDocument();
+    expect(screen.getByText("Nothing needs attention.")).toBeInTheDocument();
+    expect(screen.getByText("No activity recorded yet.")).toBeInTheDocument();
+    expect(container.querySelector("dl")).toBeNull();
+  });
+
+  it("shows the first six key facts and warns", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const facts = Array.from({ length: 8 }, (_, i) => ({ label: `Fact ${i}`, value: i }));
+    const { container } = render(<AdminVendorPage manifest={none} vendor={{ ...VENDOR, facts }} />);
+    expect(container.querySelectorAll("dt")).toHaveLength(6);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("8 were given"));
+    warn.mockRestore();
+  });
+
+  it("says when it failed to load, with a retry", () => {
+    render(<AdminVendorPage manifest={none} vendor={null} />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Could not load this vendor.");
+    expect(link("Try again")).toHaveAttribute("href", "?");
+  });
+});
+
+describe("AdminActivityPage", () => {
+  const rows = VENDOR.activity.map((entry) => ({ ...entry, target: "Kopi Stall", reason: "Asked" }));
+  const page = (params: Record<string, string>, result: { rows: typeof rows; total: number } | null, manifest = admin) =>
+    render(<AdminActivityPage manifest={manifest} state={parseAdminActivityParams(params, manifest)} result={result} />);
+
+  it("shows who, what, which vendor, when and why", () => {
+    page({}, { rows, total: 1 });
+    for (const text of ["staff", "Kopi Stall", "Reason: Asked", "1 Dec 2026, 8:00 am", "1 entry"]) {
+      expect(screen.getByText(text)).toBeInTheDocument();
+    }
+    expect(screen.getAllByText("Vendor").length).toBeGreaterThan(0);
+  });
+
+  it("filters by action and date in a GET form", () => {
+    page({ action: "loopkit.card.remove", from: "2026-12-01", page: "3" }, { rows, total: 90 });
+    const form = screen.getByRole("form", { name: "Filter activity" });
+    expect(Object.fromEntries(new FormData(form as HTMLFormElement))).toEqual({
+      action: "loopkit.card.remove",
+      from: "2026-12-01",
+      to: "",
+    });
+    expect(link("Clear filters")).toHaveAttribute("href", "/admin/activity");
+    expect(link("Next page")).toHaveAttribute("href", "/admin/activity?action=loopkit.card.remove&from=2026-12-01&page=4");
+  });
+
+  it("has no action filter for a kit with no staff actions", () => {
+    page({}, { rows, total: 1 }, none as typeof admin);
+    expect(screen.queryByRole("combobox")).toBeNull();
+  });
+
+  it("tells nothing yet, no results and failed apart", () => {
+    const first = page({}, { rows: [], total: 0 });
+    expect(screen.getByText("No activity yet")).toBeInTheDocument();
+    expect(screen.queryByRole("form")).toBeNull();
+    first.unmount();
+    const second = page({ to: "2026-01-01" }, { rows: [], total: 0 });
+    expect(screen.getByText("No activity matches")).toBeInTheDocument();
+    second.unmount();
+    page({ from: "2026-01-01" }, null);
+    expect(screen.getByRole("alert")).toHaveTextContent("Could not load activity.");
+    expect(link("Try again")).toHaveAttribute("href", "/admin/activity?from=2026-01-01");
+  });
+});
+
+describe("admin page skeletons", () => {
+  it.each([AdminVendorListSkeleton, AdminVendorPageSkeleton, AdminActivityPageSkeleton])("announces loading", (Loading) => {
+    render(<Loading />);
+    expect(screen.getAllByText(/^Loading/).length).toBeGreaterThan(0);
+  });
+});

@@ -21,6 +21,9 @@ export function DataTableScroll({
   const measure = React.useCallback(() => {
     const el = ref.current;
     if (!el) return;
+    // Focus scrolls a control into view ignoring the pinned column over it.
+    const pinned = el.querySelector<HTMLElement>("th, td");
+    if (pinned) el.style.scrollPaddingLeft = `${pinned.offsetWidth}px`;
     const scrolled = el.scrollLeft > 0;
     // A pixel of slack absorbs fractional scroll positions under zoom.
     const more = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
@@ -49,7 +52,7 @@ export function DataTableScroll({
         aria-label={label}
         tabIndex={0}
         onScroll={measure}
-        className="focus-visible:outline-ring relative w-full overflow-x-auto focus-visible:outline-2"
+        className="focus-visible:outline-ring relative w-full overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2"
       >
         {children}
       </div>

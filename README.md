@@ -607,7 +607,8 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   capitalised: `"set_vendor_plan"` becomes "Set vendor plan"). Optional `dateFormatter?: (date: Date) => string`
   overrides the default `Intl.DateTimeFormat` rendering. Optional
   `emptyState?: ReactNode` replaces the default "No activity recorded
-  yet." message for a zero-row list.
+  yet." message for a zero-row list. `targetLabel` (default "Target") names
+  the target column.
   `reason` and `outcome` (`"started"`, `"completed"` or `"failed"`, the values
   `createAdminAction` writes to `detail.reason` and `detail.outcome`) are shown
   as text under the action. A high or severe action has two rows, one
@@ -786,8 +787,9 @@ routine, irreversible and high-stakes actions.
   area becomes a keyboard stop named by `caption` (else "Table"), a shade on the
   right edge shows there is more, and the pinned column is at most 9rem wide on
   a phone. It is painted `bg-background`; on another surface, give that column a
-  `className` such as `"bg-card"`. The table still renders in a Server
-  Component.
+  `className` such as `"bg-card"`. The region's `scroll-padding-left` follows
+  the pinned width, so keyboard focus is not hidden behind the column. The
+  table still renders in a Server Component.
 - `DataTable` also takes `pagination?: {page, pageSize, onPageChange, labels?}`
   (1-based, clamped): it shows one page of `rows` with previous / next
   buttons (44px) and a "Page x of y" line, and omits the pager when
@@ -1455,7 +1457,9 @@ Security duties that stay with the kit:
   blank phrase shows an error and cannot run. `undo={{message, onUndo, label?}}`
   applies to `low` only: after success it shows `undoToast`, and a failed undo
   is reported with `toast.error`, so the kit needs a sonner `Toaster`. No
-  success toast is shown otherwise. It is a client component; give it a server
+  success toast is shown otherwise. `disabled` blocks the trigger and, if the
+  dialog is already open, Confirm, with a line saying the action is no longer
+  available. It is a client component; give it a server
   action from your own client component:
 
   ```tsx
@@ -2237,6 +2241,99 @@ export async function removeCard(cardId: string, reason: string) {
   Rows are never updated.
 - `detail` must be a plain, JSON-serialisable object. `reason`, `outcome` and
   `correlationId` are the runner's keys: yours are dropped at every risk level.
+
+### Admin page templates
+
+The vendor list, vendor page and Activity page of the staff portal. A kit
+supplies data; the order, wording, filters, paging and states come with the
+template. All three work in a Server Component with no router: filters are
+links and a GET form, and each renders its own `<main>` and page header. The
+first column of the vendor list is painted `bg-card`.
+
+State lives in the URL. `parseAdminVendorListParams(searchParams, { statuses?,
+filters? })` and `parseAdminActivityParams(searchParams, manifest)` turn
+untrusted `searchParams` into a typed state: the query is trimmed and cut to
+100 characters, the page is at least 1, and unknown statuses, filter values,
+actions and impossible dates are dropped. A reversed date range is swapped.
+`adminVendorListHref` and `adminActivityHref` build the URL back; any change
+without a `page` returns to page 1.
+
+`result` is `{ rows, total }` for the current page, or `null` when loading
+failed. `pageSize` (default `ADMIN_PAGE_SIZE`, 25) must match the query. A
+list small enough to hold in memory passes
+`sliceAdminPage(matchingRows, state.page)` after filtering it. A PostgREST
+`range()` that starts past the last row is an error (`PGRST103`), so treat it
+as `{ rows: [], total }`: the template then offers the last page. Escape `%`
+and `_` before putting `state.q` in an `ilike` pattern.
+
+Statuses read "Needs attention", "Stuck", "Quiet", "New" and "Healthy"; a
+vendor without one reads "No status". "Expiring" is qkit's: pass the same
+`statuses` list to the parser and the template to offer it as a filter.
+`AdminVendorStatus` renders the word elsewhere. The badges use `destructive`,
+`warning`, `success`, `primary` and `muted`.
+
+`LinkComponent` takes `next/link`'s `Link` and `FormComponent` takes
+`next/form`'s `Form`. For `loading.tsx` use `AdminVendorListSkeleton`,
+`AdminVendorPageSkeleton` or `AdminActivityPageSkeleton`.
+
+Vendor list. `columns` adds `DataTable` columns after Vendor and Status, and
+`filters` adds rows of filter links. Column `cell` functions are fine here
+because the page and template are both on the server.
+
+```tsx
+// app/admin/vendors/page.tsx
+export default async function Page({ searchParams }: { searchParams: Promise<AdminSearchParams> }) {
+  await requireAdmin();
+  const state = parseAdminVendorListParams(await searchParams);
+  // Resolves to { rows: { id, name, href, status }[], total } or null.
+  const result = await listVendors(state).catch(() => null);
+  return <AdminVendorList state={state} result={result} LinkComponent={Link} />;
+}
+```
+
+Vendor page. The order is fixed: header with status and up to six key facts
+(extra ones are dropped with a development warning), actions, needs attention,
+your `panels`, recent activity. Plans and billing change only in the hub, so
+give the plan as a fact, with an `href` to the hub if wanted. Leave `actions`
+out when there are none. Call `notFound()` for an unknown vendor; `null` means
+it failed to load.
+
+```tsx
+// app/admin/vendors/[id]/page.tsx
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
+  const vendor = await loadVendor((await params).id).catch(() => null);
+  return (
+    <AdminVendorPage
+      manifest={admin}
+      // { name, status, facts, attention: [{ id, title }], activity: rows.map(adminAuditEntry) }
+      vendor={vendor}
+      panels={[{ title: "Booths", content: <BoothList id={(await params).id} /> }]}
+      LinkComponent={Link}
+    />
+  );
+}
+```
+
+Activity page. Action names come from the manifest; the action filter is left
+out when it has none. `adminAuditEntry(row)` maps an `admin_audit` row, taking
+only the string `reason` and a known `outcome` from `detail`; set `row.actor`
+to the staff email and `row.target` to the vendor's name. Dates are Singapore
+days, and `adminActivityRange(state)` gives the instants to query with.
+
+```tsx
+// app/admin/activity/page.tsx
+export default async function Page({ searchParams }: { searchParams: Promise<AdminSearchParams> }) {
+  await requireAdmin();
+  const state = parseAdminActivityParams(await searchParams, admin);
+  const { fromInclusive, toExclusive } = adminActivityRange(state);
+  // Filter created_at >= fromInclusive and < toExclusive when set.
+  const result = await listAudit({ ...state, fromInclusive, toExclusive })
+    .then(({ rows, total }) => ({ rows: rows.map(adminAuditEntry), total }))
+    .catch(() => null);
+  return <AdminActivityPage manifest={admin} state={state} result={result} LinkComponent={Link} />;
+}
+```
 
 ## Next.js server helpers (`@merqo/ui/next`)
 

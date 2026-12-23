@@ -11,6 +11,14 @@
 - `DataTable` takes `stickyFirstColumn` to keep the first column in view while scrolling sideways.
 - `AuditLogTable` entries take `reason` and `outcome`.
 - `ConfirmDialog` takes `confirmDisabled` and `contentClassName`.
+- Admin page templates: `AdminVendorList`, `AdminVendorPage` and `AdminActivityPage`, with `AdminVendorListSkeleton`, `AdminVendorPageSkeleton`, `AdminActivityPageSkeleton` and `AdminVendorStatus`.
+- URL state for those pages: `parseAdminVendorListParams`, `parseAdminActivityParams`, `adminVendorListHref`, `adminActivityHref`, `adminActivityRange` and `sliceAdminPage`; the status words in `ADMIN_VENDOR_STATUSES`; and `adminAuditEntry` to map an `admin_audit` row.
+- `AuditLogTable` takes `targetLabel` to rename the Target column.
+
+### Fixed
+
+- `DataTable` with `stickyFirstColumn`: keyboard focus no longer lands behind the pinned column, and an `align: "end"` first column right-aligns and wraps.
+- `AdminActionDialog`: `disabled` set while the dialog is open now blocks Confirm too, and says so.
 
 ### Security
 

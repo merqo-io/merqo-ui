@@ -2531,7 +2531,24 @@ keeps the other filters.
 - Link there from the vendor page with
   `activityHref={adminActivityHref("/admin/activity", { action: null, from: null, to: null, page: 1, vendor: id })}`.
 
-A loader for a kit that keys vendors by UUID:
+A loader for a kit that keys vendors by UUID. `vendorActivity` is one narrowing
+query with no limit or order of its own, used by this page and the vendor page,
+which each add theirs. A kit whose vendor page merges two queries (rows that
+target the vendor, and the vendor's own actions limited to its vendor actions)
+rewrites them as one `.or()` with the validated id:
+
+```ts
+// lib/vendor-activity.ts
+// `vendor` goes into the filter string: pass only an id already checked.
+export function vendorActivity(db: Db, vendor: string, options?: { count: "exact"; head?: boolean }) {
+  // Quoted, because a dot in an action name is filter syntax.
+  const own = VENDOR_ACTIONS.map((name) => `"${name}"`).join(",");
+  return db
+    .from("admin_audit")
+    .select("*", options)
+    .or(`target_id.eq.${vendor},and(admin_id.eq.${vendor},action.in.(${own}))`);
+}
+```
 
 ```ts
 // lib/admin-activity.ts
@@ -2557,8 +2574,6 @@ export async function listActivity({ vendor, action, from, to, page }: AdminActi
   }
   const { fromInclusive, toExclusive } = adminActivityRange({ from, to });
   const matching = (options: { count: "exact"; head?: boolean }) => {
-    // vendorActivity is the query the vendor page runs too: admin_audit,
-    // narrowed to the one vendor's rows.
     let query = vendor ? vendorActivity(db, vendor, options) : db.from("admin_audit").select("*", options);
     if (action) query = query.eq("action", action);
     if (fromInclusive) query = query.gte("created_at", fromInclusive);
@@ -2568,6 +2583,8 @@ export async function listActivity({ vendor, action, from, to, page }: AdminActi
   const start = (page - 1) * ADMIN_PAGE_SIZE;
   const { data, count, error } = await matching({ count: "exact" })
     .order("created_at", { ascending: false })
+    // Settles equal timestamps, so no row repeats or goes missing across pages.
+    .order("id", { ascending: false })
     .range(start, start + ADMIN_PAGE_SIZE - 1);
   if (error?.code === "PGRST103") {
     const past = await matching({ count: "exact", head: true });

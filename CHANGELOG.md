@@ -4,13 +4,13 @@
 
 ### Added
 
-All optional, for the kits that move their staff pages to the admin templates.
+All optional, for the kits that move their staff pages to the admin templates. The stricter lint rule below is the only change an existing kit can notice.
 
-- `AdminActivityPage` filters by vendor: `parseAdminActivityParams` reads `vendor` into the optional `AdminActivityState.vendor`, `adminActivityHref` writes it, and the page names it (`vendorName`) with a "Show all vendors" link. A value that cannot be used is `""`, which a kit answers with no rows.
+- `AdminActivityPage` filters by vendor, when a kit passes `vendorFilter: true` to `parseAdminActivityParams`: `vendor` is read into the optional `AdminActivityState.vendor`, `adminActivityHref` writes it, and the page names it (`vendorName`) with a "Show all vendors" link. A value that cannot be used is `ADMIN_UNRECOGNISED_VENDOR`, which a kit answers with no rows.
 - `AuditLogEntry.targetHref` links the target; `AuditLogTable` takes `LinkComponent`, and the activity and vendor pages pass theirs through.
 - `AdminVendorList` takes `children`, rendered between the header and the list, and `statuses={[]}` now hides the Status filter and column.
 - `AdminActivityPage` takes `targetLabel`, default "Vendor".
-- `@merqo/ui/admin` also exports the pure list and audit helpers and their types.
+- `@merqo/ui/admin` also exports the pure list and audit helpers, their types, and the data shapes a kit's loader builds.
 
 ### Changed
 

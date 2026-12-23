@@ -29,6 +29,7 @@ export {
 // The pure list and audit helpers, so server data code can skip the root barrel.
 export {
   ADMIN_PAGE_SIZE,
+  ADMIN_UNRECOGNISED_VENDOR,
   adminActivityHref,
   adminActivityRange,
   adminVendorListHref,
@@ -43,3 +44,5 @@ export {
 } from "../admin-list-params";
 export { adminAuditEntry, type AdminAuditRow } from "../admin-audit-entry";
 export type { AuditLogEntry } from "../audit-log-table";
+export type { AdminVendorRow } from "../admin-vendor-list";
+export type { AdminAttentionItem, AdminKeyFact, AdminVendorDetail } from "../admin-vendor-page";

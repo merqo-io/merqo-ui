@@ -148,7 +148,7 @@ export function AdminPages() {
       <Frame name="Activity one vendor">
         <AdminActivityPage
           manifest={admin}
-          state={parseAdminActivityParams({ vendor: LONG_EMAIL }, admin)}
+          state={parseAdminActivityParams({ vendor: LONG_EMAIL }, admin, { vendorFilter: true })}
           vendorName={LONG_NAME}
           result={{ rows: ACTIVITY.map((entry) => ({ ...entry, targetHref: "#target" })), total: ACTIVITY.length }}
         />
@@ -156,7 +156,7 @@ export function AdminPages() {
       <Frame name="Activity unusable vendor">
         <AdminActivityPage
           manifest={admin}
-          state={parseAdminActivityParams({ vendor: "x".repeat(300) }, admin)}
+          state={parseAdminActivityParams({ vendor: "x".repeat(300) }, admin, { vendorFilter: true })}
           result={{ rows: [], total: 0 }}
         />
       </Frame>

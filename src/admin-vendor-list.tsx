@@ -207,8 +207,11 @@ export function AdminVendorList<T extends AdminVendorRow>({
   LinkComponent = DefaultAdminLink,
   FormComponent = DefaultAdminForm,
 }: AdminVendorListProps<T>): React.ReactElement {
+  // Without a status filter on the page, a status in the state would narrow the
+  // list invisibly and follow every link.
+  const shown = statuses.length > 0 ? state : { ...state, status: null };
   const filtered =
-    state.q !== "" || state.status !== null || Object.keys(state.filters).length > 0;
+    shown.q !== "" || shown.status !== null || Object.keys(shown.filters).length > 0;
 
   return (
     <main className={ADMIN_MAIN}>
@@ -222,15 +225,15 @@ export function AdminVendorList<T extends AdminVendorRow>({
         nothingTitle="No vendors yet"
         noMatchTitle="No vendors match"
         filtered={filtered}
-        page={state.page}
+        page={shown.page}
         pageSize={pageSize}
-        hrefFor={(page) => adminVendorListHref(path, state, { page })}
-        retryHref={adminVendorListHref(path, state)}
+        hrefFor={(page) => adminVendorListHref(path, shown, { page })}
+        retryHref={adminVendorListHref(path, shown)}
         clearHref={path}
         LinkComponent={LinkComponent}
         filters={
           <Filters
-            state={state}
+            state={shown}
             path={path}
             filters={filters}
             statuses={statuses}

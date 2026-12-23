@@ -311,7 +311,7 @@ describe("AdminActivityPage vendor filter", () => {
     render(
       <AdminActivityPage
         manifest={admin}
-        state={parseAdminActivityParams(params, admin)}
+        state={parseAdminActivityParams(params, admin, { vendorFilter: true })}
         result={{ rows, total: 90 }}
         {...props}
       />,
@@ -328,6 +328,19 @@ describe("AdminActivityPage vendor filter", () => {
     second.unmount();
     page({ vendor: "a".repeat(255) });
     expect(banner()).toHaveTextContent("Vendor: Not recognised");
+  });
+
+  it("says Not recognised for the sentinel, whatever name is passed", () => {
+    page({ vendor: "!unrecognised" }, { vendorName: "Kopi Stall" });
+    expect(banner()).toHaveTextContent("Vendor: Not recognised");
+  });
+
+  it.each(["", "   "])("treats a hand-built blank vendor %j as unrecognised", (vendor) => {
+    page({}, { state: { action: null, from: null, to: null, page: 1, vendor }, result: { rows: [], total: 0 } });
+    expect(banner()).toHaveTextContent("Vendor: Not recognised");
+    expect(screen.getByText("No activity matches")).toBeInTheDocument();
+    const form = screen.getByRole("form", { name: "Filter activity" });
+    expect(new FormData(form as HTMLFormElement).get("vendor")).toBe("!unrecognised");
   });
 
   it("shows nothing about a vendor without one", () => {
@@ -351,11 +364,11 @@ describe("AdminActivityPage vendor filter", () => {
 
   it("keeps an unusable vendor unusable through the form and paging", () => {
     page({ vendor: "a".repeat(255) });
-    const reparsed = (vendor: string) => parseAdminActivityParams({ vendor }, admin).vendor;
+    const reparsed = (vendor: string) => parseAdminActivityParams({ vendor }, admin, { vendorFilter: true }).vendor;
     const form = screen.getByRole("form", { name: "Filter activity" });
-    expect(reparsed(String(new FormData(form as HTMLFormElement).get("vendor")))).toBe("");
+    expect(reparsed(String(new FormData(form as HTMLFormElement).get("vendor")))).toBe("!unrecognised");
     const next = new URL(link("Next page").getAttribute("href")!, "https://kit.test");
-    expect(reparsed(next.searchParams.get("vendor")!)).toBe("");
+    expect(reparsed(next.searchParams.get("vendor")!)).toBe("!unrecognised");
   });
 
   it("counts an unusable vendor as filtered", () => {
@@ -413,6 +426,21 @@ describe("admin template additions", () => {
     expect(screen.getByRole("columnheader", { name: "Vendor" })).toBeInTheDocument();
     const form = screen.getByRole("search");
     expect(form.parentElement!.children).toHaveLength(1);
+  });
+
+  it("keeps no invisible status filter when the status list is empty", () => {
+    render(
+      <AdminVendorList
+        state={{ q: "", status: "stuck", page: 2, filters: {} }}
+        statuses={[]}
+        result={{ rows: VENDORS, total: 60 }}
+      />,
+    );
+    expect(queryLink("Clear filters")).toBeNull();
+    const form = screen.getByRole("search") as HTMLFormElement;
+    expect(new FormData(form).has("status")).toBe(false);
+    expect(link("Next page")).toHaveAttribute("href", "/admin/vendors?page=3");
+    expect(link("Previous page")).toHaveAttribute("href", "/admin/vendors");
   });
 
   it("puts a kit section between the header and the list, whatever the list shows", () => {

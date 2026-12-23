@@ -2161,9 +2161,11 @@ install only what the entries you import need.
   The entry also re-exports the pure helpers server data code needs:
   `parseAdminVendorListParams`, `parseAdminActivityParams`,
   `adminVendorListHref`, `adminActivityHref`, `adminActivityRange`,
-  `adminAuditEntry`, `sliceAdminPage`, `ADMIN_PAGE_SIZE` and their types. A data
-  module that imports them from here does not load the root barrel; they are
-  exported from the root too.
+  `adminAuditEntry`, `sliceAdminPage`, `ADMIN_PAGE_SIZE`,
+  `ADMIN_UNRECOGNISED_VENDOR` and their types, and as types only the shapes a
+  data module builds: `AuditLogEntry`, `AdminVendorRow`, `AdminVendorDetail`,
+  `AdminKeyFact` and `AdminAttentionItem`. A data module that imports from here
+  does not load the root barrel; all of these are exported from the root too.
 
   ```ts
   import { adminActivityRange, adminAuditEntry, ADMIN_PAGE_SIZE } from "@merqo/ui/admin";
@@ -2512,43 +2514,89 @@ A kit that keeps view events in the same table (the hub's `view_vendor`) leaves
 those rows out in its own loader unless that action is the one picked in the
 Action filter.
 
-`state.vendor` narrows the log to one vendor, read from `?vendor=`. It is unset
-when the URL has none or it is blank. When the value cannot be used (over 254
-characters, or holding control characters) it is `""`: return no rows, as for
-any vendor you cannot match, and never the whole log. The page then shows
-"Vendor: " with `vendorName`, else the raw value, else "Not recognised", and a
-"Show all vendors" link that keeps the other filters.
+The vendor filter is off until a kit turns it on with `vendorFilter: true`;
+without it `?vendor=` is ignored. With it, `state.vendor` narrows the log to one
+vendor, read from `?vendor=`. It is unset when the URL has none or it is blank.
+When the value cannot be used (over 254 characters, or holding control
+characters) it is `ADMIN_UNRECOGNISED_VENDOR` (`"!unrecognised"`), in the state
+and in the URL. Return no rows for it, as for any vendor you cannot match, and
+never the whole log. The page shows "Vendor: " with `vendorName`, else the raw
+value ("Not recognised" for the constant), and a "Show all vendors" link that
+keeps the other filters.
 
 - The value is untrusted. Check it against your id type (a UUID, an email)
-  before building a PostgREST `.or()` string from it: a comma or a bracket
-  changes the filter.
-- Match the same rows as the vendor page's activity query, so both show one
-  history.
+  before building a query from it, above all a PostgREST `.or()` string, where a
+  comma or a bracket changes the filter.
+- Use the same query as the vendor page's activity, so both show one history.
 - Link there from the vendor page with
   `activityHref={adminActivityHref("/admin/activity", { action: null, from: null, to: null, page: 1, vendor: id })}`.
+
+A loader for a kit that keys vendors by UUID:
+
+```ts
+// lib/admin-activity.ts
+import {
+  ADMIN_PAGE_SIZE,
+  adminActivityRange,
+  adminAuditEntry,
+  type AdminActivityState,
+} from "@merqo/ui/admin";
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const NONE = { rows: [], total: 0 };
+
+export async function listActivity({ vendor, action, from, to, page }: AdminActivityState) {
+  const db = await createServiceClient();
+  let name: string | null = null;
+  if (vendor) {
+    if (!UUID.test(vendor)) return { ...NONE, vendorName: name };
+    const found = await db.from("vendors").select("name").eq("id", vendor).maybeSingle();
+    if (found.error) throw found.error;
+    if (!found.data) return { ...NONE, vendorName: name };
+    name = found.data.name;
+  }
+  const { fromInclusive, toExclusive } = adminActivityRange({ from, to });
+  const matching = (options: { count: "exact"; head?: boolean }) => {
+    // vendorActivity is the query the vendor page runs too: admin_audit,
+    // narrowed to the one vendor's rows.
+    let query = vendor ? vendorActivity(db, vendor, options) : db.from("admin_audit").select("*", options);
+    if (action) query = query.eq("action", action);
+    if (fromInclusive) query = query.gte("created_at", fromInclusive);
+    if (toExclusive) query = query.lt("created_at", toExclusive);
+    return query;
+  };
+  const start = (page - 1) * ADMIN_PAGE_SIZE;
+  const { data, count, error } = await matching({ count: "exact" })
+    .order("created_at", { ascending: false })
+    .range(start, start + ADMIN_PAGE_SIZE - 1);
+  if (error?.code === "PGRST103") {
+    const past = await matching({ count: "exact", head: true });
+    if (past.error) throw past.error;
+    return { rows: [], total: past.count ?? 0, vendorName: name };
+  }
+  if (error) throw error;
+  // Set `actor` and `target` on each row first, as above.
+  return { rows: data.map(adminAuditEntry), total: count ?? 0, vendorName: name };
+}
+```
 
 ```tsx
 // app/admin/activity/page.tsx
 export default async function Page({ searchParams }: { searchParams: Promise<AdminSearchParams> }) {
   await requireAdmin();
   const legacyActions = [{ name: "set_pricing", label: "Set pricing" }];
-  const state = parseAdminActivityParams(await searchParams, admin, { legacyActions });
-  const { fromInclusive, toExclusive } = adminActivityRange(state);
-  // listAudit filters created_at >= fromInclusive and < toExclusive when set,
-  // counts past-the-end pages as listVendors does, and sets actor and target.
-  // With `state.vendor` set it returns that vendor's rows only, and none for a
-  // value it cannot match, "" included.
-  const result = await listAudit({ ...state, fromInclusive, toExclusive })
-    .then(({ rows, total }) => ({ rows: rows.map(adminAuditEntry), total }))
-    .catch(loadFailed);
+  const state = parseAdminActivityParams(await searchParams, admin, {
+    legacyActions,
+    vendorFilter: true,
+  });
+  const result = await listActivity(state).catch(loadFailed);
   return (
     <AdminActivityPage
       manifest={admin}
       legacyActions={legacyActions}
       state={state}
       result={result}
-      // vendorNameFor resolves to null for a value that names no vendor.
-      vendorName={state.vendor ? await vendorNameFor(state.vendor) : null}
+      vendorName={result?.vendorName}
       LinkComponent={Link}
     />
   );

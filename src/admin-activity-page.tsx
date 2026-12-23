@@ -4,10 +4,11 @@ import * as React from "react";
 
 import {
   ADMIN_PAGE_SIZE,
+  ADMIN_UNRECOGNISED_VENDOR,
   adminActionLabel,
   adminActivityActions,
   adminActivityHref,
-  adminActivityVendorParam,
+  adminActivityVendor,
   type AdminActivityState,
   type AdminLegacyAction,
 } from "./admin-list-params";
@@ -58,6 +59,7 @@ function Filters({
   path: string;
   FormComponent: AdminFormComponent;
 }) {
+  const vendor = adminActivityVendor(state);
   return (
     <FormComponent
       key={adminActivityHref(path, state, {})}
@@ -65,7 +67,7 @@ function Filters({
       aria-label="Filter activity"
       className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap"
     >
-      {typeof state.vendor === "string" && <input type="hidden" name="vendor" value={adminActivityVendorParam(state.vendor)} />}
+      {vendor && <input type="hidden" name="vendor" value={vendor} />}
       {actions.length > 0 && (
         <label className={`${FIELD} col-span-2 sm:w-56`}>
           Action
@@ -111,13 +113,14 @@ export function AdminActivityPage({
   LinkComponent = DefaultAdminLink,
   FormComponent = DefaultAdminForm,
 }: AdminActivityPageProps): React.ReactElement {
+  const vendor = adminActivityVendor(state);
   return (
     <main className={ADMIN_MAIN}>
       <PageHeader title="Activity" description={description} />
-      {typeof state.vendor === "string" && (
+      {vendor && (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <p className="min-w-0 text-sm wrap-anywhere">
-            Vendor: {vendorName || state.vendor || "Not recognised"}
+            Vendor: {vendor === ADMIN_UNRECOGNISED_VENDOR ? "Not recognised" : vendorName || vendor}
           </p>
           <AdminLinkButton
             href={adminActivityHref(path, state, { vendor: null })}
@@ -134,7 +137,7 @@ export function AdminActivityPage({
         many="entries"
         nothingTitle="No activity yet"
         noMatchTitle="No activity matches"
-        filtered={Boolean(state.action || state.from || state.to) || typeof state.vendor === "string"}
+        filtered={Boolean(state.action || state.from || state.to || vendor)}
         page={state.page}
         pageSize={pageSize}
         hrefFor={(page) => adminActivityHref(path, state, { page })}

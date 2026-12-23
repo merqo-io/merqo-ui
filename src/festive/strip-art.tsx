@@ -148,7 +148,8 @@ const STRIPS: Record<Festival, Strip> = {
   "national-day": {
     unit: 178,
     span: (x, width) => <Bunting x={x} width={width} flags={7} sag={4.5} />,
-    pin: (x) => <Star x={x} y={6.5} r={6.5} fill={colour.RED} />,
+    // White with a red edge: the pin sits on top of red pennants.
+    pin: (x) => <Star x={x} y={8.5} r={7.5} fill={colour.WHITE} stroke={colour.RED} />,
   },
   deepavali: { unit: 122, span: toran, pin: tassel },
   christmas: { unit: 140, span: pineGarland, pin: bow },

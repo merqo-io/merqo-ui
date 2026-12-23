@@ -10,13 +10,14 @@ export function Dot({ x, y, r, fill, opacity }: { x: number; y: number; r: numbe
   return <circle cx={round(x)} cy={round(y)} r={r} fill={fill} opacity={opacity} />;
 }
 
-export function Star({ x, y, r, fill }: { x: number; y: number; r: number; fill: string }): ReactElement {
+export function Star({ x, y, r, fill, stroke }: { x: number; y: number; r: number; fill: string; stroke?: string }): ReactElement {
   const points = range(10).map((i) => {
     const angle = (i * Math.PI) / 5 - Math.PI / 2;
     const reach = i % 2 ? r * 0.42 : r;
     return `${round(x + reach * Math.cos(angle))} ${round(y + reach * Math.sin(angle))}`;
   });
-  return <path fill={fill} d={`M${points.join("L")}Z`} />;
+  const outline = stroke ? { stroke, strokeWidth: 1.2, strokeLinejoin: "round" as const } : {};
+  return <path fill={fill} {...outline} d={`M${points.join("L")}Z`} />;
 }
 
 export function Blossom({ x, y, r, rotate = 0 }: { x: number; y: number; r: number; rotate?: number }): ReactElement {

@@ -3,6 +3,7 @@ import { render } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Festival } from "../festive-calendar";
 import { FestiveMotifArt } from "./motif-art";
+import { RED, WHITE } from "./palette";
 import { FestivePatternArt } from "./pattern-art";
 import { FestiveStripArt } from "./strip-art";
 
@@ -20,6 +21,13 @@ const svgOf = (element: React.ReactElement) => render(element).container.querySe
 const badAttributes = (svg: Element) =>
   [svg, ...svg.querySelectorAll("*")].flatMap((node) =>
     [...node.attributes].filter((a) => /NaN|Infinity|undefined/.test(a.value)).map((a) => `${node.tagName} ${a.name}`),
+  );
+
+const negativeSizes = (svg: Element) =>
+  [svg, ...svg.querySelectorAll("*")].flatMap((node) =>
+    ["width", "height", "r", "rx", "ry"]
+      .filter((name) => Number.parseFloat(node.getAttribute(name) ?? "0") < 0)
+      .map((name) => `${node.tagName} ${name}`),
   );
 
 const everything = (festival: Festival) => (
@@ -58,9 +66,17 @@ describe.each(FESTIVALS)("festive artwork: %s", (festival) => {
     expect(svg).toHaveAttribute("viewBox", "0 0 180 38");
   });
 
-  it("keeps one unit in a container narrower than a unit", () => {
-    const svg = svgOf(<FestiveStripArt festival={festival} width={20} />);
+  it.each([0, 20])("keeps one well-formed unit in a %ipx container", (width) => {
+    const svg = svgOf(<FestiveStripArt festival={festival} width={width} />);
     expect(svg.querySelectorAll("[data-strip-unit]")).toHaveLength(1);
+    expect(badAttributes(svg)).toEqual([]);
+    expect(negativeSizes(svg)).toEqual([]);
+  });
+
+  it.each([":r0:", "\u00abr0\u00bb"])("fills the pattern from a useId-shaped id %s", (id) => {
+    const svg = svgOf(<FestivePatternArt festival={festival} id={id} />);
+    expect(svg.querySelector("pattern")).toHaveAttribute("id", id);
+    expect(svg.querySelector(":scope > rect")).toHaveAttribute("fill", `url(#${id})`);
   });
 
   it("fills the pattern from the id it was given", () => {
@@ -88,16 +104,34 @@ describe.each(FESTIVALS)("festive artwork: %s", (festival) => {
   });
 });
 
+describe("festive artwork: National Day pins", () => {
+  it("outlines white stars in red so they stand out from the red pennants", () => {
+    const svg = svgOf(<FestiveStripArt festival="national-day" width={360} />);
+    const stars = svg.querySelectorAll(":scope > g:not([data-strip-unit]) > path");
+    expect(stars).toHaveLength(3);
+    for (const star of stars) {
+      expect(star.getAttribute("fill")).toBe(WHITE);
+      expect(star.getAttribute("stroke")).toBe(RED);
+    }
+  });
+});
+
 describe("festive artwork motion hooks", () => {
   it.each(FESTIVALS.filter((f) => f !== "national-day"))("marks the swaying strip pieces of %s", (festival) => {
     const svg = svgOf(<FestiveStripArt festival={festival} width={360} />);
     const moving = svg.querySelectorAll('[data-festive="sway"]');
     expect(moving.length).toBeGreaterThan(0);
-    for (const node of moving) expect(node).not.toHaveAttribute("transform");
+    for (const node of moving) {
+      expect(node).not.toHaveAttribute("transform");
+      expect((node as SVGElement).style.transformBox).toBe("fill-box");
+      expect((node as SVGElement).style.transformOrigin).toBe("50% 0");
+    }
   });
 
   it("marks the National Day pinwheel to spin", () => {
     const svg = svgOf(<FestiveMotifArt festival="national-day" />);
-    expect(svg.querySelector('[data-festive="spin"]')).not.toBeNull();
+    const spinning = svg.querySelector<SVGElement>('[data-festive="spin"]')!;
+    expect(spinning.style.transformBox).toBe("fill-box");
+    expect(spinning.style.transformOrigin).toBe("center");
   });
 });

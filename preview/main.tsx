@@ -46,6 +46,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../src/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "../src/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../src/ui/dropdown-menu";
 import { formatMoney } from "../src/money";
+import { CrowdedShells, UnevenAudit } from "./admin-layout";
 import { AdminPages } from "./admin-pages";
 import { FestiveGallery } from "./festive-gallery";
 import "./theme.css";
@@ -152,6 +153,7 @@ function AdminBlocks() {
           account={<Button variant="ghost" size="icon" aria-label="Staff account">CL</Button>}
         />
       </Group>
+      <CrowdedShells />
       <AdminActions />
       <AdminPages />
       <Group name="DataTable with a pinned first column">
@@ -421,6 +423,7 @@ function Preview() {
 
       <AdminBlocks />
 
+      <UnevenAudit />
       <Group name="AuditLogTable">
         <AuditLogTable entries={AUDIT} />
         <AuditLogTable entries={[]} />

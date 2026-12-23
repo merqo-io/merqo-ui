@@ -2,6 +2,7 @@ import * as React from "react";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "./lib/utils";
 import { LABEL } from "./recipes";
+import { AdminTabStrip } from "./admin-tab-strip";
 
 export type AdminShellLinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string;
@@ -115,10 +116,7 @@ export function AdminShell({
           />
         </div>
       </header>
-      <nav
-        aria-label="Admin sections"
-        className="mx-auto flex max-w-5xl items-center gap-1 overflow-x-auto px-5 pt-3 pb-1"
-      >
+      <AdminTabStrip active={active}>
         {backHref ? (
           <Link
             href={backHref}
@@ -143,7 +141,7 @@ export function AdminShell({
             {tab.label}
           </Link>
         ))}
-      </nav>
+      </AdminTabStrip>
       {children}
     </div>
   );

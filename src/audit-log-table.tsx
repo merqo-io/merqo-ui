@@ -54,7 +54,11 @@ function Outcome({ value }: { value: AuditLogEntry["outcome"] }) {
   );
 }
 
-const GRID_COLS = "sm:grid-cols-[1fr_1fr_1fr_auto]";
+// The frame alone sizes the columns and each line is a subgrid of it, so the
+// header and every row share the same column starts whatever they hold.
+const COLUMNS = "sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:gap-x-4";
+// The gap is repeated because a row's own `gap-1` would replace the inherited one.
+const LINE = "sm:col-span-4 sm:grid-cols-subgrid sm:gap-x-4";
 
 function formatTimestamp(value: string | Date, dateFormatter?: (date: Date) => string) {
   const date = typeof value === "string" ? new Date(value) : value;
@@ -72,19 +76,19 @@ export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter
   }
 
   return (
-    <div className={cn(GROUP, "overflow-hidden border-border")}>
+    <div className={cn(GROUP, "overflow-hidden border-border", COLUMNS)}>
       <div
-        className={cn(LABEL, "hidden sm:gap-x-4 px-5 py-3 text-xs sm:grid", GRID_COLS)}
+        className={cn(LABEL, "hidden px-5 py-3 text-xs sm:grid", LINE)}
       >
         <span>Action</span>
         <span>Actor</span>
-        <span>{targetLabel}</span>
+        <span className="min-w-0 wrap-anywhere">{targetLabel}</span>
         <span className="text-right">When</span>
       </div>
       {entries.map((entry) => (
         <div
           key={entry.id}
-          className={`flex flex-col gap-1 border-t border-border px-5 py-3 text-sm sm:grid ${GRID_COLS} sm:items-baseline sm:gap-x-4`}
+          className={cn("flex flex-col gap-1 border-t border-border px-5 py-3 text-sm sm:grid sm:items-baseline", LINE)}
         >
           <span className="min-w-0 wrap-anywhere">
             {formatAction ? formatAction(entry.action) : humaniseAction(entry.action)}

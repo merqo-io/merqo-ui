@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `AuditLogTable`: the column headings line up with the values, and rows no longer shift sideways against each other.
+- `AdminShell`: the tab strip shows when more tabs are off-screen and keeps the active tab in view.
+
 ## [0.82.0] - 2026-12-24
 
 ### Added

@@ -59,7 +59,7 @@ test("no horizontal overflow", async ({ page }) => {
   ).toBeLessThanOrEqual(overflow.clientWidth);
 });
 
-const DATA_GROUPS = ["StatTile", "PricingLadder", "AuditLogTable", "DataTable and DataTablePager", "Skeletons", "Activity filled", "Vendor page filled"];
+const DATA_GROUPS = ["StatTile", "PricingLadder", "AuditLogTable", "AuditLogTable uneven rows", "DataTable and DataTablePager", "Skeletons", "Activity filled", "Vendor page filled"];
 
 // Clipped content leaves no page-level scroll, so the page check alone cannot
 // see it. Any element inside these groups whose content is wider than its box
@@ -529,4 +529,78 @@ test("the pinned column stays put while the rest of the table scrolls", async ({
   await first.hover();
   expect(await first.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
   await page.screenshot({ path: `${SHOTS}${viewportName(testInfo)}-admin-table.png` });
+});
+
+const WIDTHS = [375, 768, 1280];
+
+test("activity headings start where their values start", async ({ page }) => {
+  for (const width of WIDTHS.filter((w) => w >= 640)) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const name of ["AuditLogTable", "AuditLogTable uneven rows", "Activity filled"]) {
+      const lines = await page.evaluate((group) => {
+        const header = [...document.querySelectorAll<HTMLElement>(`[data-group="${group}"] span`)].find(
+          (el) => el.textContent === "Action",
+        )!.parentElement!;
+        return [...header.parentElement!.children].map((line) =>
+          [...line.children].map((cell) => {
+            const box = cell.getBoundingClientRect();
+            return [Math.round(box.left * 10), Math.round(box.right * 10)];
+          }),
+        );
+      }, name);
+      expect(lines.length).toBeGreaterThan(1);
+      for (const line of lines) expect(line, `${name} at ${width}px`).toEqual(lines[0]);
+    }
+  }
+});
+
+function tabVisibility(page: Page, group: string) {
+  return page.locator(`[data-group="${group}"] nav`).evaluate((nav) => {
+    const box = nav.getBoundingClientRect();
+    const tab = nav.querySelector('[aria-current="page"]')!.getBoundingClientRect();
+    const cue = (side: string) =>
+      nav.parentElement!.querySelector(`[data-slot="${side}-tabs"]`)?.getBoundingClientRect();
+    return {
+      inside: tab.left >= box.left - 0.5 && tab.right <= box.right + 0.5,
+      covered: (cue("earlier")?.right ?? box.left) > tab.left + 0.5 || (cue("later")?.left ?? box.right) < tab.right - 0.5,
+      earlier: Boolean(cue("earlier")),
+      later: Boolean(cue("later")),
+      moreBefore: nav.scrollLeft > 1,
+      moreAfter: nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1,
+    };
+  });
+}
+
+test("admin tabs keep the current one in view and show what is off-screen", async ({ page }, testInfo) => {
+  const touch = Boolean(testInfo.project.use.hasTouch);
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.reload();
+    for (const group of ["AdminShell with a back link", "AdminShell with ten tabs"]) {
+      const check = () =>
+        expect(async () => {
+          const seen = await tabVisibility(page, group);
+          expect(seen, `${group} at ${width}px`).toMatchObject({
+            inside: true,
+            covered: false,
+            earlier: seen.moreBefore,
+            later: seen.moreAfter,
+          });
+        }).toPass();
+      await check();
+      // Loading a strip must leave the page where it was.
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      const nav = page.locator(`[data-group="${group}"] nav`);
+      await press(nav.getByRole("link", { name: "Overview" }), touch);
+      await check();
+      const height = await page.evaluate(() => window.scrollY);
+      await press(nav.getByRole("link", { name: "Activity" }), touch);
+      await check();
+      expect(await page.evaluate(() => window.scrollY)).toBe(height);
+      await page.evaluate(() => window.scrollTo(0, 0));
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    ).toBeLessThanOrEqual(0);
+  }
 });

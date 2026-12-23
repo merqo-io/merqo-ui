@@ -686,18 +686,23 @@ test("pressing a partly covered tab does not move it", async ({ page }) => {
   await page.reload();
   const nav = page.locator('[data-group="AdminShell with ten tabs"] nav');
   await nav.scrollIntoViewIfNeeded();
-  // Puts the second to last tab half under the leading cue.
+  // Puts an earlier tab partly under the leading cue.
   const point = await nav.evaluate((el) => {
     const links = el.querySelectorAll("a");
-    const link = links[links.length - 2];
+    const link = links[4];
     el.scrollLeft += link.getBoundingClientRect().left - el.getBoundingClientRect().left - 10;
     const box = link.getBoundingClientRect();
     return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
   });
+  const link = nav.locator("a").nth(4);
+  const cue = (await nav.locator("..").locator('[data-slot="earlier-tabs"]').boundingBox())!;
+  const tab = (await link.boundingBox())!;
+  expect(tab.x).toBeLessThan(cue.x + cue.width);
+  expect(tab.x + tab.width).toBeGreaterThan(cue.x + cue.width);
   const before = await nav.evaluate((el) => el.scrollLeft);
   await page.mouse.move(point.x, point.y);
   await page.mouse.down();
   expect(await nav.evaluate((el) => el.scrollLeft)).toBe(before);
   await page.mouse.up();
-  await expect(nav.locator("a").nth((await nav.locator("a").count()) - 2)).toHaveAttribute("aria-current", "page");
+  await expect(link).toHaveAttribute("aria-current", "page");
 });

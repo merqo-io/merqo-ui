@@ -98,3 +98,100 @@ test("out of season the page has no decoration", async ({ page }) => {
   await page.locator('[data-testid="content"]').waitFor();
   await expect(page.locator("[data-festive]")).toHaveCount(0);
 });
+
+const LONG_TAGLINE = "Queues, orders and pickup calls for hawker stalls, pop-up booths and weekend markets all over the island";
+
+// Screenshots the brand area with its own ink hidden: whatever is left differing
+// from the page background is decoration showing through behind the text.
+async function inkBehindBrand(page: Page) {
+  const brand = page.locator("main .text-center").first();
+  const clip = (await brand.boundingBox())!;
+  await page.addStyleTag({
+    content: "main .text-center > :not([data-slot=brand-clear]) { visibility: hidden !important }",
+  });
+  const shot = await page.screenshot({ clip, animations: "disabled" });
+  return page.evaluate(async (data) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    const context = canvas.getContext("2d")!;
+    context.drawImage(image, 0, 0);
+    const { data: pixels } = context.getImageData(0, 0, image.width, image.height);
+    context.fillStyle = getComputedStyle(document.body).backgroundColor;
+    context.fillRect(0, 0, 1, 1);
+    const background = context.getImageData(0, 0, 1, 1).data;
+    let ink = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if ([0, 1, 2].some((c) => Math.abs(pixels[i + c]! - background[c]!) > 2)) ink++;
+    }
+    return ink;
+  }, shot.toString("base64"));
+}
+
+for (const festival of FESTIVALS) {
+  for (const theme of ["light", "dark"]) {
+    test(`${festival} ${theme}: nothing is drawn behind the login wordmark and tagline`, async ({ page }) => {
+      await open(page, "login", festival, theme);
+      await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+      expect(await overflow(page)).toBe(0);
+      expect(await inkBehindBrand(page)).toBe(0);
+    });
+  }
+
+  test(`${festival}: a wrapped tagline is clear too, on a short screen, without covering the strip`, async ({ page }) => {
+    await page.setViewportSize({ width: page.viewportSize()!.width, height: 420 });
+    await open(page, "login", festival);
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+    await page.locator("main .text-center > div:not([data-slot])").evaluate((node, text) => (node.textContent = text), LONG_TAGLINE);
+    expect(await overflow(page)).toBe(0);
+    const garland = await box(page, strip);
+    const clear = await box(page, '[data-slot="brand-clear"]');
+    expect(clear.y).toBeGreaterThanOrEqual(garland.y + garland.height);
+    const brand = await box(page, "main .text-center");
+    const card = await box(page, "main h1");
+    expect(clear.y + clear.height).toBeLessThan(card.y);
+    expect(brand.height).toBeGreaterThan(60);
+    expect(await inkBehindBrand(page)).toBe(0);
+  });
+}
+
+test("out of season the login page has no clear zone", async ({ page }) => {
+  await page.goto("/?scene=login");
+  await page.getByRole("button", { name: "Continue with Google" }).waitFor();
+  await expect(page.locator('[data-slot="brand-clear"]')).toBeHidden();
+});
+
+test.describe("dashboard wordmark ornament", () => {
+  // The links collapse into the menu below sm, so both projects run this wide.
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  const links = "header nav a";
+  const wordmark = "header nav";
+  const rects = (page: Page) =>
+    page.evaluate(
+      ([nav, link]) => {
+        const rect = (node: Element) => node.getBoundingClientRect();
+        return {
+          wordmarkRight: rect(document.querySelector(nav!)!.previousElementSibling!).right,
+          links: [...document.querySelectorAll(link!)].map((node) => ({ left: rect(node).left, right: rect(node).right })),
+        };
+      },
+      [wordmark, links],
+    );
+
+  for (const festival of FESTIVALS) {
+    test(`${festival}: the ornament keeps clear of the first nav item`, async ({ page }) => {
+      await open(page, "dashboard", festival);
+      const motif = await box(page, "header svg.festive-beside");
+      const first = (await rects(page)).links[0]!;
+      expect(first.left - (motif.x + motif.width)).toBeGreaterThanOrEqual(8);
+    });
+  }
+
+  test("out of season the nav items sit one row gap apart, as without any ornament", async ({ page }) => {
+    await page.goto("/?scene=dashboard");
+    await page.locator('[data-testid="content"]').waitFor();
+    const { wordmarkRight, links: [first, second] } = await rects(page);
+    expect(first!.left - wordmarkRight).toBeCloseTo(16, 1);
+    expect(second!.left - first!.right).toBeCloseTo(16, 1);
+  });
+});

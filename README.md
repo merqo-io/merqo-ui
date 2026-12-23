@@ -1582,7 +1582,7 @@ import { DashboardNav, FestiveBackdrop, FestiveMotif, FestiveStrip } from "@merq
 - `FestiveStrip` goes between the nav and `main`. It is 38px tall (31px below `sm`) with a negative bottom margin that overlaps `main`'s top padding, so `main` needs `py-7` or `py-8`. It has no `z-index`, so it scrolls away under the sticky header.
 - `FestiveBackdrop` is the last child of `main`, and `main` must be `flex flex-1 flex-col` inside a `min-h-screen flex flex-col` root. It takes only the room left below the content; on a page taller than the screen it shows nothing and adds no scroll. It reaches both page edges and into `main`'s `px-5` and bottom padding.
 - Making `main` a flex column changes two things for its other children: margins no longer collapse, and a child centred with `mx-auto` needs `w-full` to keep its width. Do not put `gap-*` on `main`; wrap the content in one `div` if it needs spacing.
-- `FestiveMotif` hangs 26px past a `relative` wordmark without moving anything.
+- `FestiveMotif` hangs 26px past a `relative` wordmark without moving anything. `DashboardNav` then moves its inline links 20px further along, so they stay clear of it; out of season they sit where they always did.
 
 ### Login
 
@@ -1604,7 +1604,7 @@ import { AuthShell, FestiveLoginDecoration, FestiveMotif } from "@merqo/ui";
 </AuthShell>;
 ```
 
-`FestiveLoginDecoration` is the strip across the top of the page with the pattern behind the card. While it shows, `AuthShell` pads its content clear of the strip. A `signature` that renders nothing leaves the card laid out as if there were none. A kit that already has its own `signature` keeps it and skips the corner motif.
+`FestiveLoginDecoration` is the strip across the top of the page with the pattern behind the card. While it shows, `AuthShell` pads its content clear of the strip and keeps the pattern from running behind the wordmark and tagline, with a soft-edged `bg-background` area. A page background that is not flat there would show that area. A `signature` that renders nothing leaves the card laid out as if there were none. A kit that already has its own `signature` keeps it and skips the corner motif.
 
 ### Entrance
 

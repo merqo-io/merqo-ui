@@ -1,4 +1,5 @@
 import { act, render } from "@testing-library/react";
+import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FestiveStrip } from "./festive-strip";
@@ -125,5 +126,11 @@ describe("FestiveStrip entrance", () => {
     delete (Element.prototype as Partial<Element>).animate;
     render(<FestiveStrip />);
     expect(strip()!.querySelector("svg")).not.toBeNull();
+  });
+
+  it("animates the garland once under StrictMode's doubled effects", () => {
+    at("2026-12-08T04:00:00Z");
+    render(<FestiveStrip />, { wrapper: StrictMode });
+    expect(animated().filter((node) => node.tagName === "svg")).toHaveLength(1);
   });
 });

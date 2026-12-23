@@ -6,7 +6,8 @@ import { cn } from "./lib/utils";
 import { useFestival } from "./use-festival";
 
 const PLACEMENTS = {
-  beside: "absolute -top-[3px] start-[calc(100%+3px)] size-[23px]",
+  // `festive-beside` carries no style: `DashboardNav` looks for it to make room.
+  beside: "festive-beside absolute -top-[3px] start-[calc(100%+3px)] size-[23px]",
   corner: "size-full",
 };
 

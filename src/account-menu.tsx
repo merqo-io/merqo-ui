@@ -119,8 +119,8 @@ export interface AccountMenuProps {
    * A page must have one owner of the root size: do not also mount another
    * text size control (such as qkit's board or display) alongside it. */
   textSizeKey?: string;
-  /** When set, the menu shows a "Festive decorations" On / Off row while a
-   * festival run is on. The choice is saved on the device and applies to every
+  /** When set, the menu shows a "Festive decorations" Subtle / Colour / Off row
+   * while a festival run is on. The choice is saved on the device and applies to every
    * festive component at once. */
   festiveSwitch?: boolean;
   preferences?: AccountMenuPreference[];

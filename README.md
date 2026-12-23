@@ -1610,15 +1610,25 @@ import { AuthShell, FestiveLoginDecoration, FestiveMotif } from "@merqo/ui";
 
 The strip drops in and its hanging items swing once, at most once a day per device (`localStorage` `merqo:festive-entrance`). Nothing moves under `prefers-reduced-motion` or without `element.animate`, and the flag never moves on its own.
 
-### Off switch
+### Look and the account menu row
 
-`festiveSwitch` on `AccountMenu` (or `DashboardNav`) adds "Festive decorations: On / Off" to Preferences. It shows only while a run is on, including when the vendor has turned it off. The choice is saved on the device (`merqo:festive-off`) and every mounted festive component follows it at once, in this tab and others. A kit that does not set the prop gives its vendors no switch.
+Each person picks one of three looks per device:
 
-With `now` set, a vendor who turned decorations off still receives them in the server HTML, and they are removed at hydration.
+| Look | Background pattern | Strip, ornament and flags |
+|---|---|---|
+| Subtle (default) | tones of the page background: darker than it in light mode, lighter in dark mode | full colour |
+| Colour | the artwork's own colours, slightly faded | full colour |
+| Off | hidden | hidden |
+
+Subtle mixes `--foreground` into `--background` with `color-mix(in oklab, ...)`, darker artwork taking more, so both variables must hold complete colours.
+
+`festiveSwitch` on `AccountMenu` (or `DashboardNav`) adds a "Festive decorations" row with Subtle, Colour and Off to Preferences. It shows only while a run is on, including when the choice is Off. The choice is saved on the device (`localStorage` `merqo:festive-look`) and every mounted festive component follows it at once, in this tab and others. Nothing stored, or anything unrecognised, is Subtle. A kit that does not set the prop gives its vendors no choice, so they see Subtle.
+
+The server cannot read the choice: with `now` set, the server HTML and first paint are Subtle, and a device set to Colour or Off changes at hydration.
 
 ### `useFestival` and `festivalOn`
 
-`useFestival(now?)` returns the running `Festival` or `null` (also `null` when the vendor switched decorations off), for a kit's own client components. `festivalOn(instant)` is the pure date lookup, safe in a Server Component; it does not know the vendor's choice. The Singapore flag is shown only from 1 July to 30 September, and both the run dates and the components enforce that.
+`useFestival(now?)` returns the running `Festival` or `null` (also `null` when the vendor chose Off), for a kit's own client components. `festivalOn(instant)` is the pure date lookup, safe in a Server Component; it does not know the vendor's choice. The Singapore flag is shown only from 1 July to 30 September, and both the run dates and the components enforce that.
 
 ## App chrome (error pages, icons, metadata, providers, legal pages)
 

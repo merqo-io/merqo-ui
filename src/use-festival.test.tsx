@@ -12,13 +12,23 @@ function Probe({ now }: { now?: string }) {
 }
 
 function Toggle() {
-  const { running, off, setOff } = useFestiveSwitch();
+  const { running, look, setLook } = useFestiveSwitch();
   return (
-    <button type="button" onClick={() => setOff(!off)}>
-      {running ?? "none"} {off ? "off" : "on"}
-    </button>
+    <>
+      <output>
+        {running ?? "none"} {look}
+      </output>
+      {(["subtle", "colour", "off"] as const).map((choice) => (
+        <button key={choice} type="button" onClick={() => setLook(choice)}>
+          {choice}
+        </button>
+      ))}
+    </>
   );
 }
+
+const choose = (name: string) => act(() => screen.getByRole("button", { name }).click());
+const chosen = () => screen.getByRole("status").textContent;
 
 const festival = () => screen.getByTestId("festival").textContent;
 const at = (instant: string) => vi.setSystemTime(new Date(instant));
@@ -98,7 +108,24 @@ describe("useFestival", () => {
   );
 });
 
-describe("the off switch", () => {
+describe("the look choice", () => {
+  it("is subtle until the person chooses", () => {
+    render(<Toggle />);
+    expect(chosen()).toBe("christmas subtle");
+  });
+
+  it.each(['"loud"', "true", "not json"])("treats a stored %s as subtle", (stored) => {
+    localStorage.setItem("merqo:festive-look", stored);
+    render(
+      <>
+        <Probe />
+        <Toggle />
+      </>,
+    );
+    expect(chosen()).toBe("christmas subtle");
+    expect(festival()).toBe("christmas");
+  });
+
   it("turns every mounted reader off and on at once", () => {
     render(
       <>
@@ -106,16 +133,19 @@ describe("the off switch", () => {
         <Toggle />
       </>,
     );
-    act(() => screen.getByRole("button").click());
+    choose("off");
     expect(festival()).toBe("none");
-    expect(screen.getByRole("button")).toHaveTextContent("christmas off");
-    act(() => screen.getByRole("button").click());
+    expect(chosen()).toBe("christmas off");
+    choose("colour");
     expect(festival()).toBe("christmas");
+    expect(chosen()).toBe("christmas colour");
+    choose("subtle");
+    expect(chosen()).toBe("christmas subtle");
   });
 
   it("follows a change made in another tab", () => {
     render(<Probe />);
-    localStorage.setItem("merqo:festive-off", "true");
+    localStorage.setItem("merqo:festive-look", '"off"');
     act(() => {
       window.dispatchEvent(new StorageEvent("storage"));
     });
@@ -135,9 +165,10 @@ describe("the off switch", () => {
         <Toggle />
       </>,
     );
-    act(() => screen.getByRole("button").click());
+    choose("off");
     expect(festival()).toBe("none");
-    act(() => screen.getByRole("button").click());
+    choose("colour");
     expect(festival()).toBe("christmas");
+    expect(chosen()).toBe("christmas colour");
   });
 });

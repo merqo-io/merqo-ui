@@ -54,15 +54,35 @@ describe("AccountMenu festive switch", () => {
     expect(row()).toBeNull();
   });
 
-  it("turns decorations off and back on by touch", async () => {
+  it("offers Subtle, Colour and Off in that order, by touch", async () => {
     const user = await openMenu({ festiveSwitch: true });
-    expect(row()).toHaveTextContent("Festive decorations · On");
-    expect(motif()).not.toBeNull();
-    await user.pointer({ keys: "[TouchA]", target: row()! });
-    await user.pointer({ keys: "[TouchA]", target: await screen.findByRole("menuitemradio", { name: "Off" }) });
+    const tap = (target: Element) => user.pointer({ keys: "[TouchA]", target });
+    const choice = (name: string) => screen.getByRole("menuitemradio", { name });
+    expect(row()).toHaveTextContent("Festive decorations · Subtle");
+    await tap(row()!);
+    await screen.findByRole("menuitemradio", { name: "Off" });
+    expect(screen.getAllByRole("menuitemradio").map((node) => node.textContent)).toEqual(["Subtle", "Colour", "Off"]);
+    expect(choice("Subtle")).toBeChecked();
+    await tap(choice("Off"));
     expect(motif()).toBeNull();
     expect(row()).toHaveTextContent("Festive decorations · Off");
-    await user.pointer({ keys: "[TouchA]", target: screen.getByRole("menuitemradio", { name: "On" }) });
+    await tap(choice("Colour"));
     expect(motif()).not.toBeNull();
+    expect(row()).toHaveTextContent("Festive decorations · Colour");
+    expect(localStorage.getItem("merqo:festive-look")).toBe('"colour"');
+    await tap(choice("Subtle"));
+    expect(choice("Subtle")).toBeChecked();
+    expect(row()).toHaveTextContent("Festive decorations · Subtle");
+  });
+
+  it("can be changed by keyboard", async () => {
+    const user = await openMenu({ festiveSwitch: true });
+    act(() => row()!.focus());
+    await user.keyboard("{ArrowRight}");
+    await screen.findByRole("menuitemradio", { name: "Off" });
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(row()).toHaveTextContent("Festive decorations · Colour");
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(row()).toHaveTextContent("Festive decorations · Off");
   });
 });

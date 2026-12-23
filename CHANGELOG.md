@@ -5,7 +5,7 @@
 ### Added
 
 - Festive decorations that show by themselves during a festival run: `FestiveStrip`, `FestiveBackdrop`, `FestiveLoginDecoration` and `FestiveMotif`, with the `useFestival` hook and the `festivalOn` date lookup. The strip makes one entrance a day, none under reduced motion.
-- `AccountMenu` takes `festiveSwitch` to add a per-device "Festive decorations" On / Off row while a run is on.
+- `AccountMenu` takes `festiveSwitch` to add a per-device "Festive decorations" Subtle / Colour / Off row while a run is on. Subtle, the default, paints the background pattern in tones of the page background and keeps the strip and ornament in full colour.
 - `AuthShell` takes `decoration`, a layer behind the card. With `FestiveLoginDecoration` showing, the area behind the wordmark and tagline stays clear of the pattern.
 
 ### Changed

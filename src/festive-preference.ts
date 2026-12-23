@@ -1,24 +1,29 @@
-import { PartyPopper } from "lucide-react";
+import { Ban, Palette, PartyPopper, Sparkles, type LucideIcon } from "lucide-react";
 import type { AccountMenuPreference } from "./account-menu";
-import type { useFestiveSwitch } from "./use-festival";
+import type { FestiveLook, useFestiveSwitch } from "./use-festival";
 
-/** The account menu row that turns festive decorations off on this device. */
-export function festivePreference({ off, setOff }: ReturnType<typeof useFestiveSwitch>): AccountMenuPreference {
-  const option = (label: string, value: boolean) => ({
-    label,
-    icon: PartyPopper,
-    checked: off === value,
-    // The menu stays open so the vendor sees the page change behind it.
-    onSelect: (event: Event) => {
-      event.preventDefault();
-      setOff(value);
-    },
-  });
+const CHOICES: readonly { look: FestiveLook; label: string; icon: LucideIcon }[] = [
+  { look: "subtle", label: "Subtle", icon: Sparkles },
+  { look: "colour", label: "Colour", icon: Palette },
+  { look: "off", label: "Off", icon: Ban },
+];
+
+/** The account menu row that picks how festive decorations look on this device. */
+export function festivePreference({ look, setLook }: ReturnType<typeof useFestiveSwitch>): AccountMenuPreference {
   return {
     id: "festive",
     label: "Festive decorations",
     icon: PartyPopper,
-    valueLabel: off ? "Off" : "On",
-    options: [option("On", false), option("Off", true)],
+    valueLabel: CHOICES.find((choice) => choice.look === look)!.label,
+    options: CHOICES.map((choice) => ({
+      label: choice.label,
+      icon: choice.icon,
+      checked: choice.look === look,
+      // The menu stays open so the vendor sees the page change behind it.
+      onSelect: (event: Event) => {
+        event.preventDefault();
+        setLook(choice.look);
+      },
+    })),
   };
 }

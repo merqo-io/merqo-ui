@@ -195,3 +195,98 @@ test.describe("dashboard wordmark ornament", () => {
     expect(second!.left - first!.right).toBeCloseTo(16, 1);
   });
 });
+
+const pattern = '[data-festive="backdrop"] pattern';
+
+/** Where each painted pattern shape sits between `--background` (0) and `--foreground` (1), and how far off that line. */
+const tones = (page: Page) =>
+  page.evaluate((selector) => {
+    const oklab = (value: string) => {
+      const match = /^oklab\(([^)/]+)\)$/.exec(value);
+      return match ? match[1]!.trim().split(/\s+/).map(Number) : null;
+    };
+    const probe = document.body.appendChild(document.createElement("i"));
+    const [from, to] = [0, 100].map((share) => {
+      probe.style.color = `color-mix(in oklab, var(--foreground) ${share}%, var(--background))`;
+      return oklab(getComputedStyle(probe).color)!;
+    }) as [number[], number[]];
+    probe.remove();
+    return [...document.querySelectorAll(`${selector} *`)].flatMap((node) =>
+      (["fill", "stroke"] as const).flatMap((paint) => {
+        const drawn = node.getAttribute(paint);
+        if (!drawn || drawn === "none") return [];
+        const shown = oklab(getComputedStyle(node)[paint]);
+        if (!shown) return [{ drawn, share: -1, stray: 1 }];
+        const share = (shown[0]! - from[0]!) / (to[0]! - from[0]!);
+        const stray = Math.max(...shown.map((v, i) => Math.abs(v - (from[i]! + share * (to[i]! - from[i]!)))));
+        return [{ drawn, share, stray }];
+      }),
+    );
+  }, pattern);
+
+/** Shapes whose shown paint is not the colour they were drawn in. */
+const repainted = (page: Page, selector: string) =>
+  page.evaluate((within) => {
+    const rgb = (hex: string) => {
+      const full = hex.length === 4 ? hex.replace(/[^#]/g, "$&$&") : hex;
+      return `rgb(${[1, 3, 5].map((at) => parseInt(full.slice(at, at + 2), 16)).join(", ")})`;
+    };
+    const nodes = [...document.querySelectorAll(`${within} [fill^="#"], ${within} [stroke^="#"]`)];
+    if (!nodes.length) return ["nothing painted"];
+    return nodes.flatMap((node) =>
+      (["fill", "stroke"] as const).flatMap((paint) => {
+        const drawn = node.getAttribute(paint);
+        return drawn?.startsWith("#") && getComputedStyle(node)[paint] !== rgb(drawn) ? [`${paint} ${drawn}`] : [];
+      }),
+    );
+  }, selector);
+
+const ornament = "header span.relative > svg, main .text-center span.relative > svg";
+
+for (const theme of ["light", "dark"]) {
+  for (const scene of ["dashboard", "login"]) {
+    test(`${scene} ${theme}: only the pattern is toned to the page`, async ({ page }) => {
+      for (const festival of FESTIVALS) {
+        await open(page, scene, festival, theme);
+        const shown = await tones(page);
+        expect(await overflow(page)).toBe(0);
+        expect(shown.length).toBeGreaterThan(0);
+        expect(shown.filter((t) => t.share < 0.03 || t.share > 0.3 || t.stray > 0.004)).toEqual([]);
+        expect(await repainted(page, strip)).toEqual([]);
+        expect(await repainted(page, ornament)).toEqual([]);
+      }
+    });
+  }
+}
+
+test("the account menu changes the look at once and it survives a reload", async ({ page, isMobile }) => {
+  const press = (name: RegExp) => {
+    const target = page.getByRole(name.source.startsWith("^") ? "menuitemradio" : "menuitem", { name });
+    return isMobile ? target.tap() : target.click();
+  };
+  const openRow = async () => {
+    const trigger = page.getByRole("button", { name: /Ah Seng|account/i });
+    await (isMobile ? trigger.tap() : trigger.click());
+    await press(/Festive decorations/);
+  };
+  const toned = page.locator('[data-festive="backdrop"] svg[data-festive-tone]');
+  await open(page, "dashboard", "christmas");
+  await expect(toned).toHaveCount(1);
+  await openRow();
+  await press(/^Colour$/);
+  await expect(toned).toHaveCount(0);
+  expect(await repainted(page, pattern)).toEqual([]);
+  await page.reload();
+  await page.locator(`${strip} svg`).waitFor();
+  await expect(toned).toHaveCount(0);
+  await openRow();
+  await press(/^Off$/);
+  await expect(page.locator("[data-festive]")).toHaveCount(0);
+  await page.reload();
+  await page.getByTestId("content").waitFor();
+  await expect(page.locator("[data-festive]")).toHaveCount(0);
+  await openRow();
+  await press(/^Subtle$/);
+  await expect(toned).toHaveCount(1);
+  expect(await overflow(page)).toBe(0);
+});

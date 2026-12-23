@@ -4,14 +4,15 @@ import * as React from "react";
 import type { Festival } from "./festive-calendar";
 import { FestivePatternArt } from "./festive/pattern-art";
 import { cn } from "./lib/utils";
-import { useFestival } from "./use-festival";
+import { useFestival, useFestiveLook } from "./use-festival";
 
 // The inner box runs on into `main`'s bottom padding. The first 1.75rem of the
 // mask is clear, so a box with no leftover room shows nothing.
 const FILL =
-  "absolute -inset-x-5 top-0 -bottom-7 overflow-hidden opacity-[.62] [mask-image:linear-gradient(transparent_1.75rem,black_4rem)]";
+  "absolute -inset-x-5 top-0 -bottom-7 overflow-hidden [mask-image:linear-gradient(transparent_1.75rem,black_4rem)]";
 
 function Fill({ festival, className }: { festival: Festival; className?: string }) {
+  const tone = useFestiveLook() === "subtle";
   const box = React.useRef<HTMLDivElement>(null);
   const id = `festive-${React.useId().replace(/[^\w-]/g, "")}`;
   const [bleed, setBleed] = React.useState<{ left: number; right: number }>();
@@ -43,8 +44,8 @@ function Fill({ festival, className }: { festival: Festival; className?: string 
       data-festive="backdrop"
       className={cn("pointer-events-none relative min-h-0 w-full flex-1 print:hidden", className)}
     >
-      <div className={FILL} style={bleed}>
-        <FestivePatternArt festival={festival} id={id} className="block" />
+      <div className={cn(FILL, !tone && "opacity-[.62]")} style={bleed}>
+        <FestivePatternArt festival={festival} id={id} className="block" tone={tone} />
       </div>
     </div>
   );

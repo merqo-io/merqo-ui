@@ -5,15 +5,18 @@ import { festivalOn, type Festival } from "./festive-calendar";
 import { readStored, writeStored } from "./stored-value";
 import { sgDayKey, type DateInput } from "./time";
 
-const OFF_KEY = "merqo:festive-off";
+const LOOK_KEY = "merqo:festive-look";
 // The law allows the Singapore flag to be displayed this way from 1 July to 30
 // September only. The national-day run carries it, so the rule is checked here
 // as well as implied by the run's dates.
 const FLAG_MONTHS = ["07", "08", "09"];
 
+/** How this device shows decorations: the pattern toned to the page, in its own colours, or nothing at all. */
+export type FestiveLook = "subtle" | "colour" | "off";
+
 const listeners = new Set<() => void>();
 // Holds only a choice storage refused, so a blocked-storage tab still obeys.
-let unsaved: boolean | null = null;
+let unsaved: FestiveLook | null = null;
 
 function runningOn(input: DateInput): Festival | null {
   const festival = festivalOn(input);
@@ -21,10 +24,11 @@ function runningOn(input: DateInput): Festival | null {
   return festival;
 }
 
-const isOff = () => unsaved ?? readStored(OFF_KEY) === true;
+const parseLook = (raw: unknown): FestiveLook | null => (raw === "colour" || raw === "off" ? raw : null);
+const storedLook = (): FestiveLook => unsaved ?? readStored(LOOK_KEY, parseLook) ?? "subtle";
 
-function setOff(off: boolean): void {
-  unsaved = writeStored(OFF_KEY, off) ? null : off;
+function setLook(look: FestiveLook): void {
+  unsaved = writeStored(LOOK_KEY, look) ? null : look;
   listeners.forEach((listener) => listener());
 }
 
@@ -49,14 +53,19 @@ function subscribe(onChange: () => void): () => void {
 export function useFestival(now?: string): Festival | null {
   return useSyncExternalStore(
     subscribe,
-    () => (isOff() ? null : runningOn(Date.now())),
+    () => (storedLook() === "off" ? null : runningOn(Date.now())),
     () => (now === undefined ? null : runningOn(now)),
   );
 }
 
-/** For the control that turns decorations off: `running` ignores the choice. */
+// The server cannot read the device, so it and the first paint are subtle.
+export function useFestiveLook(): FestiveLook {
+  return useSyncExternalStore(subscribe, storedLook, () => "subtle");
+}
+
+/** For the control that picks the look: `running` ignores the choice. */
 export function useFestiveSwitch() {
   const running = useSyncExternalStore(subscribe, () => runningOn(Date.now()), () => null);
-  const off = useSyncExternalStore(subscribe, isOff, () => false);
-  return { running, off, setOff };
+  const look = useFestiveLook();
+  return { running, look, setLook };
 }

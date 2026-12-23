@@ -1,4 +1,5 @@
 import { act, render } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FestiveBackdrop } from "./festive-backdrop";
@@ -97,5 +98,76 @@ describe("FestiveMotif", () => {
     const { container } = render(<FestiveMotif placement="corner" />);
     expect(container.querySelector("svg")).not.toHaveClass("absolute");
     expect(container.querySelector("svg")).toHaveClass("size-full");
+  });
+});
+
+describe.each([
+  {
+    name: "FestiveBackdrop",
+    element: <FestiveBackdrop />,
+    served: <FestiveBackdrop now={CHRISTMAS} />,
+    dimmed: "opacity-[.62]",
+    layer: '[data-festive="backdrop"] > div',
+  },
+  {
+    name: "FestiveLoginDecoration",
+    element: <FestiveLoginDecoration />,
+    served: <FestiveLoginDecoration now={CHRISTMAS} />,
+    dimmed: "opacity-80",
+    layer: '[data-festive="backdrop"]',
+  },
+])("$name look", ({ element, served, dimmed, layer }) => {
+  const pattern = () => document.querySelector("pattern")!.closest("svg")!;
+  const choose = (stored: string) => localStorage.setItem("merqo:festive-look", stored);
+  const expectSubtle = () => {
+    expect(pattern()).toHaveAttribute("data-festive-tone");
+    expect(pattern().querySelector("style")!.textContent).toContain("var(--background)");
+    expect(document.querySelector(layer)!.className).not.toContain("opacity");
+  };
+
+  afterEach(() => {
+    localStorage.clear();
+    document.body.innerHTML = "";
+  });
+
+  it.each([null, '"subtle"', '"loud"'])("is subtle when %s is stored", (stored) => {
+    if (stored) choose(stored);
+    render(element);
+    expectSubtle();
+  });
+
+  it("is subtle in server HTML", () => {
+    const html = renderToString(served);
+    expect(html).toContain("data-festive-tone");
+    expect(html).not.toContain(dimmed);
+  });
+
+  it("keeps the artwork's own colours and dimming in colour", () => {
+    choose('"colour"');
+    render(element);
+    expect(pattern()).not.toHaveAttribute("data-festive-tone");
+    expect(pattern().querySelector("style")).toBeNull();
+    expect(document.querySelector(layer)).toHaveClass(dimmed);
+  });
+
+  it("renders nothing when off", () => {
+    choose('"off"');
+    const { container } = render(element);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it.each(['"colour"', '"off"'])("changes to %s at hydration without a mismatch", async (stored) => {
+    choose(stored);
+    const container = document.body.appendChild(document.createElement("div"));
+    container.innerHTML = renderToString(served);
+    const onRecoverableError = vi.fn();
+    const error = vi.spyOn(console, "error");
+    await act(async () => {
+      hydrateRoot(container, served, { onRecoverableError });
+    });
+    expect(container.querySelector("[data-festive-tone]")).toBeNull();
+    expect(container.querySelector("pattern") === null).toBe(stored === '"off"');
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
   });
 });

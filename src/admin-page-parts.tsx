@@ -200,9 +200,10 @@ function AdminPager({
       </Button>
     );
   return (
-    <nav aria-label="Pagination" className="mt-3 flex items-center justify-between gap-3">
+    <nav aria-label="Pagination" className="mt-3 flex flex-wrap items-center justify-between gap-3">
       {step(page - 1, "Previous page")}
-      <span className="text-center text-sm whitespace-nowrap text-muted-foreground">
+      {/* Its own line on a phone, where both buttons leave no room beside them. */}
+      <span className="order-first w-full text-center text-sm text-muted-foreground sm:order-none sm:w-auto">
         Page {page} of {pageCount}
       </span>
       {step(page + 1, "Next page")}

@@ -9,7 +9,9 @@ component before changing it.
 
 - This package ships no colour, font-family or radius values. Components use
   shadcn's semantic Tailwind classes only, so each kit's own tokens drive the
-  look. Never add a literal colour, font or `rounded-[...]` value.
+  look. Never add a literal colour, font or `rounded-[...]` value. The one
+  exception is the festive artwork in `src/festive/`, whose SVGs may use literal
+  colours.
 - A change here reaches six apps that vendors use on phones and tablets.
   Anything a vendor must read or operate has to work by touch, not only by
   hover.

@@ -47,6 +47,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "../src/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../src/ui/dropdown-menu";
 import { formatMoney } from "../src/money";
 import { AdminPages } from "./admin-pages";
+import { FestiveGallery } from "./festive-gallery";
 import "./theme.css";
 
 const LONG_STALL = "Ah Seng Traditional Charcoal Teh Tarik and Kopi Peng Stall (Blk 123 Bedok North Hawker Centre)";
@@ -493,6 +494,11 @@ function Preview() {
       </Group>
 
       <ControlsGroup />
+
+      <Group name="Festive artwork">
+        <FestiveGallery theme="light" />
+        <FestiveGallery theme="dark" />
+      </Group>
 
       <Sheets />
       <Toaster />

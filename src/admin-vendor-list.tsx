@@ -176,7 +176,7 @@ function vendorColumns<T extends AdminVendorRow>(
     },
     {
       header: "Status",
-      className: "whitespace-nowrap",
+      // The badge may wrap, so a two-column list fits a phone without scrolling.
       cell: (row) => <AdminVendorStatus status={row.status} />,
     },
     ...extra,

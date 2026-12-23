@@ -226,7 +226,9 @@ const clientBoundaryPlugin = {
       );
       const name = file === undefined ? undefined : nameBySource.get(file);
       if (file === undefined || name === undefined || name === importerName) return undefined;
-      if (!hasDirective(readFileSync(file, "utf-8"))) return undefined;
+      // `data-table` has no directive but keeps its own file when another entry
+      // imports it, so its published module is not reduced to a chunk re-export.
+      if (name !== "data-table" && !hasDirective(readFileSync(file, "utf-8"))) return undefined;
       const relative = path.posix.relative(path.posix.dirname(`/${importerName}`), `/${name}.js`);
       return { path: relative.startsWith(".") ? relative : `./${relative}`, external: true };
     });

@@ -47,11 +47,11 @@ export function AdminSectionBlock({
   aside?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const id = React.useId();
+  // No `useId`: a hook would get this chunk marked "use client".
   return (
-    <section aria-labelledby={id} className="mt-8 space-y-3">
+    <section aria-label={title} className="mt-8 space-y-3">
       <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
-        <h2 id={id} className={BLOCK_TITLE}>
+        <h2 className={BLOCK_TITLE}>
           {title}
         </h2>
         {aside}
@@ -202,7 +202,7 @@ function AdminPager({
   return (
     <nav aria-label="Pagination" className="mt-3 flex items-center justify-between gap-3">
       {step(page - 1, "Previous page")}
-      <span className="text-center text-sm text-muted-foreground">
+      <span className="text-center text-sm whitespace-nowrap text-muted-foreground">
         Page {page} of {pageCount}
       </span>
       {step(page + 1, "Next page")}

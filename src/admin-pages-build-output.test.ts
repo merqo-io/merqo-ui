@@ -16,6 +16,29 @@ describe("admin page templates build output", () => {
     expect(built(name)).not.toMatch(/^["']use client["']/);
   });
 
+  // A shared chunk marked "use client" would turn a template's own helpers,
+  // which take functions, into client references and crash the server render.
+  it.each(["admin-vendor-list", "admin-vendor-page", "admin-activity-page", "admin-page-skeletons"])(
+    "reaches client code from %s only through named client modules",
+    (entry) => {
+      const seen = new Set<string>();
+      const clientFiles: string[] = [];
+      const visit = (name: string) => {
+        if (seen.has(name)) return;
+        seen.add(name);
+        const source = built(name);
+        if (/^["']use client["']/.test(source)) {
+          clientFiles.push(name);
+          return;
+        }
+        for (const [, next] of source.matchAll(/from\s*"\.\/([^"]+)\.js"/g)) visit(next);
+      };
+      visit(entry);
+      const exported = clientFiles.map((name) => built(name).split(/^export\s*\{/m)[1] ?? "");
+      expect(exported.join()).not.toMatch(/admin/i);
+    },
+  );
+
   it("imports the search field across its client boundary", () => {
     expect(built("admin-vendor-list")).toContain('from "./search-field.js"');
   });

@@ -18,13 +18,13 @@ export type AdminActionInput = {
   targetId: string | null;
   /** Required for high and severe capabilities. */
   reason?: string;
-  /** Extra audit context. `reason`, `outcome` and `correlationId` are set here. */
+  /** Extra audit context. `reason`, `outcome` and `correlationId` are dropped. */
   detail?: Record<string, unknown>;
 };
 
 export type AdminActionContext = {
   actorId: string;
-  /** Trimmed and cut to `ADMIN_REASON_MAX`; null when none was given. */
+  /** Cleaned, trimmed and cut to `ADMIN_REASON_MAX`; null when none was given. */
   reason: string | null;
 };
 
@@ -51,6 +51,12 @@ const NO_ACCESS_CHECK = "Could not check your access. Try again.";
 const NO_REASON = "Enter a reason for this action.";
 const NOT_RECORDED = "Could not record this action, so it was not run. Try again.";
 const UNFINISHED = "The action did not finish. Refresh, check what changed, then try again.";
+
+// A jsonb column rejects NUL and unpaired surrogates, which would lose the
+// audit row. Under the `u` flag a paired surrogate is one character, not `Cs`.
+const UNSTORABLE = /[\0\p{Cs}]/gu;
+const INVISIBLE_ONLY = /^[\s\p{Default_Ignorable_Code_Point}]*$/u;
+const RUNNER_KEYS = ["reason", "outcome", "correlationId"];
 
 // `notFound()`, `forbidden()` and `unauthorized()` throw these digests. Matched
 // by digest so this package never imports Next.js internals.
@@ -79,9 +85,33 @@ function refuse(capability: string, error: unknown, message: string) {
 
 function cleanReason(reason: unknown): string | null {
   // Server action arguments are untrusted, whatever their declared type. The
-  // cut is by code point: half a surrogate pair is rejected by a jsonb column.
+  // cut is by code point so that it cannot leave half a surrogate pair.
   if (typeof reason !== "string") return null;
-  return Array.from(reason.trim()).slice(0, ADMIN_REASON_MAX).join("") || null;
+  const text = reason.replace(UNSTORABLE, "").trim();
+  const cut = Array.from(text).slice(0, ADMIN_REASON_MAX).join("");
+  return INVISIBLE_ONLY.test(cut) ? null : cut;
+}
+
+function cleanJson(_key: string, value: unknown): unknown {
+  if (typeof value === "string") return value.replace(UNSTORABLE, "");
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [key.replace(UNSTORABLE, ""), item]),
+  );
+}
+
+// The runner's keys are removed after cleaning, so a key that only becomes one
+// of them once cleaned is removed too.
+function callerDetail(input: Record<string, unknown> | undefined) {
+  let detail: Record<string, unknown> = { ...input };
+  try {
+    // Cleans what the client would send, at any depth.
+    detail = JSON.parse(JSON.stringify(detail), cleanJson);
+  } catch {
+    // Unserialisable detail is kept as given; the insert fails and is logged.
+  }
+  for (const key of RUNNER_KEYS) delete detail[key];
+  return detail;
 }
 
 /**
@@ -102,6 +132,9 @@ export function createAdminAction<
     let actorId: string;
     try {
       actorId = await requireAdmin();
+      if (typeof actorId !== "string" || actorId === "") {
+        throw new Error("requireAdmin resolved without a user id");
+      }
     } catch (error) {
       if (isNavigation(error)) throw error;
       return refuse(capability, error, NO_ACCESS_CHECK);
@@ -115,7 +148,10 @@ export function createAdminAction<
     if (policy.reason && reason === null) return { success: false, error: NO_REASON };
 
     const entry = { actorId, action: capability, targetId: input.targetId };
-    const detail = { ...input.detail, ...(reason === null ? {} : { reason }) };
+    const detail = {
+      ...callerDetail(input.detail),
+      ...(reason === null ? {} : { reason }),
+    };
     let finish = async (succeeded: boolean): Promise<void> => {
       if (succeeded) await recordAudit(audit, { ...entry, detail });
     };

@@ -123,6 +123,20 @@ describe("createAdminAction", () => {
     expect(steps).toEqual([]);
   });
 
+  it.each(["", undefined, null, 7, {}])(
+    "refuses an access check that resolves to %j and runs nothing",
+    async (id) => {
+      for (const capability of ["loopkit.message.resolve", "loopkit.card.remove"] as const) {
+        const run = setup(async () => id as unknown as string);
+        await expect(run(capability, { targetId: "t", reason: "r" }, succeed)).resolves.toEqual({
+          success: false,
+          error: "Could not check your access. Try again.",
+        });
+      }
+      expect(steps).toEqual([]);
+    },
+  );
+
   it("refuses a capability that is not in the manifest, after the access check", async () => {
     const run = setup();
     await expect(run("toString" as never, { targetId: null }, succeed)).rejects.toThrow(
@@ -150,6 +164,51 @@ describe("createAdminAction", () => {
       it("keeps a reason when one is given", async () => {
         await setup()(capability, { targetId: null, reason: "  asked  " }, succeed);
         expect(rows[0].detail).toEqual({ reason: "asked" });
+      });
+
+      it.each(["reason", "outcome", "correlationId", "out\u0000come"])(
+        "drops the runner's key %j from kit detail",
+        async (key) => {
+          await setup()(
+            capability,
+            { targetId: null, detail: { [key]: "fake", name: "Coffee" } },
+            succeed,
+          );
+          expect(rows[0].detail).toStrictEqual({ name: "Coffee" });
+        },
+      );
+
+      it.each(["\u0000", "\ud800", " \u200b\u200c\u200d\u2060\ufeff\n "])(
+        "treats the reason %j as missing",
+        async (reason) => {
+          const seen = vi.fn(succeed);
+          await setup()(capability, { targetId: null, reason }, seen);
+          expect(seen).toHaveBeenCalledWith({ actorId: "admin-1", reason: null });
+          expect(rows[0].detail).toStrictEqual({});
+        },
+      );
+
+      it("removes text a jsonb column rejects, however deeply kit detail nests it", async () => {
+        const detail = {
+          name: "Cof\u0000fee\ud800",
+          "ke\udc00y": [{ note: "\u0000ok \u{1F600}" }, 2, true, null],
+          at: new Date(0),
+        };
+        await setup()(capability, { targetId: null, detail }, succeed);
+        expect(rows[0].detail).toStrictEqual({
+          name: "Coffee",
+          key: [{ note: "ok \u{1F600}" }, 2, true, null],
+          at: "1970-01-01T00:00:00.000Z",
+        });
+      });
+
+      it("runs when kit detail cannot be serialised, still without the runner's keys", async () => {
+        const detail: Record<string, unknown> = { outcome: "fake" };
+        detail.self = detail;
+        await expect(
+          setup()(capability, { targetId: null, detail }, succeed),
+        ).resolves.toEqual({ success: true });
+        expect(Object.keys(rows[0].detail)).toEqual(["self"]);
       });
 
       it("still succeeds when the row cannot be written", async () => {
@@ -196,7 +255,7 @@ describe("createAdminAction", () => {
       const input = { targetId: "t", reason: "Asked by owner" };
       const outcomes = () => rows.map((row) => row.detail.outcome);
 
-      it.each([undefined, "", "   ", 42 as unknown as string])(
+      it.each([undefined, "", "   ", 42 as unknown as string, "\u0000", "\udc00", "\u200b \u200d"])(
         "does not run without a reason (%j)",
         async (reason) => {
           await expect(
@@ -252,6 +311,29 @@ describe("createAdminAction", () => {
         const emoji = "\u{1F600}";
         await setup()(capability, { targetId: "t", reason: ` ${emoji.repeat(600)} ` }, succeed);
         expect(rows[0].detail.reason).toBe(emoji.repeat(500));
+      });
+
+      it("cleans the reason and keeps joiners inside real text", async () => {
+        const family = "\u{1F468}\u200d\u{1F469}";
+        await setup()(
+          capability,
+          { targetId: null, reason: `\u0000 \ud800As\u0000ked ${family}\udc00 ` },
+          succeed,
+        );
+        expect(rows[0].detail.reason).toBe(`Asked ${family}`);
+      });
+
+      it("never ends a cut reason on half a surrogate pair", async () => {
+        const reason = `${"a".repeat(499)}\u{1F600}b`;
+        await setup()(capability, { targetId: null, reason }, succeed);
+        expect(rows[0].detail.reason).toBe(`${"a".repeat(499)}\u{1F600}`);
+      });
+
+      it("treats a reason as missing when only invisible characters survive the cut", async () => {
+        const reason = `${"\u200b".repeat(500)}late`;
+        await expect(
+          setup()(capability, { targetId: null, reason }, succeed),
+        ).resolves.toEqual({ success: false, error: "Enter a reason for this action." });
       });
 
       it.each([{ error: { message: "rls" } }, null])(

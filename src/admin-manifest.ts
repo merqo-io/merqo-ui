@@ -76,6 +76,18 @@ function checkCapabilityNames(kit: string, names: string[]): void {
   }
 }
 
+// A level without a policy would reach the runner with no rules to apply.
+function checkCapabilityRisks(
+  kit: string,
+  capabilities: Record<string, AdminCapability>,
+): void {
+  for (const [name, { risk }] of Object.entries(capabilities)) {
+    if (!Object.hasOwn(ADMIN_RISK_POLICY, risk)) {
+      fail(kit, `capability "${name}" has an unknown risk "${risk}"`);
+    }
+  }
+}
+
 /**
  * Declares what a kit adds to the staff portal. Capability keys keep their
  * literal types, so a misspelt name is a type error wherever one is passed.
@@ -87,6 +99,7 @@ export function defineAdmin<
 >(manifest: AdminManifest<K, C>): AdminManifest<K, C> {
   checkSections(manifest.kit, manifest.sections);
   checkCapabilityNames(manifest.kit, Object.keys(manifest.capabilities));
+  checkCapabilityRisks(manifest.kit, manifest.capabilities);
   return manifest;
 }
 

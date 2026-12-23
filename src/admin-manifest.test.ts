@@ -52,6 +52,16 @@ describe("defineAdmin", () => {
     ).toThrow(`capability "${key}"`);
   });
 
+  it.each(["critical", "toString", "", undefined])("rejects the risk %j", (risk) => {
+    expect(() =>
+      defineAdmin({
+        kit: "loopkit",
+        sections: [],
+        capabilities: { "loopkit.card.remove": { label: "x", risk: risk as "low" } },
+      }),
+    ).toThrow('capability "loopkit.card.remove" has an unknown risk');
+  });
+
   it("rejects a duplicate section id", () => {
     expect(() => withSections(section(), section({ href: "/admin/other" }))).toThrow(
       'section id "programs"',

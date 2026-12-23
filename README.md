@@ -581,9 +581,9 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   `showComparison?: boolean` and `showFaq?: boolean` (both default `false`). The Founders price
   pair (`founders.monthly_cents` / `annual_cents`) shows in `FoundersSpots` via its `billing`
   prop only when the catalog carries it.
-- `PlanComparisonTable` � `{ rows?, className? }` where `rows` is `{ feature, free, pro }[]`
+- `PlanComparisonTable`: `{ rows?, className? }` where `rows` is `{ feature, free, pro }[]`
   (default: the Free vs Pro rows). A semantic table with row and column headers.
-- `PaywallFaq` � `{ rows?, title? }` where `rows` is `FaqRow[]` (default: trial, card, cancel,
+- `PaywallFaq`: `{ rows?, title? }` where `rows` is `FaqRow[]` (default: trial, card, cancel,
   monthly vs yearly and Founders answers) rendered with `FaqRows`.
 - `FoundersSpots` (since v0.65.0) — `{ founders, className? }` where `founders`
   is `PlanCatalog["founders"]`. A small `role="note"` block reading "Founders
@@ -2130,7 +2130,8 @@ export const admin = defineAdmin({
 `adminTabs(admin)` returns the `AdminShell` tabs: Overview, Vendors, the
 kit's sections, Activity. `defineAdmin` throws when a capability is not named
 `<kit>.<resource>.<action>`, a section id or href repeats, a section reuses a
-required section's id, label or href, or an href is outside `/admin/`.
+required section's id, label or href, an href is outside `/admin/`, or a risk
+is not one of the four below.
 `adminCapabilityLabel(admin, name)` suits `AuditLogTable`'s `formatAction`;
 a name the manifest lacks is humanised.
 
@@ -2172,13 +2173,17 @@ export async function removeCard(cardId: string, reason: string) {
 - A thrown error is logged on the server and replaced with a plain message.
   Next's `redirect` and `notFound` pass through, from `requireAdmin` too. A
   redirect counts as success, `notFound` as failure.
+- `requireAdmin` resolving to anything but a non-empty string refuses the run.
 - `reason` is trimmed, cut to 500 characters and stored as `detail.reason`.
+  One made only of whitespace and zero-width characters counts as missing.
+- NUL and unpaired surrogates, which a `jsonb` column rejects, are removed from
+  `reason` and from every key and string in `detail`, nested ones included.
 - High and severe runs write two rows that share `detail.correlationId`:
   `detail.outcome` is `"started"`, then `"completed"` or `"failed"`. The second
   row is best effort, so a lone `"started"` row means the outcome is unknown.
   Rows are never updated.
-- `detail` must be a plain object. `reason`, `outcome` and `correlationId`
-  are the runner's keys and overwrite yours.
+- `detail` must be a plain, JSON-serialisable object. `reason`, `outcome` and
+  `correlationId` are the runner's keys: yours are dropped at every risk level.
 
 ## Next.js server helpers (`@merqo/ui/next`)
 

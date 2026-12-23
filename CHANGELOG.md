@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.82.0] - 2026-12-24
+
 ### Added
 
 - Admin portal standard, first slice. `defineAdmin` declares a kit's admin sections and staff actions; `adminTabs`, `adminCapabilityLabel`, `ADMIN_RISK_POLICY` and `ADMIN_REASON_MAX` go with it, from `@merqo/ui` or `@merqo/ui/admin`.

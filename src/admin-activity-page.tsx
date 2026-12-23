@@ -1,0 +1,140 @@
+// The staff activity log. No directive: filters are a GET form and pages are
+// links, so it renders in Server Components.
+import * as React from "react";
+
+import {
+  ADMIN_PAGE_SIZE,
+  adminActionLabel,
+  adminActivityActions,
+  adminActivityHref,
+  type AdminActivityState,
+  type AdminLegacyAction,
+} from "./admin-list-params";
+import type { AdminManifest } from "./admin-manifest";
+import {
+  ADMIN_MAIN,
+  AdminListBody,
+  DefaultAdminForm,
+  DefaultAdminLink,
+  type AdminFormComponent,
+  type AdminLinkComponent,
+} from "./admin-page-parts";
+import { AuditLogTable, type AuditLogEntry } from "./audit-log-table";
+import { PageHeader } from "./page-header";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+
+export type AdminActivityPageProps = {
+  manifest: Pick<AdminManifest, "capabilities">;
+  /** The list given to `parseAdminActivityParams`. */
+  legacyActions?: readonly AdminLegacyAction[];
+  /** From `parseAdminActivityParams`. */
+  state: AdminActivityState;
+  /** The current page and the count across all pages. `null` when loading failed. */
+  result: { rows: AuditLogEntry[]; total: number } | null;
+  pageSize?: number;
+  path?: string;
+  description?: React.ReactNode;
+  LinkComponent?: AdminLinkComponent;
+  FormComponent?: AdminFormComponent;
+};
+
+const FIELD = "flex min-w-0 flex-col gap-1 text-sm font-medium";
+
+function Filters({
+  actions,
+  state,
+  path,
+  FormComponent,
+}: {
+  actions: readonly AdminLegacyAction[];
+  state: AdminActivityState;
+  path: string;
+  FormComponent: AdminFormComponent;
+}) {
+  return (
+    <FormComponent
+      key={adminActivityHref(path, state, {})}
+      action={path}
+      aria-label="Filter activity"
+      className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap"
+    >
+      {actions.length > 0 && (
+        <label className={`${FIELD} col-span-2 sm:w-56`}>
+          Action
+          <select
+            name="action"
+            defaultValue={state.action ?? ""}
+            className="h-11 w-full rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm"
+          >
+            <option value="">All actions</option>
+            {actions.map(({ name, label }) => (
+              <option key={name} value={name}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <label className={FIELD}>
+        From
+        <Input type="date" name="from" size="lg" defaultValue={state.from ?? ""} />
+      </label>
+      <label className={FIELD}>
+        To
+        <Input type="date" name="to" size="lg" defaultValue={state.to ?? ""} />
+      </label>
+      <Button type="submit" variant="outline" className="h-11 px-4">
+        Apply
+      </Button>
+    </FormComponent>
+  );
+}
+
+export function AdminActivityPage({
+  manifest,
+  legacyActions = [],
+  state,
+  result,
+  pageSize = ADMIN_PAGE_SIZE,
+  path = "/admin/activity",
+  description,
+  LinkComponent = DefaultAdminLink,
+  FormComponent = DefaultAdminForm,
+}: AdminActivityPageProps): React.ReactElement {
+  return (
+    <main className={ADMIN_MAIN}>
+      <PageHeader title="Activity" description={description} />
+      <AdminListBody
+        result={result}
+        what="activity"
+        one="entry"
+        many="entries"
+        nothingTitle="No activity yet"
+        noMatchTitle="No activity matches"
+        filtered={Boolean(state.action || state.from || state.to)}
+        page={state.page}
+        pageSize={pageSize}
+        hrefFor={(page) => adminActivityHref(path, state, { page })}
+        retryHref={adminActivityHref(path, state)}
+        clearHref={path}
+        LinkComponent={LinkComponent}
+        filters={
+          <Filters
+            actions={adminActivityActions(manifest, legacyActions)}
+            state={state}
+            path={path}
+            FormComponent={FormComponent}
+          />
+        }
+        renderRows={(rows) => (
+          <AuditLogTable
+            entries={rows}
+            targetLabel="Vendor"
+            formatAction={(name) => adminActionLabel(manifest, legacyActions, name)}
+          />
+        )}
+      />
+    </main>
+  );
+}

@@ -240,6 +240,21 @@ describe("AdminActionDialog: severe risk", () => {
   });
 });
 
+describe("AdminActionDialog: disabled while open", () => {
+  it.each([MEDIUM, HIGH])("blocks confirm and says why ($risk)", async (capability) => {
+    const user = userEvent.setup();
+    const onAction = ok();
+    const view = render(<AdminActionDialog capability={capability} onAction={onAction} />);
+    await touch(user, button(capability.label));
+    if (capability.risk === "high") await user.type(screen.getByRole("textbox"), "because");
+    view.rerender(<AdminActionDialog capability={capability} onAction={onAction} disabled />);
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("This action is no longer available.");
+    expect(confirmButton(capability.label)).toBeDisabled();
+    await touch(user, confirmButton(capability.label));
+    expect(onAction).not.toHaveBeenCalled();
+  });
+});
+
 describe("AdminActionDialog: risk policy", () => {
   it.each(Object.keys(ADMIN_RISK_POLICY) as AdminRisk[])(
     "takes the gates for %s from ADMIN_RISK_POLICY",

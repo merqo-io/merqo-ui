@@ -196,13 +196,33 @@ function dialogDescription(custom: React.ReactNode, needsReason: boolean): React
     : "This is recorded in the activity log.";
 }
 
-function dialogBody(unusable: boolean, reasonField: React.ReactNode): React.ReactNode {
-  if (!unusable) return reasonField || null;
+function dialogBody(
+  unusable: boolean,
+  reasonField: React.ReactNode,
+  { disabled, pending }: { disabled?: boolean; pending: boolean },
+): React.ReactNode {
+  // A kit may disable the trigger while the action itself is running.
+  const unavailable = disabled && !pending;
+  if (!unusable) {
+    if (!unavailable) return reasonField || null;
+    return (
+      <>
+        {reasonField}
+        <p role="status" className="text-sm font-medium text-destructive">
+          This action is no longer available.
+        </p>
+      </>
+    );
+  }
   return (
     <Alert variant="destructive" className="px-3 py-2">
       <AlertDescription>{NO_PHRASE}</AlertDescription>
     </Alert>
   );
+}
+
+function confirmBlocked(disabled: boolean | undefined, needsReason: boolean, reason: string) {
+  return disabled || (needsReason && INVISIBLE_ONLY.test(reason));
 }
 
 function ConfirmedAction({
@@ -270,6 +290,7 @@ function ConfirmedAction({
       body={dialogBody(
         unusable,
         needsReason && <ReasonField value={reason} onChange={setReason} disabled={pending} />,
+        { disabled, pending },
       )}
       confirmPhrase={policy.typedPhrase && !unusable ? confirmPhrase : undefined}
       confirmLabel={confirmLabel ?? capability.label}
@@ -278,7 +299,7 @@ function ConfirmedAction({
       variant={policy.typedPhrase ? "destructive" : "default"}
       errorMessage={errorMessage}
       hideConfirm={unusable}
-      confirmDisabled={needsReason && INVISIBLE_ONLY.test(reason)}
+      confirmDisabled={confirmBlocked(disabled, needsReason, reason)}
       // A short phone screen with the keyboard up must still reach the buttons.
       contentClassName="max-h-[calc(100dvh-2rem)] overflow-y-auto"
       onConfirm={confirm}

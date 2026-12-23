@@ -30,6 +30,13 @@ const ENTRIES = {
   "admin-shell": "src/admin-shell.tsx",
   "admin-action-dialog": "src/admin-action-dialog.tsx",
   "admin-manifest": "src/admin-manifest.ts",
+  "admin-list-params": "src/admin-list-params.ts",
+  "admin-audit-entry": "src/admin-audit-entry.ts",
+  "admin-page-parts": "src/admin-page-parts.tsx",
+  "admin-vendor-list": "src/admin-vendor-list.tsx",
+  "admin-vendor-page": "src/admin-vendor-page.tsx",
+  "admin-activity-page": "src/admin-activity-page.tsx",
+  "admin-page-skeletons": "src/admin-page-skeletons.tsx",
   "auth-shell": "src/auth-shell.tsx",
   "auth-confirm-form": "src/auth-confirm-form.tsx",
   "login-form": "src/login-form.tsx",
@@ -219,7 +226,9 @@ const clientBoundaryPlugin = {
       );
       const name = file === undefined ? undefined : nameBySource.get(file);
       if (file === undefined || name === undefined || name === importerName) return undefined;
-      if (!hasDirective(readFileSync(file, "utf-8"))) return undefined;
+      // `data-table` has no directive but keeps its own file when another entry
+      // imports it, so its published module is not reduced to a chunk re-export.
+      if (name !== "data-table" && !hasDirective(readFileSync(file, "utf-8"))) return undefined;
       const relative = path.posix.relative(path.posix.dirname(`/${importerName}`), `/${name}.js`);
       return { path: relative.startsWith(".") ? relative : `./${relative}`, external: true };
     });

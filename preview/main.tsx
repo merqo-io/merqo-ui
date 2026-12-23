@@ -46,6 +46,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../src/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "../src/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../src/ui/dropdown-menu";
 import { formatMoney } from "../src/money";
+import { AdminPages } from "./admin-pages";
 import "./theme.css";
 
 const LONG_STALL = "Ah Seng Traditional Charcoal Teh Tarik and Kopi Peng Stall (Blk 123 Bedok North Hawker Centre)";
@@ -151,6 +152,7 @@ function AdminBlocks() {
         />
       </Group>
       <AdminActions />
+      <AdminPages />
       <Group name="DataTable with a pinned first column">
         <DataTable
           rows={ADMIN_ROWS}

@@ -26,6 +26,8 @@ export interface AuditLogTableProps {
   emptyState?: React.ReactNode;
   /** Overrides the default rendering of `createdAt`, which is Singapore time ("7 Nov 2026, 1:30 am"). */
   dateFormatter?: (date: Date) => string;
+  /** Heading of the target column. Defaults to "Target". */
+  targetLabel?: string;
 }
 
 function humaniseAction(action: string) {
@@ -60,7 +62,7 @@ function formatTimestamp(value: string | Date, dateFormatter?: (date: Date) => s
   return formatDateTime(date);
 }
 
-export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter }: AuditLogTableProps) {
+export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter, targetLabel = "Target" }: AuditLogTableProps) {
   if (entries.length === 0) {
     return (
       <div className={cn(GROUP, "border-border px-5 py-8 text-left text-sm text-muted-foreground")}>
@@ -76,7 +78,7 @@ export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter
       >
         <span>Action</span>
         <span>Actor</span>
-        <span>Target</span>
+        <span>{targetLabel}</span>
         <span className="text-right">When</span>
       </div>
       {entries.map((entry) => (
@@ -101,11 +103,11 @@ export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter
           <span className="min-w-0 wrap-anywhere text-muted-foreground">
             {entry.target ? (
               <>
-                <span className="mr-1 text-xs font-medium sm:hidden">Target</span>
+                <span className="mr-1 text-xs font-medium sm:hidden">{targetLabel}</span>
                 {entry.target}
               </>
             ) : (
-              <span className="sr-only">No target</span>
+              <span className="sr-only">No {targetLabel.toLowerCase()}</span>
             )}
           </span>
           <span className="text-xs tabular-nums text-muted-foreground sm:whitespace-nowrap sm:text-right">

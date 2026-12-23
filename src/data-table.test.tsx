@@ -254,4 +254,17 @@ describe("DataTable stickyFirstColumn", () => {
     size.mockRestore();
     box.mockRestore();
   });
+
+  it("sets scroll padding to the pinned width, so focus is not hidden behind it", () => {
+    const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(144);
+    sticky();
+    expect(screen.getByRole("region").style.scrollPaddingLeft).toBe("144px");
+    width.mockRestore();
+  });
+
+  it("keeps an end-aligned first column right-aligned and lets a long value wrap", () => {
+    sticky({ columns: [{ header: "Amount", cell: (r) => `$${r.amount}`, align: "end" }] });
+    const inner = screen.getByRole("cell", { name: "$500" }).firstElementChild;
+    expect(inner).toHaveClass("ms-auto", "whitespace-normal");
+  });
 });

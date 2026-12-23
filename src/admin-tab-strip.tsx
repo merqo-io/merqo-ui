@@ -35,12 +35,12 @@ function Cue({ side }: { side: "earlier" | "later" }) {
   );
 }
 
+const current = (strip: HTMLElement) => strip.querySelector('[aria-current="page"]');
+
 /**
  * The scrolling row of `AdminShell`. It lives in its own client module so the
  * shell stays usable from a Server Component.
  */
-const current = (strip: HTMLElement) => strip.querySelector('[aria-current="page"]');
-
 export function AdminTabStrip({
   active,
   items,

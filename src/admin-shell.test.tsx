@@ -2,6 +2,7 @@ import * as React from "react";
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { adminTabs } from "./admin-manifest";
 import { AdminShell } from "./admin-shell";
 
 const tabs = [
@@ -110,4 +111,52 @@ describe("AdminShell", () => {
     await user.pointer({ keys: "[TouchA]", target: link });
     expect(clicked).toEqual(["/admin/vendors"]);
   });
+
+  it("accepts adminTabs output and marks the nested tab", () => {
+    const manifest = { sections: [{ id: "plans", label: "Plans", href: "/admin/plans" }] };
+    setup("/admin/plans/1", { tabs: adminTabs(manifest) });
+    expect(screen.getByRole("link", { name: "Plans" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Activity" })).toHaveAttribute(
+      "href",
+      "/admin/activity",
+    );
+  });
+
+  it("adds no hub link or account slot, and keeps the header layout, by default", () => {
+    setup("/admin", { actions: <button>Out</button> });
+    expect(screen.queryByRole("link", { name: "Merqo admin" })).toBeNull();
+    const row = screen.getByRole("banner").firstElementChild!;
+    expect(row.className).toBe("mx-auto flex max-w-5xl items-center justify-between gap-3");
+  });
+
+  it("links to the hub with a 44px target, labelled Merqo admin unless told otherwise", async () => {
+    setup("/admin", { hubHref: "https://merqo.example/admin" });
+    const link = screen.getByRole("link", { name: "Merqo admin" });
+    expect(link).toHaveAttribute("href", "https://merqo.example/admin");
+    expect(link).toHaveClass("min-h-11");
+  });
+
+  it("uses a custom hub label", () => {
+    setup("/admin", { hubHref: "/h", hubLabel: "All kits" });
+    expect(screen.getByRole("link", { name: "All kits" })).toBeInTheDocument();
+  });
+
+  it("puts the account last in the header, after actions, and lets the row wrap", async () => {
+    const taps: string[] = [];
+    setup("/admin", {
+      hubHref: "/h",
+      actions: <button>Bell</button>,
+      account: <button onClick={() => taps.push("account")}>Account</button>,
+    });
+    const header = screen.getByRole("banner");
+    const controls = [...header.querySelectorAll("a, button")].map((el) => el.textContent);
+    expect(controls).toEqual(["Merqo admin", "Bell", "Account"]);
+    expect(header.firstElementChild).toHaveClass("flex-wrap");
+    await userEvent.setup().pointer({
+      keys: "[TouchA]",
+      target: screen.getByRole("button", { name: "Account" }),
+    });
+    expect(taps).toEqual(["account"]);
+  });
 });
+

@@ -159,6 +159,11 @@ export type {
 } from "./segmented-control";
 export { StatCard } from "./stat-card";
 export type { StatCardProps } from "./stat-card";
+export { AdminActionDialog } from "./admin-action-dialog";
+export type {
+  AdminActionDialogProps,
+  AdminActionUndo,
+} from "./admin-action-dialog";
 export { ConfirmDialog } from "./confirm-dialog";
 export type { ConfirmDialogProps } from "./confirm-dialog";
 export { EmptyState } from "./empty-state";
@@ -247,6 +252,20 @@ export type { MfaFormProps, MfaEnrolment } from "./mfa-form";
 export { AdminShell } from "./admin-shell";
 export type { AdminShellProps, AdminShellLinkProps } from "./admin-shell";
 export { safeRedirectPath } from "./safe-redirect";
+export {
+  ADMIN_REASON_MAX,
+  ADMIN_RISK_POLICY,
+  adminCapabilityLabel,
+  adminTabs,
+  defineAdmin,
+} from "./admin-manifest";
+export type {
+  AdminCapability,
+  AdminManifest,
+  AdminRisk,
+  AdminRiskPolicy,
+  AdminSection,
+} from "./admin-manifest";
 export { resizeToWebp } from "./image-resize";
 export type { ResizeResult } from "./image-resize";
 export { storagePathFromPublicUrl } from "./storage-path";
@@ -341,3 +360,42 @@ export type {
   AcceptTermsPageProps,
   AcceptTermsFormProps,
 } from "./accept-terms";
+export {
+  ADMIN_PAGE_SIZE,
+  ADMIN_QUERY_MAX,
+  ADMIN_VENDOR_FILTER_STATUSES,
+  ADMIN_VENDOR_STATUSES,
+  adminActivityHref,
+  adminActivityRange,
+  adminVendorListHref,
+  parseAdminActivityParams,
+  parseAdminVendorListParams,
+  sliceAdminPage,
+} from "./admin-list-params";
+export type {
+  AdminActivityState,
+  AdminLegacyAction,
+  AdminListFilter,
+  AdminSearchParams,
+  AdminVendorListState,
+} from "./admin-list-params";
+export { adminAuditEntry } from "./admin-audit-entry";
+export type { AdminAuditRow } from "./admin-audit-entry";
+export { AdminVendorStatus } from "./admin-page-parts";
+export type { AdminFormComponent, AdminFormProps, AdminLinkComponent } from "./admin-page-parts";
+export { AdminVendorList } from "./admin-vendor-list";
+export type { AdminVendorListProps, AdminVendorRow } from "./admin-vendor-list";
+export { ADMIN_KEY_FACTS_MAX, AdminVendorPage } from "./admin-vendor-page";
+export type {
+  AdminAttentionItem,
+  AdminKeyFact,
+  AdminVendorDetail,
+  AdminVendorPageProps,
+} from "./admin-vendor-page";
+export { AdminActivityPage } from "./admin-activity-page";
+export type { AdminActivityPageProps } from "./admin-activity-page";
+export {
+  AdminActivityPageSkeleton,
+  AdminVendorListSkeleton,
+  AdminVendorPageSkeleton,
+} from "./admin-page-skeletons";

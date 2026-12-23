@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+### Added
+
+- Admin portal standard, first slice. `defineAdmin` declares a kit's admin sections and staff actions; `adminTabs`, `adminCapabilityLabel`, `ADMIN_RISK_POLICY` and `ADMIN_REASON_MAX` go with it, from `@merqo/ui` or `@merqo/ui/admin`.
+- `createAdminAction` (`@merqo/ui/admin`, server only) runs a staff action with the access check, required reason and audit log its risk level demands.
+- `AdminActionDialog`: the button for a staff action, whose risk level picks no confirmation, confirm, confirm with a reason, or reason plus typed phrase. Low-risk actions can offer Undo.
+- `AdminShell` takes `hubHref`, `hubLabel` and `account`, and accepts `adminTabs()` output as `tabs`.
+- `DataTable` takes `stickyFirstColumn` to keep the first column in view while scrolling sideways.
+- `AuditLogTable` entries take `reason` and `outcome`.
+- `ConfirmDialog` takes `confirmDisabled` and `contentClassName`.
+- Admin page templates: `AdminVendorList`, `AdminVendorPage` and `AdminActivityPage`, with `AdminVendorListSkeleton`, `AdminVendorPageSkeleton`, `AdminActivityPageSkeleton` and `AdminVendorStatus`.
+- URL state for those pages: `parseAdminVendorListParams`, `parseAdminActivityParams`, `adminVendorListHref`, `adminActivityHref`, `adminActivityRange` and `sliceAdminPage`; the status words in `ADMIN_VENDOR_STATUSES`; and `adminAuditEntry` to map an `admin_audit` row, with an optional `summary` line. The activity parser and pages take `legacyActions` for names old rows use.
+- `AuditLogTable` takes `targetLabel` to rename the Target column.
+
+### Fixed
+
+- `DataTable` with `stickyFirstColumn`: keyboard focus no longer lands behind the pinned column, and an `align: "end"` first column right-aligns and wraps.
+- `AdminActionDialog`: `disabled` set while the dialog is open now blocks Confirm too, and says so.
+
 ### Security
 
 - CI only: the workflow token is limited to `contents: read` (CodeQL `actions/missing-workflow-permissions`). Nothing the kits receive changes.

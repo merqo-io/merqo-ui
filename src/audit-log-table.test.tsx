@@ -184,3 +184,43 @@ describe("AuditLogTable data shapes", () => {
     expect(screen.getByText("X")).toHaveClass("wrap-anywhere");
   });
 });
+
+describe("AuditLogTable reason and outcome", () => {
+  const base = { actor: "staff@example.com", action: "qkit.vendor.suspend", createdAt: "2026-11-07T17:30:00Z" };
+
+  it.each([
+    ["started", "Started"],
+    ["completed", "Completed"],
+    ["failed", "Failed"],
+  ] as const)("writes the %s outcome as text", (outcome, text) => {
+    render(<AuditLogTable entries={[{ ...base, id: "1", outcome }]} />);
+    expect(screen.getByText(text, { exact: false, selector: "[data-slot=outcome]" })).toHaveTextContent(
+      `Outcome: ${text}`,
+    );
+  });
+
+  it("shows the reason on both the started and the outcome row", () => {
+    render(
+      <AuditLogTable
+        entries={[
+          { ...base, id: "2", outcome: "failed", reason: "Chargeback fraud" },
+          { ...base, id: "1", outcome: "started", reason: "Chargeback fraud" },
+        ]}
+      />,
+    );
+    expect(screen.getAllByText("Reason: Chargeback fraud")).toHaveLength(2);
+  });
+
+  it("adds nothing for an entry with neither, or with an unknown outcome", () => {
+    const { container } = render(
+      <AuditLogTable
+        entries={[
+          { ...base, id: "1" },
+          { ...base, id: "2", outcome: "queued" as never, reason: null },
+        ]}
+      />,
+    );
+    expect(container.querySelector("[data-slot=outcome]")).toBeNull();
+    expect(screen.queryByText(/Reason/)).toBeNull();
+  });
+});

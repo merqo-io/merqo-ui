@@ -18,6 +18,12 @@ describe.skipIf(!built)("DataTable build output", () => {
     expect(table).not.toMatch(/["']use client["']/);
   });
 
+  it("imports the scroll frame, which keeps its own directive", () => {
+    const scroll = readFileSync(path.join(dist, "data-table-scroll.js"), "utf-8");
+    expect(scroll.startsWith('"use client";')).toBe(true);
+    expect(table).toMatch(/from\s*"\.\/data-table-scroll\.js"/);
+  });
+
   it("imports the pager instead of inlining it", () => {
     expect(table).toMatch(/import\s*\{\s*DataTablePager\s*\}\s*from\s*"\.\/data-table-pager\.js"/);
     expect(table).not.toContain("function DataTablePager");

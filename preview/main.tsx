@@ -1,7 +1,11 @@
 import * as React from "react";
 import { createRoot } from "react-dom/client";
+import { Toaster } from "sonner";
 import {
   AccountMenu,
+  AdminActionDialog,
+  AdminShell,
+  adminTabs,
   AuditLogTable,
   AuthConfirmForm,
   AuthConfirmInvalid,
@@ -46,6 +50,7 @@ import type { Festival } from "../src/festive-calendar";
 import { FestiveMotifArt } from "../src/festive/motif-art";
 import { FestivePatternArt } from "../src/festive/pattern-art";
 import { FestiveStripArt } from "../src/festive/strip-art";
+import { AdminPages } from "./admin-pages";
 import "./theme.css";
 
 const LONG_STALL = "Ah Seng Traditional Charcoal Teh Tarik and Kopi Peng Stall (Blk 123 Bedok North Hawker Centre)";
@@ -75,6 +80,9 @@ const AUDIT: AuditLogEntry[] = [
   { id: "1", actor: "ahseng@example.com", action: "menu.item_updated", target: "Teh Tarik", detail: "Price S$1.80 to S$2.00", createdAt: NOW },
   { id: "2", actor: "mei.ling.tan.with.a.very.long.address@example.com", action: "stall.settings_changed", target: LONG_STALL, detail: null, createdAt: NOW },
   { id: "3", actor: "ahseng@example.com", action: "session.signed_in", target: null, detail: null, createdAt: NOW },
+  { id: "4", actor: "staff@example.com", action: "stall.vendor_suspended", target: LONG_STALL, reason: "Repeated chargebacks reported by three customers this week.", outcome: "failed", createdAt: NOW },
+  { id: "5", actor: "staff@example.com", action: "stall.vendor_suspended", target: LONG_STALL, reason: "Repeated chargebacks reported by three customers this week.", outcome: "started", createdAt: NOW },
+  { id: "6", actor: "staff@example.com", action: "stall.vendor_restored", target: "Teh Tarik", outcome: "completed", reason: "Cleared", createdAt: NOW },
 ];
 
 interface Row {
@@ -88,6 +96,86 @@ const ROWS: Row[] = [
   { id: "a", stall: "Ah Seng Teh Tarik", orders: 128, email: "ahseng@example.com", cents: 12850 },
   { id: "b", stall: LONG_STALL, orders: 87, email: "mei.ling.tan.with.a.very.long.address.that.keeps.going@example-vendor-domain.com", cents: 4 },
 ];
+
+const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 300));
+
+const ADMIN_ROWS = ROWS.map((row) => ({ ...row, plan: "All Access", joined: "7 Nov 2026" }));
+
+function AdminActions() {
+  const [log, setLog] = React.useState<string[]>([]);
+  const run = (name: string) => async ({ reason }: { reason?: string }) => {
+    await wait();
+    setLog((now) => [...now, reason ? `${name}: ${reason}` : name]);
+    return { success: true as const };
+  };
+  return (
+    <Group name="AdminActionDialog">
+      <div className="flex flex-wrap items-start gap-3">
+        <AdminActionDialog
+          capability={{ label: "Resend invite", risk: "low" }}
+          onAction={run("Invite resent")}
+          undo={{ message: "Invite resent", onUndo: () => setLog((now) => [...now, "Undone"]) }}
+        />
+        <AdminActionDialog capability={{ label: "Pause booth", risk: "medium" }} onAction={run("Booth paused")} />
+        <AdminActionDialog capability={{ label: "Suspend vendor", risk: "high" }} onAction={run("Vendor suspended")} />
+        <AdminActionDialog
+          capability={{ label: "Delete vendor", risk: "severe" }}
+          confirmPhrase="Ah Seng"
+          consequence="All orders and menu items for this vendor."
+          onAction={run("Vendor deleted")}
+        />
+        <AdminActionDialog
+          capability={{ label: "Reset device", risk: "low" }}
+          onAction={async () => {
+            await wait();
+            return { success: false, error: "The device is offline. Try again when it reconnects." };
+          }}
+        />
+      </div>
+      <ul className="text-sm wrap-anywhere text-muted-foreground" data-testid="admin-log">
+        {log.map((line, i) => (
+          <li key={i}>{line}</li>
+        ))}
+      </ul>
+    </Group>
+  );
+}
+
+function AdminBlocks() {
+  return (
+    <>
+      <Group name="AdminShell">
+        <AdminShell
+          className="min-h-0"
+          wordmark={<span className="font-semibold">stockkit</span>}
+          tabs={adminTabs({ sections: [{ id: "programs", label: "Programs", href: "/admin/programs" }] })}
+          pathname="/admin/vendors"
+          hubHref="#hub"
+          actions={<Button variant="outline">Alerts</Button>}
+          account={<Button variant="ghost" size="icon" aria-label="Staff account">CL</Button>}
+        />
+      </Group>
+      <AdminActions />
+      <AdminPages />
+      <Group name="DataTable with a pinned first column">
+        <DataTable
+          rows={ADMIN_ROWS}
+          getRowKey={(r) => r.id}
+          caption="Vendors"
+          stickyFirstColumn
+          columns={[
+            { header: "Stall", cell: (r) => r.stall },
+            { header: "Email", cell: (r) => r.email, className: "whitespace-nowrap" },
+            { header: "Plan", cell: (r) => r.plan, className: "whitespace-nowrap" },
+            { header: "Joined", cell: (r) => r.joined, className: "whitespace-nowrap" },
+            { header: "Orders", cell: (r) => r.orders, align: "end" },
+            { header: "Amount", cell: (r) => formatMoney(r.cents), align: "end" },
+          ]}
+        />
+      </Group>
+    </>
+  );
+}
 
 function Group({ name, children }: { name: string; children: React.ReactNode }) {
   return (
@@ -382,6 +470,8 @@ function Preview() {
         />
       </Group>
 
+      <AdminBlocks />
+
       <Group name="AuditLogTable">
         <AuditLogTable entries={AUDIT} />
         <AuditLogTable entries={[]} />
@@ -462,6 +552,7 @@ function Preview() {
       </Group>
 
       <Sheets />
+      <Toaster />
     </div>
   );
 }

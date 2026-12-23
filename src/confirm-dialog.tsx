@@ -49,6 +49,13 @@ export interface ConfirmDialogProps {
    */
   hideConfirm?: boolean;
   /**
+   * Keeps the confirm button disabled, e.g. until a field in `body` is filled.
+   * Say what is missing in the body; a disabled button explains nothing.
+   */
+  confirmDisabled?: boolean;
+  /** Classes for the dialog panel, e.g. to scroll a tall one. */
+  contentClassName?: string;
+  /**
    * `destructive` paints the confirm button red. Defaults to `destructive`
    * when `confirmPhrase` is set, otherwise `default`.
    */
@@ -106,7 +113,7 @@ function ConfirmAction({
 }: {
   hidden: boolean | undefined;
   onClick: (event: React.MouseEvent) => void;
-  disabled: boolean;
+  disabled: boolean | undefined;
   destructive: boolean;
   children: React.ReactNode;
 }) {
@@ -178,6 +185,8 @@ export function ConfirmDialog({
   consequence,
   body,
   hideConfirm,
+  confirmDisabled,
+  contentClassName,
   confirmPhrase: confirmPhraseProp,
   onConfirm,
   errorMessage = "Could not complete that action. Try again.",
@@ -243,7 +252,7 @@ export function ConfirmDialog({
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       {trigger && <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>}
-      <AlertDialogContent>
+      <AlertDialogContent className={contentClassName}>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <ConfirmDescription consequence={consequence}>
@@ -258,7 +267,7 @@ export function ConfirmDialog({
             onChange={setTyped}
             disabled={pending}
             onSubmit={() => {
-              if (matched && !pending) void confirm({ preventDefault() {} });
+              if (matched && !pending && !confirmDisabled) void confirm({ preventDefault() {} });
             }}
           />
         )}
@@ -272,7 +281,7 @@ export function ConfirmDialog({
           <ConfirmAction
             hidden={hideConfirm}
             onClick={confirm}
-            disabled={pending || !matched}
+            disabled={pending || !matched || confirmDisabled}
             destructive={resolvedVariant === "destructive"}
           >
             {pending ? (pendingLabel ?? confirmLabel) : confirmLabel}

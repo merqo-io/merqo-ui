@@ -9,6 +9,13 @@ export interface AuditLogEntry {
   action: string;
   target?: string | null;
   detail?: string | null;
+  /** The reason staff gave, from the audit row's `detail.reason`. */
+  reason?: string | null;
+  /**
+   * From `detail.outcome`. A high or severe action writes a "started" row and
+   * then a "completed" or "failed" row.
+   */
+  outcome?: "started" | "completed" | "failed" | null;
   createdAt: string | Date;
 }
 
@@ -19,11 +26,32 @@ export interface AuditLogTableProps {
   emptyState?: React.ReactNode;
   /** Overrides the default rendering of `createdAt`, which is Singapore time ("7 Nov 2026, 1:30 am"). */
   dateFormatter?: (date: Date) => string;
+  /** Heading of the target column. Defaults to "Target". */
+  targetLabel?: string;
 }
 
 function humaniseAction(action: string) {
   const spaced = action.replace(/[_-]+/g, " ").trim();
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
+// Words first, so the state never rests on colour.
+const OUTCOMES = { started: "Started", completed: "Completed", failed: "Failed" } as const;
+
+function Outcome({ value }: { value: AuditLogEntry["outcome"] }) {
+  // Rows come from a JSON column, so a value outside the type is possible.
+  if (!value || !Object.hasOwn(OUTCOMES, value)) return null;
+  return (
+    <span
+      data-slot="outcome"
+      className={cn(
+        "block text-xs font-semibold",
+        value === "failed" ? "text-destructive" : "text-muted-foreground",
+      )}
+    >
+      Outcome: {OUTCOMES[value]}
+    </span>
+  );
 }
 
 const GRID_COLS = "sm:grid-cols-[1fr_1fr_1fr_auto]";
@@ -34,7 +62,7 @@ function formatTimestamp(value: string | Date, dateFormatter?: (date: Date) => s
   return formatDateTime(date);
 }
 
-export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter }: AuditLogTableProps) {
+export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter, targetLabel = "Target" }: AuditLogTableProps) {
   if (entries.length === 0) {
     return (
       <div className={cn(GROUP, "border-border px-5 py-8 text-left text-sm text-muted-foreground")}>
@@ -50,7 +78,7 @@ export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter
       >
         <span>Action</span>
         <span>Actor</span>
-        <span>Target</span>
+        <span>{targetLabel}</span>
         <span className="text-right">When</span>
       </div>
       {entries.map((entry) => (
@@ -60,6 +88,10 @@ export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter
         >
           <span className="min-w-0 wrap-anywhere">
             {formatAction ? formatAction(entry.action) : humaniseAction(entry.action)}
+            <Outcome value={entry.outcome} />
+            {entry.reason ? (
+              <span className="block text-xs">Reason: {entry.reason}</span>
+            ) : null}
             {entry.detail ? (
               <span className="block text-xs text-muted-foreground">{entry.detail}</span>
             ) : null}
@@ -71,11 +103,11 @@ export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter
           <span className="min-w-0 wrap-anywhere text-muted-foreground">
             {entry.target ? (
               <>
-                <span className="mr-1 text-xs font-medium sm:hidden">Target</span>
+                <span className="mr-1 text-xs font-medium sm:hidden">{targetLabel}</span>
                 {entry.target}
               </>
             ) : (
-              <span className="sr-only">No target</span>
+              <span className="sr-only">No {targetLabel.toLowerCase()}</span>
             )}
           </span>
           <span className="text-xs tabular-nums text-muted-foreground sm:whitespace-nowrap sm:text-right">

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { DataTablePager, type DataTablePagerProps } from "./data-table-pager";
+import { DataTableScroll } from "./data-table-scroll";
 import { cn } from "./lib/utils";
 
 export interface DataTableColumn<T> {
@@ -38,6 +39,12 @@ export interface DataTableProps<T> {
   pagination?: DataTablePagination;
   /** Accessible name for the table. Read by screen readers only, never drawn. */
   caption?: string;
+  /**
+   * Keeps the first column in view while the table scrolls sideways, and makes
+   * the scroll area a keyboard stop. The column is painted `bg-background`; on
+   * another surface set that column's `className`, e.g. "bg-card".
+   */
+  stickyFirstColumn?: boolean;
 }
 
 const END = "text-end tabular-nums";
@@ -64,6 +71,24 @@ function wrapLongTokens(value: React.ReactNode): React.ReactNode {
   );
 }
 
+// Opaque, so columns scrolling underneath never show through. Hover lays the
+// row's translucent tint over that base instead of replacing it.
+const STICKY_CELL =
+  "sticky left-0 z-[1] bg-background after:bg-border after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:opacity-0 group-data-[scrolled=true]/scroll:after:opacity-100 group-hover/row:bg-linear-to-r group-hover/row:from-muted/50 group-hover/row:to-muted/50";
+
+// Table cells ignore max-width, so the limit sits on a box inside the cell.
+// `whitespace-normal` undoes the nowrap an end-aligned cell passes down, and
+// the auto margin aligns the box itself, which `text-end` cannot move.
+function pinned(content: React.ReactNode, end: boolean) {
+  return (
+    <div
+      className={cn("w-max max-w-36 whitespace-normal wrap-anywhere sm:max-w-xs", end && "ms-auto")}
+    >
+      {content}
+    </div>
+  );
+}
+
 const columnKey = <T,>(col: DataTableColumn<T>, index: number) =>
   col.id ?? (typeof col.header === "string" ? col.header : String(index));
 
@@ -77,7 +102,15 @@ const columnKey = <T,>(col: DataTableColumn<T>, index: number) =>
  * "caller supplies the shape" contract as `AuditLogTable`/`StatusBadge`) —
  * this component owns only the table shell, never the domain columns.
  */
-export function DataTable<T>({ rows, columns, getRowKey, emptyState, pagination, caption }: DataTableProps<T>) {
+export function DataTable<T>({
+  rows,
+  columns,
+  getRowKey,
+  emptyState,
+  pagination,
+  caption,
+  stickyFirstColumn,
+}: DataTableProps<T>) {
   if (rows.length === 0) {
     return <div className="text-sm text-muted-foreground">{emptyState ?? "No data yet."}</div>;
   }
@@ -91,47 +124,62 @@ export function DataTable<T>({ rows, columns, getRowKey, emptyState, pagination,
   const page = Math.min(Math.max(1, requested), pageCount);
   const visible = pagination ? rows.slice((page - 1) * pageSize, page * pageSize) : rows;
 
-  return (
-    <div>
-      <div className="relative w-full overflow-x-auto">
-        <table className="w-full caption-bottom text-sm">
-          {caption ? <caption className="sr-only">{caption}</caption> : null}
-          <thead className="[&_tr]:border-b">
-            <tr className="border-b transition-colors hover:bg-muted/50">
+  const rowClass = cn(
+    stickyFirstColumn && "group/row",
+    "border-b transition-colors hover:bg-muted/50",
+  );
+
+  const table = (
+      <table className="w-full caption-bottom text-sm">
+        {caption ? <caption className="sr-only">{caption}</caption> : null}
+        <thead className="[&_tr]:border-b">
+          <tr className={rowClass}>
+            {columns.map((col, i) => (
+              <th
+                key={columnKey(col, i)}
+                className={cn(
+                  "h-10 px-2 align-middle font-medium text-foreground",
+                  col.align === "end" ? cn(END, "whitespace-nowrap") : HEADER_WRAP,
+                  stickyFirstColumn && i === 0 && STICKY_CELL,
+                  col.className,
+                )}
+              >
+                {stickyFirstColumn && i === 0 ? pinned(col.header, col.align === "end") : col.header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="[&_tr:last-child]:border-0">
+          {visible.map((row) => (
+            <tr key={getRowKey(row)} className={rowClass}>
               {columns.map((col, i) => (
-                <th
+                <td
                   key={columnKey(col, i)}
                   className={cn(
-                    "h-10 px-2 align-middle font-medium text-foreground",
-                    col.align === "end" ? cn(END, "whitespace-nowrap") : HEADER_WRAP,
+                    "p-2 align-middle",
+                    col.align === "end" ? cn(END, "whitespace-nowrap") : "break-words",
+                    stickyFirstColumn && i === 0 && STICKY_CELL,
                     col.className,
                   )}
                 >
-                  {col.header}
-                </th>
+                  {stickyFirstColumn && i === 0
+                    ? pinned(col.cell(row), col.align === "end")
+                    : wrapLongTokens(col.cell(row))}
+                </td>
               ))}
             </tr>
-          </thead>
-          <tbody className="[&_tr:last-child]:border-0">
-            {visible.map((row) => (
-              <tr key={getRowKey(row)} className="border-b transition-colors hover:bg-muted/50">
-                {columns.map((col, i) => (
-                  <td
-                    key={columnKey(col, i)}
-                    className={cn(
-                      "p-2 align-middle",
-                      col.align === "end" ? cn(END, "whitespace-nowrap") : "break-words",
-                      col.className,
-                    )}
-                  >
-                    {wrapLongTokens(col.cell(row))}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </table>
+  );
+
+  return (
+    <div>
+      {stickyFirstColumn ? (
+        <DataTableScroll label={caption ?? "Table"}>{table}</DataTableScroll>
+      ) : (
+        <div className="relative w-full overflow-x-auto">{table}</div>
+      )}
       {pagination && pageCount > 1 && (
         <DataTablePager
           page={page}

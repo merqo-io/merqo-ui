@@ -1,0 +1,242 @@
+// The staff vendor list. No directive: it renders in Server Components, and the
+// only client piece it uses (`SearchField`) takes plain strings.
+import * as React from "react";
+
+import {
+  ADMIN_PAGE_SIZE,
+  ADMIN_QUERY_MAX,
+  ADMIN_VENDOR_FILTER_STATUSES,
+  ADMIN_VENDOR_STATUSES,
+  adminVendorListHref,
+  type AdminListFilter,
+  type AdminVendorListState,
+} from "./admin-list-params";
+import {
+  ADMIN_MAIN,
+  AdminLinkButton,
+  AdminListBody,
+  AdminVendorStatus,
+  DefaultAdminForm,
+  DefaultAdminLink,
+  type AdminFormComponent,
+  type AdminLinkComponent,
+} from "./admin-page-parts";
+import type { VendorActivityStatus } from "./contracts/vendor-activity";
+import { DataTable, type DataTableColumn } from "./data-table";
+import { cn } from "./lib/utils";
+import { PageHeader } from "./page-header";
+import { GROUP } from "./recipes";
+import { SearchField } from "./search-field";
+import { Button } from "./ui/button";
+
+export type AdminVendorRow = {
+  id: string;
+  name: string;
+  /** The vendor page. */
+  href: string;
+  email?: string | null;
+  status?: VendorActivityStatus | null;
+};
+
+export type AdminVendorListProps<T extends AdminVendorRow> = {
+  /** From `parseAdminVendorListParams`, given the same `statuses` and `filters`. */
+  state: AdminVendorListState;
+  /** The current page and the count across all pages. `null` when loading failed. */
+  result: { rows: T[]; total: number } | null;
+  pageSize?: number;
+  path?: string;
+  description?: React.ReactNode;
+  /** Kit columns, after Vendor and Status. */
+  columns?: DataTableColumn<T>[];
+  filters?: readonly AdminListFilter[];
+  statuses?: readonly VendorActivityStatus[];
+  LinkComponent?: AdminLinkComponent;
+  FormComponent?: AdminFormComponent;
+};
+
+function FilterRow({
+  label,
+  options,
+  current,
+  hrefFor,
+  LinkComponent,
+}: {
+  label: string;
+  options: readonly { value: string; label: string }[];
+  current: string;
+  hrefFor: (value: string) => string;
+  LinkComponent: AdminLinkComponent;
+}) {
+  return (
+    <nav aria-label={label} className="flex flex-wrap items-center gap-2">
+      <span className="w-full text-sm font-medium sm:w-16">{label}</span>
+      {[{ value: "", label: "All" }, ...options].map((option) => {
+        const active = option.value === current;
+        return (
+          <AdminLinkButton
+            key={option.value}
+            href={hrefFor(option.value)}
+            LinkComponent={LinkComponent}
+            variant={active ? "default" : "outline"}
+            aria-current={active ? "true" : undefined}
+          >
+            {option.label}
+          </AdminLinkButton>
+        );
+      })}
+    </nav>
+  );
+}
+
+type FilterProps = {
+  state: AdminVendorListState;
+  path: string;
+  filters: readonly AdminListFilter[];
+  statuses: readonly VendorActivityStatus[];
+  LinkComponent: AdminLinkComponent;
+  FormComponent: AdminFormComponent;
+};
+
+function Filters({ state, path, filters, statuses, LinkComponent, FormComponent }: FilterProps) {
+  return (
+    <div className="space-y-3">
+      <FormComponent
+        key={adminVendorListHref(path, state, {})}
+        action={path}
+        role="search"
+        className="flex gap-2"
+      >
+        <SearchField
+          name="q"
+          size="lg"
+          aria-label="Search vendors"
+          placeholder="Search vendors"
+          defaultValue={state.q}
+          maxLength={ADMIN_QUERY_MAX}
+          wrapperClassName="min-w-0 flex-1 sm:max-w-sm"
+        />
+        {state.status && <input type="hidden" name="status" value={state.status} />}
+        {Object.entries(state.filters).map(([name, value]) => (
+          <input key={name} type="hidden" name={name} value={value} />
+        ))}
+        <Button type="submit" variant="outline" className="h-11 px-4">
+          Search
+        </Button>
+      </FormComponent>
+      <FilterRow
+        label="Status"
+        options={statuses.map((value) => ({ value, label: ADMIN_VENDOR_STATUSES[value].label }))}
+        current={state.status ?? ""}
+        hrefFor={(value) =>
+          adminVendorListHref(path, state, {
+            status: statuses.find((known) => known === value) ?? null,
+          })
+        }
+        LinkComponent={LinkComponent}
+      />
+      {filters.map((filter) => (
+        <FilterRow
+          key={filter.name}
+          label={filter.label}
+          options={filter.options}
+          current={state.filters[filter.name] ?? ""}
+          hrefFor={(value) =>
+            adminVendorListHref(path, state, {
+              filters: { ...state.filters, [filter.name]: value },
+            })
+          }
+          LinkComponent={LinkComponent}
+        />
+      ))}
+    </div>
+  );
+}
+
+function vendorColumns<T extends AdminVendorRow>(
+  LinkComponent: AdminLinkComponent,
+  extra: DataTableColumn<T>[],
+): DataTableColumn<T>[] {
+  return [
+    {
+      header: "Vendor",
+      className: "bg-card ps-4",
+      cell: (row) => (
+        <>
+          <LinkComponent
+            href={row.href}
+            className="flex min-h-11 min-w-11 items-center font-medium underline decoration-border underline-offset-4 hover:decoration-foreground"
+          >
+            {row.name}
+          </LinkComponent>
+          {row.email ? (
+            <span className="block text-xs text-muted-foreground">{row.email}</span>
+          ) : null}
+        </>
+      ),
+    },
+    {
+      header: "Status",
+      // The badge may wrap, so a two-column list fits a phone without scrolling.
+      cell: (row) => <AdminVendorStatus status={row.status} />,
+    },
+    ...extra,
+  ];
+}
+
+export function AdminVendorList<T extends AdminVendorRow>({
+  state,
+  result,
+  pageSize = ADMIN_PAGE_SIZE,
+  path = "/admin/vendors",
+  description,
+  columns = [],
+  filters = [],
+  statuses = ADMIN_VENDOR_FILTER_STATUSES,
+  LinkComponent = DefaultAdminLink,
+  FormComponent = DefaultAdminForm,
+}: AdminVendorListProps<T>): React.ReactElement {
+  const filtered =
+    state.q !== "" || state.status !== null || Object.keys(state.filters).length > 0;
+
+  return (
+    <main className={ADMIN_MAIN}>
+      <PageHeader title="Vendors" description={description} />
+      <AdminListBody
+        result={result}
+        what="vendors"
+        one="vendor"
+        many="vendors"
+        nothingTitle="No vendors yet"
+        noMatchTitle="No vendors match"
+        filtered={filtered}
+        page={state.page}
+        pageSize={pageSize}
+        hrefFor={(page) => adminVendorListHref(path, state, { page })}
+        retryHref={adminVendorListHref(path, state)}
+        clearHref={path}
+        LinkComponent={LinkComponent}
+        filters={
+          <Filters
+            state={state}
+            path={path}
+            filters={filters}
+            statuses={statuses}
+            LinkComponent={LinkComponent}
+            FormComponent={FormComponent}
+          />
+        }
+        renderRows={(rows) => (
+          <div className={cn(GROUP, "overflow-hidden")}>
+            <DataTable
+              rows={rows}
+              columns={vendorColumns(LinkComponent, columns)}
+              getRowKey={(row) => row.id}
+              caption="Vendors"
+              stickyFirstColumn
+            />
+          </div>
+        )}
+      />
+    </main>
+  );
+}

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- Admin portal standard, first slice. `defineAdmin` declares a kit's admin sections and staff actions; `adminTabs`, `adminCapabilityLabel`, `ADMIN_RISK_POLICY` and `ADMIN_REASON_MAX` go with it, from `@merqo/ui` or `@merqo/ui/admin`.
+- `createAdminAction` (`@merqo/ui/admin`, server only) runs a staff action with the access check, required reason and audit log its risk level demands.
+
 ### Security
 
 - CI only: the workflow token is limited to `contents: read` (CodeQL `actions/missing-workflow-permissions`). Nothing the kits receive changes.

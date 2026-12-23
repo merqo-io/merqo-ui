@@ -247,6 +247,20 @@ export type { MfaFormProps, MfaEnrolment } from "./mfa-form";
 export { AdminShell } from "./admin-shell";
 export type { AdminShellProps, AdminShellLinkProps } from "./admin-shell";
 export { safeRedirectPath } from "./safe-redirect";
+export {
+  ADMIN_REASON_MAX,
+  ADMIN_RISK_POLICY,
+  adminCapabilityLabel,
+  adminTabs,
+  defineAdmin,
+} from "./admin-manifest";
+export type {
+  AdminCapability,
+  AdminManifest,
+  AdminRisk,
+  AdminRiskPolicy,
+  AdminSection,
+} from "./admin-manifest";
 export { resizeToWebp } from "./image-resize";
 export type { ResizeResult } from "./image-resize";
 export { storagePathFromPublicUrl } from "./storage-path";

@@ -38,6 +38,16 @@ export function AdminVendorStatus({ status }: { status?: VendorActivityStatus | 
   return <StatusBadge status={status} config={ADMIN_VENDOR_STATUSES} />;
 }
 
+/** Whether a node would put anything on the page, looking through arrays and fragments. */
+export function hasContent(node: React.ReactNode): boolean {
+  if (node === null || node === undefined || typeof node === "boolean" || node === "") return false;
+  if (Array.isArray(node)) return node.some(hasContent);
+  if (React.isValidElement<{ children?: React.ReactNode }>(node) && node.type === React.Fragment) {
+    return hasContent(node.props.children);
+  }
+  return true;
+}
+
 export function AdminSectionBlock({
   title,
   aside,

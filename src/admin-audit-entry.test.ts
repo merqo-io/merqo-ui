@@ -31,6 +31,27 @@ describe("adminAuditEntry", () => {
     });
   });
 
+  it("falls back to the target id only when the kit gave no target", () => {
+    expect(adminAuditEntry({ ...ROW, target: undefined }).target).toBe("card-9");
+    expect(adminAuditEntry({ ...ROW, target: null }).target).toBeNull();
+    expect(adminAuditEntry({ ...ROW, target: "" }).target).toBeNull();
+  });
+
+  it("passes a kit's readable line and actor through", () => {
+    expect(adminAuditEntry({ ...ROW, actor: "System", summary: "  Plan: free to pro " })).toMatchObject({
+      actor: "System",
+      detail: "Plan: free to pro",
+    });
+    for (const summary of [null, "", "   ", { a: 1 } as never]) {
+      expect(adminAuditEntry({ ...ROW, summary }).detail).toBeUndefined();
+    }
+  });
+
+  it("cuts a long reason between code points", () => {
+    const reason = `${"a".repeat(499)}\u{1F600}\u{1F600}`;
+    expect(adminAuditEntry({ ...ROW, detail: { reason } }).reason).toBe(`${"a".repeat(499)}\u{1F600}`);
+  });
+
   it.each([null, undefined, "reason", 7, ["a"], { reason: { a: 1 }, outcome: "deleted" }, { reason: 5, outcome: ["failed"] }, { reason: "   ", outcome: "__proto__" }])(
     "ignores hostile detail %j",
     (detail) => {

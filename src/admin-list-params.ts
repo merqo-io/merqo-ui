@@ -2,7 +2,7 @@
 // survives a refresh and can be passed to a database query. Everything read
 // from a URL is untrusted. No directive: Server Components call these.
 
-import type { AdminCapability } from "./admin-manifest";
+import { adminCapabilityLabel, type AdminCapability } from "./admin-manifest";
 import type { VendorActivityStatus } from "./contracts/vendor-activity";
 import type { StatusBadgeConfig } from "./status-badge";
 
@@ -47,6 +47,29 @@ export type AdminVendorListState = {
   /** Kit filters that are set, by name. */
   filters: Readonly<Record<string, string>>;
 };
+
+/** An action old audit rows use that the manifest no longer declares. */
+export type AdminLegacyAction = { name: string; label: string };
+
+/** Every action the log can be filtered by. A manifest capability wins a shared name. */
+export function adminActivityActions(
+  manifest: { capabilities: Record<string, AdminCapability> },
+  legacyActions: readonly AdminLegacyAction[] = [],
+): AdminLegacyAction[] {
+  const labels = new Map<string, string>();
+  for (const [name, { label }] of Object.entries(manifest.capabilities)) labels.set(name, label);
+  for (const { name, label } of legacyActions) if (!labels.has(name)) labels.set(name, label);
+  return Array.from(labels, ([name, label]) => ({ name, label }));
+}
+
+export function adminActionLabel(
+  manifest: { capabilities: Record<string, AdminCapability> },
+  legacyActions: readonly AdminLegacyAction[],
+  name: string,
+): string {
+  const known = adminActivityActions(manifest, legacyActions).find((action) => action.name === name);
+  return known ? known.label : adminCapabilityLabel(manifest, name);
+}
 
 export type AdminActivityState = {
   action: string | null;
@@ -132,13 +155,16 @@ function readDay(params: AdminSearchParams, key: string): string | null {
 export function parseAdminActivityParams(
   params: AdminSearchParams,
   manifest: { capabilities: Record<string, AdminCapability> },
+  options: { legacyActions?: readonly AdminLegacyAction[] } = {},
 ): AdminActivityState {
   const action = read(params, "action");
   let from = readDay(params, "from");
   let to = readDay(params, "to");
   if (from && to && from > to) [from, to] = [to, from];
   return {
-    action: Object.hasOwn(manifest.capabilities, action) ? action : null,
+    action: adminActivityActions(manifest, options.legacyActions).some((a) => a.name === action)
+      ? action
+      : null,
     from,
     to,
     page: readPage(params),

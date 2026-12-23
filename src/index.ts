@@ -374,6 +374,7 @@ export {
 } from "./admin-list-params";
 export type {
   AdminActivityState,
+  AdminLegacyAction,
   AdminListFilter,
   AdminSearchParams,
   AdminVendorListState,

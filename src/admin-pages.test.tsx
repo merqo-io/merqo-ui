@@ -169,6 +169,39 @@ describe("AdminVendorPage", () => {
     expect(container.querySelector("dl")).toBeNull();
   });
 
+  it.each([
+    ["an empty fragment", <></>],
+    ["a fragment of nothing", <>{false}{null}</>],
+    ["nested nothing", [<React.Fragment key="a">{[undefined, ""]}<>{false}</></React.Fragment>]],
+  ])("leaves out a section holding only %s", (_, nothing) => {
+    render(
+      <AdminVendorPage
+        manifest={none}
+        vendor={VENDOR}
+        actions={nothing}
+        panels={[{ title: "Booths", content: nothing }]}
+      />,
+    );
+    expect(headings()).toEqual(["Kopi Stall", "Needs attention", "Recent activity"]);
+  });
+
+  it("keeps a section whose fragment holds something", () => {
+    render(<AdminVendorPage manifest={none} vendor={VENDOR} actions={<>{false}<>{0}</></>} />);
+    expect(headings()).toContain("Actions");
+  });
+
+  it("labels legacy actions in recent activity", () => {
+    const activity = [{ ...VENDOR.activity[0], action: "set_pricing" }];
+    render(
+      <AdminVendorPage
+        manifest={none}
+        legacyActions={[{ name: "set_pricing", label: "Changed prices" }]}
+        vendor={{ ...VENDOR, activity }}
+      />,
+    );
+    expect(screen.getByText("Changed prices")).toBeInTheDocument();
+  });
+
   it("shows the first six key facts and warns", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const facts = Array.from({ length: 8 }, (_, i) => ({ label: `Fact ${i}`, value: i }));
@@ -208,6 +241,39 @@ describe("AdminActivityPage", () => {
     });
     expect(link("Clear filters")).toHaveAttribute("href", "/admin/activity");
     expect(link("Next page")).toHaveAttribute("href", "/admin/activity?action=loopkit.card.remove&from=2026-12-01&page=4");
+  });
+
+  it("filters and labels legacy actions, a manifest capability winning", () => {
+    const legacyActions = [
+      { name: "set_pricing", label: "Changed prices" },
+      { name: "loopkit.card.remove", label: "Old removal" },
+    ];
+    render(
+      <AdminActivityPage
+        manifest={admin}
+        legacyActions={legacyActions}
+        state={parseAdminActivityParams({ action: "set_pricing" }, admin, { legacyActions })}
+        result={{ rows: [...rows, { ...rows[0], id: "2", action: "set_pricing" }], total: 2 }}
+      />,
+    );
+    const options = within(screen.getByRole("combobox")).getAllByRole("option");
+    expect(options.map((o) => o.textContent)).toEqual(["All actions", "Remove card", "Changed prices"]);
+    expect(screen.getByRole("combobox")).toHaveValue("set_pricing");
+    expect(screen.queryByText("Old removal")).toBeNull();
+    expect(screen.getAllByText("Changed prices")).toHaveLength(2);
+  });
+
+  it("shows the action filter for legacy actions alone", () => {
+    const legacyActions = [{ name: "set_pricing", label: "Changed prices" }];
+    render(
+      <AdminActivityPage
+        manifest={none}
+        legacyActions={legacyActions}
+        state={parseAdminActivityParams({}, none, { legacyActions })}
+        result={{ rows, total: 1 }}
+      />,
+    );
+    expect(screen.getByRole("combobox")).toBeInTheDocument();
   });
 
   it("has no action filter for a kit with no staff actions", () => {

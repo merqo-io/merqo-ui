@@ -111,6 +111,15 @@ describe("parseAdminActivityParams", () => {
     }
   });
 
+  it("accepts the kit's legacy actions, and no other name", () => {
+    const legacyActions = [{ name: "set_pricing", label: "Set pricing" }];
+    expect(parseAdminActivityParams({ action: "set_pricing" }, admin, { legacyActions }).action).toBe("set_pricing");
+    expect(parseAdminActivityParams({ action: "set_pricing" }, admin).action).toBeNull();
+    for (const action of ["delete_product", "__proto__"]) {
+      expect(parseAdminActivityParams({ action }, admin, { legacyActions }).action).toBeNull();
+    }
+  });
+
   it("puts a reversed range in order", () => {
     expect(parseAdminActivityParams({ from: "2026-12-09", to: "2026-12-01" }, admin)).toMatchObject({
       from: "2026-12-01",

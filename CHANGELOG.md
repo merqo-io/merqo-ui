@@ -12,7 +12,7 @@
 - `AuditLogTable` entries take `reason` and `outcome`.
 - `ConfirmDialog` takes `confirmDisabled` and `contentClassName`.
 - Admin page templates: `AdminVendorList`, `AdminVendorPage` and `AdminActivityPage`, with `AdminVendorListSkeleton`, `AdminVendorPageSkeleton`, `AdminActivityPageSkeleton` and `AdminVendorStatus`.
-- URL state for those pages: `parseAdminVendorListParams`, `parseAdminActivityParams`, `adminVendorListHref`, `adminActivityHref`, `adminActivityRange` and `sliceAdminPage`; the status words in `ADMIN_VENDOR_STATUSES`; and `adminAuditEntry` to map an `admin_audit` row.
+- URL state for those pages: `parseAdminVendorListParams`, `parseAdminActivityParams`, `adminVendorListHref`, `adminActivityHref`, `adminActivityRange` and `sliceAdminPage`; the status words in `ADMIN_VENDOR_STATUSES`; and `adminAuditEntry` to map an `admin_audit` row, with an optional `summary` line. The activity parser and pages take `legacyActions` for names old rows use.
 - `AuditLogTable` takes `targetLabel` to rename the Target column.
 
 ### Fixed

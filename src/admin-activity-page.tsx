@@ -4,10 +4,13 @@ import * as React from "react";
 
 import {
   ADMIN_PAGE_SIZE,
+  adminActionLabel,
+  adminActivityActions,
   adminActivityHref,
   type AdminActivityState,
+  type AdminLegacyAction,
 } from "./admin-list-params";
-import { adminCapabilityLabel, type AdminManifest } from "./admin-manifest";
+import type { AdminManifest } from "./admin-manifest";
 import {
   ADMIN_MAIN,
   AdminListBody,
@@ -23,6 +26,8 @@ import { Input } from "./ui/input";
 
 export type AdminActivityPageProps = {
   manifest: Pick<AdminManifest, "capabilities">;
+  /** The list given to `parseAdminActivityParams`. */
+  legacyActions?: readonly AdminLegacyAction[];
   /** From `parseAdminActivityParams`. */
   state: AdminActivityState;
   /** The current page and the count across all pages. `null` when loading failed. */
@@ -37,17 +42,16 @@ export type AdminActivityPageProps = {
 const FIELD = "flex min-w-0 flex-col gap-1 text-sm font-medium";
 
 function Filters({
-  manifest,
+  actions,
   state,
   path,
   FormComponent,
 }: {
-  manifest: AdminActivityPageProps["manifest"];
+  actions: readonly AdminLegacyAction[];
   state: AdminActivityState;
   path: string;
   FormComponent: AdminFormComponent;
 }) {
-  const actions = Object.keys(manifest.capabilities);
   return (
     <FormComponent
       key={adminActivityHref(path, state, {})}
@@ -64,9 +68,9 @@ function Filters({
             className="h-11 w-full rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm"
           >
             <option value="">All actions</option>
-            {actions.map((name) => (
+            {actions.map(({ name, label }) => (
               <option key={name} value={name}>
-                {adminCapabilityLabel(manifest, name)}
+                {label}
               </option>
             ))}
           </select>
@@ -89,6 +93,7 @@ function Filters({
 
 export function AdminActivityPage({
   manifest,
+  legacyActions = [],
   state,
   result,
   pageSize = ADMIN_PAGE_SIZE,
@@ -115,13 +120,18 @@ export function AdminActivityPage({
         clearHref={path}
         LinkComponent={LinkComponent}
         filters={
-          <Filters manifest={manifest} state={state} path={path} FormComponent={FormComponent} />
+          <Filters
+            actions={adminActivityActions(manifest, legacyActions)}
+            state={state}
+            path={path}
+            FormComponent={FormComponent}
+          />
         }
         renderRows={(rows) => (
           <AuditLogTable
             entries={rows}
             targetLabel="Vendor"
-            formatAction={(name) => adminCapabilityLabel(manifest, name)}
+            formatAction={(name) => adminActionLabel(manifest, legacyActions, name)}
           />
         )}
       />

@@ -2255,6 +2255,10 @@ filters? })` and `parseAdminActivityParams(searchParams, manifest)` turn
 untrusted `searchParams` into a typed state: the query is trimmed and cut to
 100 characters, the page is at least 1, and unknown statuses, filter values,
 actions and impossible dates are dropped. A reversed date range is swapped.
+Actions that old audit rows use and the manifest no longer declares go in one
+`legacyActions` list of `{ name, label }`, given to the activity parser and to
+`AdminActivityPage` (and `AdminVendorPage`, for the labels in recent activity).
+A manifest capability wins a shared name.
 `adminVendorListHref` and `adminActivityHref` build the URL back; any change
 without a `page` returns to page 1.
 
@@ -2262,9 +2266,24 @@ without a `page` returns to page 1.
 failed. `pageSize` (default `ADMIN_PAGE_SIZE`, 25) must match the query. A
 list small enough to hold in memory passes
 `sliceAdminPage(matchingRows, state.page)` after filtering it. A PostgREST
-`range()` that starts past the last row is an error (`PGRST103`), so treat it
-as `{ rows: [], total }`: the template then offers the last page. Escape `%`
-and `_` before putting `state.q` in an `ilike` pattern.
+`range()` that starts past the last row is an error (`PGRST103`) and carries no
+count. Run a separate count query (`head: true`, `count: "exact"`) with the
+same filters and return `{ rows: [], total }`: the template then offers the
+last page. Escape `%` and `_` before putting `state.q` in an `ilike` pattern.
+
+A `catch` around a load must not swallow Next's `notFound()` and redirects, so
+the examples share one that lets them through:
+
+```ts
+// lib/load-failed.ts
+import { unstable_rethrow } from "next/navigation";
+
+export function loadFailed(error: unknown): null {
+  unstable_rethrow(error);
+  console.error(error);
+  return null;
+}
+```
 
 Statuses read "Needs attention", "Stuck", "Quiet", "New" and "Healthy"; a
 vendor without one reads "No status". "Expiring" is qkit's: pass the same
@@ -2285,9 +2304,31 @@ because the page and template are both on the server.
 export default async function Page({ searchParams }: { searchParams: Promise<AdminSearchParams> }) {
   await requireAdmin();
   const state = parseAdminVendorListParams(await searchParams);
-  // Resolves to { rows: { id, name, href, status }[], total } or null.
-  const result = await listVendors(state).catch(() => null);
+  const result = await listVendors(state).catch(loadFailed);
   return <AdminVendorList state={state} result={result} LinkComponent={Link} />;
+}
+
+async function listVendors({ q, page }: AdminVendorListState) {
+  const db = await createServiceClient();
+  const pattern = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+  const from = (page - 1) * ADMIN_PAGE_SIZE;
+  const { data, count, error } = await db
+    .from("vendors")
+    .select("id, name", { count: "exact" })
+    .ilike("name", pattern)
+    .order("name")
+    .range(from, from + ADMIN_PAGE_SIZE - 1);
+  if (error?.code === "PGRST103") {
+    const past = await db
+      .from("vendors")
+      .select("id", { count: "exact", head: true })
+      .ilike("name", pattern);
+    if (past.error) throw past.error;
+    return { rows: [], total: past.count ?? 0 };
+  }
+  if (error) throw error;
+  const rows = data.map((v) => ({ id: v.id, name: v.name, href: `/admin/vendors/${v.id}` }));
+  return { rows, total: count ?? 0 };
 }
 ```
 
@@ -2295,43 +2336,68 @@ Vendor page. The order is fixed: header with status and up to six key facts
 (extra ones are dropped with a development warning), actions, needs attention,
 your `panels`, recent activity. Plans and billing change only in the hub, so
 give the plan as a fact, with an `href` to the hub if wanted. Leave `actions`
-out when there are none. Call `notFound()` for an unknown vendor; `null` means
-it failed to load.
+out when there are none; a section with nothing to render is dropped, but a
+component that itself returns null cannot be detected. Call `notFound()` for an
+unknown vendor; `null` means it failed to load.
 
 ```tsx
 // app/admin/vendors/[id]/page.tsx
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
-  const vendor = await loadVendor((await params).id).catch(() => null);
+  const { id } = await params;
+  // loadVendor resolves to undefined for an unknown id and throws on a failure.
+  const vendor = await loadVendor(id).catch(loadFailed);
+  if (vendor === undefined) notFound();
   return (
     <AdminVendorPage
       manifest={admin}
       // { name, status, facts, attention: [{ id, title }], activity: rows.map(adminAuditEntry) }
       vendor={vendor}
-      panels={[{ title: "Booths", content: <BoothList id={(await params).id} /> }]}
+      panels={[{ title: "Booths", content: <BoothList id={id} /> }]}
       LinkComponent={Link}
     />
   );
 }
 ```
 
-Activity page. Action names come from the manifest; the action filter is left
-out when it has none. `adminAuditEntry(row)` maps an `admin_audit` row, taking
-only the string `reason` and a known `outcome` from `detail`; set `row.actor`
-to the staff email and `row.target` to the vendor's name. Dates are Singapore
-days, and `adminActivityRange(state)` gives the instants to query with.
+Activity page. Action names come from the manifest and `legacyActions`; the
+action filter is left out when both are empty. Dates are Singapore days, and
+`adminActivityRange(state)` gives the instants to query with.
+
+`adminAuditEntry(row)` maps an `admin_audit` row, taking only the string
+`reason` and a known `outcome` from the `detail` column. Set the rest on the row
+before mapping it:
+
+- `actor`: the staff email, or for example `"System"` on a row no person made.
+  Without it `admin_id` is shown, which on a system row can be the vendor's own
+  id.
+- `target`: the vendor's name. Resolve a product, booth or other target to its
+  vendor, or pass `null` when there is none. Only a row with no `target` at all
+  shows `target_id`.
+- `summary`: an optional readable line about the change, shown under the action.
+  Nothing else in `detail` is shown, so build it here from what old rows hold.
 
 ```tsx
 // app/admin/activity/page.tsx
 export default async function Page({ searchParams }: { searchParams: Promise<AdminSearchParams> }) {
   await requireAdmin();
-  const state = parseAdminActivityParams(await searchParams, admin);
+  const legacyActions = [{ name: "set_pricing", label: "Set pricing" }];
+  const state = parseAdminActivityParams(await searchParams, admin, { legacyActions });
   const { fromInclusive, toExclusive } = adminActivityRange(state);
-  // Filter created_at >= fromInclusive and < toExclusive when set.
+  // listAudit filters created_at >= fromInclusive and < toExclusive when set,
+  // counts past-the-end pages as listVendors does, and sets actor and target.
   const result = await listAudit({ ...state, fromInclusive, toExclusive })
     .then(({ rows, total }) => ({ rows: rows.map(adminAuditEntry), total }))
-    .catch(() => null);
-  return <AdminActivityPage manifest={admin} state={state} result={result} LinkComponent={Link} />;
+    .catch(loadFailed);
+  return (
+    <AdminActivityPage
+      manifest={admin}
+      legacyActions={legacyActions}
+      state={state}
+      result={result}
+      LinkComponent={Link}
+    />
+  );
 }
 ```
 

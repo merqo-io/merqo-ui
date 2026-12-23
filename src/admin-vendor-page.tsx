@@ -10,9 +10,11 @@ import {
   AdminSectionBlock,
   AdminVendorStatus,
   DefaultAdminLink,
+  hasContent,
   type AdminLinkComponent,
 } from "./admin-page-parts";
-import { adminCapabilityLabel, type AdminManifest } from "./admin-manifest";
+import { adminActionLabel, type AdminLegacyAction } from "./admin-list-params";
+import type { AdminManifest } from "./admin-manifest";
 import { AuditLogTable, type AuditLogEntry } from "./audit-log-table";
 import type { VendorActivityStatus } from "./contracts/vendor-activity";
 import { cn } from "./lib/utils";
@@ -49,9 +51,18 @@ export type AdminVendorPageProps = {
   manifest: Pick<AdminManifest, "capabilities">;
   /** `null` when loading failed. An unknown vendor is the kit's `notFound()`. */
   vendor: AdminVendorDetail | null;
-  /** `AdminActionDialog` buttons. Leave out when the kit has no staff actions. */
+  /** Names old audit rows use, as on the Activity page. */
+  legacyActions?: readonly AdminLegacyAction[];
+  /**
+   * `AdminActionDialog` buttons. Leave out when the kit has no staff actions.
+   * The section is dropped when there is nothing to render, but a component
+   * that itself returns null cannot be detected.
+   */
   actions?: React.ReactNode;
-  /** The kit's own sections, between "Needs attention" and "Recent activity". */
+  /**
+   * The kit's own sections, between "Needs attention" and "Recent activity".
+   * One with nothing to render is dropped, on the same rule as `actions`.
+   */
   panels?: readonly { title: string; content: React.ReactNode }[];
   backHref?: string;
   /** Where "All activity" goes. */
@@ -130,6 +141,7 @@ function Attention({
 
 export function AdminVendorPage({
   manifest,
+  legacyActions = [],
   vendor,
   actions,
   panels = [],
@@ -167,7 +179,7 @@ export function AdminVendorPage({
         </div>
       </PageHeader>
       <KeyFacts facts={vendor.facts ?? []} LinkComponent={LinkComponent} />
-      {React.Children.toArray(actions).length > 0 && (
+      {hasContent(actions) && (
         <AdminSectionBlock title="Actions">
           <div className="flex flex-wrap items-start gap-2">{actions}</div>
         </AdminSectionBlock>
@@ -175,7 +187,7 @@ export function AdminVendorPage({
       <AdminSectionBlock title="Needs attention">
         <Attention items={vendor.attention} LinkComponent={LinkComponent} />
       </AdminSectionBlock>
-      {panels.map((panel) => (
+      {panels.filter((panel) => hasContent(panel.content)).map((panel) => (
         <AdminSectionBlock key={panel.title} title={panel.title}>
           {panel.content}
         </AdminSectionBlock>
@@ -193,7 +205,7 @@ export function AdminVendorPage({
         <AuditLogTable
           entries={vendor.activity}
           targetLabel="Vendor"
-          formatAction={(name) => adminCapabilityLabel(manifest, name)}
+          formatAction={(name) => adminActionLabel(manifest, legacyActions, name)}
         />
       </AdminSectionBlock>
     </main>

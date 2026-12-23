@@ -10,10 +10,15 @@ export type AdminAuditRow = {
   target_id: string | null;
   detail?: unknown;
   created_at: string;
-  /** Staff name or email; falls back to `admin_id`. */
+  /** Who acted: a staff email, or e.g. "System". Falls back to `admin_id`. */
   actor?: string | null;
-  /** The vendor's name; falls back to `target_id`. */
+  /**
+   * The vendor's name. Left out, `target_id` is shown; `null` or "" means the
+   * row has no vendor.
+   */
   target?: string | null;
+  /** A readable line about the change, written by the kit. */
+  summary?: string | null;
 };
 
 const OUTCOMES = ["started", "completed", "failed"] as const;
@@ -28,12 +33,16 @@ function field(detail: unknown, key: string): string | null {
 
 export function adminAuditEntry(row: AdminAuditRow): AuditLogEntry {
   const outcome = field(row.detail, "outcome");
+  const reason = field(row.detail, "reason");
+  const summary = typeof row.summary === "string" ? row.summary.trim() : "";
   return {
     id: row.id,
     actor: row.actor || row.admin_id || "Unknown",
     action: row.action,
-    target: row.target || row.target_id,
-    reason: field(row.detail, "reason")?.slice(0, ADMIN_REASON_MAX) ?? null,
+    target: row.target === undefined ? row.target_id : row.target || null,
+    // By code point, as the runner cuts it, so no surrogate pair is split.
+    reason: reason === null ? null : Array.from(reason).slice(0, ADMIN_REASON_MAX).join(""),
+    ...(summary ? { detail: summary } : {}),
     outcome: OUTCOMES.find((known) => known === outcome) ?? null,
     createdAt: row.created_at,
   };

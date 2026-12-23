@@ -612,7 +612,9 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   the target column.
   `reason` and `outcome` (`"started"`, `"completed"` or `"failed"`, the values
   `createAdminAction` writes to `detail.reason` and `detail.outcome`) are shown
-  as text under the action. A high or severe action has two rows, one
+  as text under the action. An entry with a `targetHref` shows its `target` as
+  a link, rendered by `LinkComponent` (default a plain anchor; `next/link`
+  fits). A high or severe action has two rows, one
   "Outcome: Started" and one with the result; a lone started row means the
   outcome is unknown.
 - `StatTile` / `DeltaPill` — the label/value/delta content shared by every
@@ -2156,6 +2158,16 @@ install only what the entries you import need.
   kind names are generic parameters, so each kit keeps its own union. Kit
   queries (`summarizeIncidents`, stuck-job incidents, `order_status_events`)
   stay in the kit.
+  The entry also re-exports the pure helpers server data code needs:
+  `parseAdminVendorListParams`, `parseAdminActivityParams`,
+  `adminVendorListHref`, `adminActivityHref`, `adminActivityRange`,
+  `adminAuditEntry`, `sliceAdminPage`, `ADMIN_PAGE_SIZE` and their types. A data
+  module that imports them from here does not load the root barrel; they are
+  exported from the root too.
+
+  ```ts
+  import { adminActivityRange, adminAuditEntry, ADMIN_PAGE_SIZE } from "@merqo/ui/admin";
+  ```
 
   ```ts
   import { recordAudit } from "@merqo/ui/admin";
@@ -2318,7 +2330,9 @@ return a runner call, before it awaits or calls anything else.
 
 - The check counts only as a top-level statement of the function. Inside an
   `if`, `try`, loop, closure, conditional expression, logical assignment,
-  destructuring default, optional call or `Promise.all` it does not.
+  destructuring default, optional call or `Promise.all` it does not. An
+  optional call to the check or a runner (`requireAdmin?.()`) is skipped when
+  the function is missing, so it does not count either.
 - Before it, any other call, `new`, tagged template or `import()` is reported,
   awaited or not, because an un-awaited call has already started. That covers
   arguments to the check or the runner and parameter defaults. So does
@@ -2353,10 +2367,11 @@ filters? })` and `parseAdminActivityParams(searchParams, manifest)` turn
 untrusted `searchParams` into a typed state: the query is trimmed and cut to
 100 characters, the page is at least 1, and unknown statuses, filter values,
 actions and impossible dates are dropped. A reversed date range is swapped.
-Actions that old audit rows use and the manifest no longer declares go in one
+Actions the log holds that the manifest does not declare go in one
 `legacyActions` list of `{ name, label }`, given to the activity parser and to
 `AdminActivityPage` (and `AdminVendorPage`, for the labels in recent activity).
-A manifest capability wins a shared name.
+That covers names only old rows use, and live vendor, device and system actions
+that are not staff buttons. A manifest capability wins a shared name.
 `adminVendorListHref` and `adminActivityHref` build the URL back; any change
 without a `page` returns to page 1.
 
@@ -2391,11 +2406,16 @@ vendor without one reads "No status". "Expiring" is qkit's: pass the same
 
 `LinkComponent` takes `next/link`'s `Link` and `FormComponent` takes
 `next/form`'s `Form`. For `loading.tsx` use `AdminVendorListSkeleton`,
-`AdminVendorPageSkeleton` or `AdminActivityPageSkeleton`.
+`AdminVendorPageSkeleton` or `AdminActivityPageSkeleton`. A `loading.tsx` at or
+above a page starts the response before the page runs, so its `notFound()`
+answers with status 200.
 
 Vendor list. `columns` adds `DataTable` columns after Vendor and Status, and
 `filters` adds rows of filter links. Column `cell` functions are fine here
-because the page and template are both on the server.
+because the page and template are both on the server. A kit with no vendor
+status passes `statuses={[]}` to the parser and the template, which drops the
+Status filter and column. `children` renders between the header and the list,
+also when the list is empty or failed to load, for a form or stat tiles.
 
 ```tsx
 // app/admin/vendors/page.tsx
@@ -2477,9 +2497,35 @@ before mapping it:
   id.
 - `target`: the vendor's name. Resolve a product, booth or other target to its
   vendor, or pass `null` when there is none. Only a row with no `target` at all
-  shows `target_id`.
+  shows `target_id`. Ids that are not vendors, such as an order, booking or
+  printer, belong in `summary`, which fills the entry's `detail` line.
 - `summary`: an optional readable line about the change, shown under the action.
   Nothing else in `detail` is shown, so build it here from what old rows hold.
+
+`AuditLogEntry.targetHref` turns the target into a link. Add it to the mapped
+entry, for example `{ ...adminAuditEntry(row), targetHref }`. The activity and
+vendor pages render it with their `LinkComponent`. The target column is headed
+"Vendor"; `targetLabel` renames it on the activity page, for a kit whose rows
+are about something else.
+
+A kit that keeps view events in the same table (the hub's `view_vendor`) leaves
+those rows out in its own loader unless that action is the one picked in the
+Action filter.
+
+`state.vendor` narrows the log to one vendor, read from `?vendor=`. It is unset
+when the URL has none or it is blank. When the value cannot be used (over 254
+characters, or holding control characters) it is `""`: return no rows, as for
+any vendor you cannot match, and never the whole log. The page then shows
+"Vendor: " with `vendorName`, else the raw value, else "Not recognised", and a
+"Show all vendors" link that keeps the other filters.
+
+- The value is untrusted. Check it against your id type (a UUID, an email)
+  before building a PostgREST `.or()` string from it: a comma or a bracket
+  changes the filter.
+- Match the same rows as the vendor page's activity query, so both show one
+  history.
+- Link there from the vendor page with
+  `activityHref={adminActivityHref("/admin/activity", { action: null, from: null, to: null, page: 1, vendor: id })}`.
 
 ```tsx
 // app/admin/activity/page.tsx
@@ -2490,6 +2536,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Adm
   const { fromInclusive, toExclusive } = adminActivityRange(state);
   // listAudit filters created_at >= fromInclusive and < toExclusive when set,
   // counts past-the-end pages as listVendors does, and sets actor and target.
+  // With `state.vendor` set it returns that vendor's rows only, and none for a
+  // value it cannot match, "" included.
   const result = await listAudit({ ...state, fromInclusive, toExclusive })
     .then(({ rows, total }) => ({ rows: rows.map(adminAuditEntry), total }))
     .catch(loadFailed);
@@ -2499,6 +2547,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Adm
       legacyActions={legacyActions}
       state={state}
       result={result}
+      // vendorNameFor resolves to null for a value that names no vendor.
+      vendorName={state.vendor ? await vendorNameFor(state.vendor) : null}
       LinkComponent={Link}
     />
   );

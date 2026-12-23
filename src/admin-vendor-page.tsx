@@ -205,6 +205,7 @@ export function AdminVendorPage({
         <AuditLogTable
           entries={vendor.activity}
           targetLabel="Vendor"
+          LinkComponent={LinkComponent}
           formatAction={(name) => adminActionLabel(manifest, legacyActions, name)}
         />
       </AdminSectionBlock>

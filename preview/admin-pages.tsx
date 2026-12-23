@@ -145,6 +145,34 @@ export function AdminPages() {
           pageSize={2}
         />
       </Frame>
+      <Frame name="Activity one vendor">
+        <AdminActivityPage
+          manifest={admin}
+          state={parseAdminActivityParams({ vendor: LONG_EMAIL }, admin)}
+          vendorName={LONG_NAME}
+          result={{ rows: ACTIVITY.map((entry) => ({ ...entry, targetHref: "#target" })), total: ACTIVITY.length }}
+        />
+      </Frame>
+      <Frame name="Activity unusable vendor">
+        <AdminActivityPage
+          manifest={admin}
+          state={parseAdminActivityParams({ vendor: "x".repeat(300) }, admin)}
+          result={{ rows: [], total: 0 }}
+        />
+      </Frame>
+      <Frame name="Vendor list without status">
+        <AdminVendorList
+          state={parseAdminVendorListParams({}, { statuses: [] })}
+          statuses={[]}
+          result={sliceAdminPage(VENDORS, 1)}
+          columns={[{ header: "Plan", cell: (row) => row.plan }]}
+        >
+          <section className="rounded-xl border border-border bg-card p-4 text-sm">
+            <h2 className="font-medium">Grant a kit</h2>
+            <p className="wrap-anywhere text-muted-foreground">A section the kit adds above its list, for {LONG_EMAIL}.</p>
+          </section>
+        </AdminVendorList>
+      </Frame>
       <Frame name="Activity nothing yet">
         <AdminActivityPage manifest={{ capabilities: {} }} state={parseAdminActivityParams({}, admin)} result={{ rows: [], total: 0 }} />
       </Frame>

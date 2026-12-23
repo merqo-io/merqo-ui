@@ -152,3 +152,40 @@ describe("sliceAdminPage", () => {
     expect(sliceAdminPage(rows, 9, 2)).toEqual({ rows: [], total: 5 });
   });
 });
+
+describe("activity vendor filter", () => {
+  const read = (vendor: string | string[] | undefined) => parseAdminActivityParams({ vendor }, admin).vendor;
+  const state = { action: null, from: null, to: null, page: 3 };
+
+  it("reads a trimmed vendor, the first of a repeated parameter", () => {
+    expect(read("  ah@example.com \n")).toBe("ah@example.com");
+    expect(read(["v-1", "v-2"])).toBe("v-1");
+    expect(read("a".repeat(254))).toBe("a".repeat(254));
+  });
+
+  it("treats an absent or blank value as no filter", () => {
+    for (const value of [undefined, "", "   ", "\t\n", []]) expect(read(value)).toBeUndefined();
+  });
+
+  it("keeps an unusable value as asked for, never as no filter", () => {
+    for (const value of ["a".repeat(255), "a\u0000b", "a\nb", "\u0007", "\ud800"]) {
+      expect(read(value)).toBe("");
+    }
+  });
+
+  it("round-trips every form through the URL", () => {
+    for (const vendor of ["v-1", "a+b @example.com&x=1", ""]) {
+      const url = new URL(adminActivityHref("/a", { ...state, vendor }), "https://kit.test");
+      expect(parseAdminActivityParams(Object.fromEntries(url.searchParams), admin)).toMatchObject({ vendor, page: 3 });
+    }
+  });
+
+  it("writes no parameter without a vendor, and drops the page when it is cleared", () => {
+    for (const vendor of [undefined, null]) {
+      expect(adminActivityHref("/a", { ...state, vendor })).toBe("/a?page=3");
+    }
+    expect(adminActivityHref("/a", { ...state, from: "2026-12-01", vendor: "v-1" }, { vendor: null })).toBe(
+      "/a?from=2026-12-01",
+    );
+  });
+});

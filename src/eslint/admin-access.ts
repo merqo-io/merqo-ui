@@ -191,7 +191,7 @@ const rule: Rule.RuleModule = {
     ],
     messages: {
       unchecked:
-        "'{{name}}' must run the access check first: await {{checks}}() before anything else is awaited, outside any condition.",
+        "'{{name}}' must run the access check first: await {{checks}}() before anything else is awaited or called, outside any condition.",
       unresolved:
         "The access check in '{{name}}' cannot be verified. Declare it in this file as a plain function that awaits {{checks}}() first.",
     },

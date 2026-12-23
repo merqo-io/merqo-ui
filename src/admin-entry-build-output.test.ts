@@ -1,0 +1,54 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+import * as server from "./admin";
+import * as root from "./index";
+
+const dist = path.resolve(__dirname, "../dist");
+const built = existsSync(path.join(dist, "admin.js"));
+
+// A kit's data module needs these without loading the root barrel.
+const HELPERS = [
+  "ADMIN_PAGE_SIZE",
+  "adminActivityHref",
+  "adminActivityRange",
+  "adminAuditEntry",
+  "adminVendorListHref",
+  "parseAdminActivityParams",
+  "parseAdminVendorListParams",
+  "sliceAdminPage",
+] as const;
+
+describe("@merqo/ui/admin entry", () => {
+  it.each(HELPERS)("re-exports the root's %s", (name) => {
+    expect((server as Record<string, unknown>)[name]).toBe((root as Record<string, unknown>)[name]);
+  });
+});
+
+describe.skipIf(!built)("@merqo/ui/admin build output", () => {
+  const sources = () => {
+    const seen = new Map<string, string>();
+    const visit = (file: string) => {
+      if (seen.has(file)) return;
+      const source = readFileSync(path.join(dist, file), "utf-8");
+      seen.set(file, source);
+      for (const [, next] of source.matchAll(/(?:from|import)[\s(]*["']\.\/([^"']+\.js)["']/g)) visit(next);
+    };
+    visit("admin.js");
+    return seen;
+  };
+
+  it("carries the helpers", () => {
+    const code = [...sources().values()].join("\n");
+    for (const name of HELPERS) expect(code).toContain(name);
+  });
+
+  it("stays free of client code, the root barrel, React and icons", () => {
+    for (const [file, source] of sources()) {
+      expect(file).not.toBe("index.js");
+      expect(source).not.toMatch(/^\s*["']use client["']/);
+      expect(source).not.toMatch(/(?:from|import)[\s(]*["'](?:react|react-dom|react\/[^"']*|lucide-react|\.\/index\.js)["']/);
+    }
+  });
+});

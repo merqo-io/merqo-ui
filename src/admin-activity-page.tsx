@@ -7,12 +7,14 @@ import {
   adminActionLabel,
   adminActivityActions,
   adminActivityHref,
+  adminActivityVendorParam,
   type AdminActivityState,
   type AdminLegacyAction,
 } from "./admin-list-params";
 import type { AdminManifest } from "./admin-manifest";
 import {
   ADMIN_MAIN,
+  AdminLinkButton,
   AdminListBody,
   DefaultAdminForm,
   DefaultAdminLink,
@@ -35,6 +37,10 @@ export type AdminActivityPageProps = {
   pageSize?: number;
   path?: string;
   description?: React.ReactNode;
+  /** The name behind `state.vendor`, when the kit can find it. */
+  vendorName?: string | null;
+  /** Heading of the target column. Default "Vendor". */
+  targetLabel?: string;
   LinkComponent?: AdminLinkComponent;
   FormComponent?: AdminFormComponent;
 };
@@ -59,6 +65,7 @@ function Filters({
       aria-label="Filter activity"
       className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap"
     >
+      {typeof state.vendor === "string" && <input type="hidden" name="vendor" value={adminActivityVendorParam(state.vendor)} />}
       {actions.length > 0 && (
         <label className={`${FIELD} col-span-2 sm:w-56`}>
           Action
@@ -99,12 +106,27 @@ export function AdminActivityPage({
   pageSize = ADMIN_PAGE_SIZE,
   path = "/admin/activity",
   description,
+  vendorName,
+  targetLabel = "Vendor",
   LinkComponent = DefaultAdminLink,
   FormComponent = DefaultAdminForm,
 }: AdminActivityPageProps): React.ReactElement {
   return (
     <main className={ADMIN_MAIN}>
       <PageHeader title="Activity" description={description} />
+      {typeof state.vendor === "string" && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <p className="min-w-0 text-sm wrap-anywhere">
+            Vendor: {vendorName || state.vendor || "Not recognised"}
+          </p>
+          <AdminLinkButton
+            href={adminActivityHref(path, state, { vendor: null })}
+            LinkComponent={LinkComponent}
+          >
+            Show all vendors
+          </AdminLinkButton>
+        </div>
+      )}
       <AdminListBody
         result={result}
         what="activity"
@@ -112,7 +134,7 @@ export function AdminActivityPage({
         many="entries"
         nothingTitle="No activity yet"
         noMatchTitle="No activity matches"
-        filtered={Boolean(state.action || state.from || state.to)}
+        filtered={Boolean(state.action || state.from || state.to) || typeof state.vendor === "string"}
         page={state.page}
         pageSize={pageSize}
         hrefFor={(page) => adminActivityHref(path, state, { page })}
@@ -130,7 +152,8 @@ export function AdminActivityPage({
         renderRows={(rows) => (
           <AuditLogTable
             entries={rows}
-            targetLabel="Vendor"
+            targetLabel={targetLabel}
+            LinkComponent={LinkComponent}
             formatAction={(name) => adminActionLabel(manifest, legacyActions, name)}
           />
         )}

@@ -194,7 +194,8 @@ function isOwnInput(node: Node, config: Config): boolean {
 
 function isCallTo(node: Node, names: Set<string>): boolean {
   const call = unwrap(node);
-  if (call.type !== "CallExpression") return false;
+  // `check?.()` is skipped when the function is missing, so it checks nothing.
+  if (call.type !== "CallExpression" || call.optional) return false;
   const callee = unwrap(call.callee as Node);
   return callee.type === "Identifier" && names.has(callee.name as string);
 }

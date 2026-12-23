@@ -28,6 +28,11 @@ export const ADMIN_VENDOR_FILTER_STATUSES: readonly VendorActivityStatus[] = [
 export const ADMIN_PAGE_SIZE = 25;
 export const ADMIN_QUERY_MAX = 100;
 const PAGE_MAX = 100_000;
+// The longest email address, the longest thing a kit keys a vendor by.
+const VENDOR_MAX = 254;
+// What an unusable vendor is written back as. It has to differ from a blank
+// value, which means no filter, and no id or email looks like it.
+const VENDOR_UNUSABLE = "!unrecognised";
 const RESERVED = ["q", "status", "page"];
 
 export type AdminSearchParams = Record<string, string | string[] | undefined>;
@@ -48,7 +53,10 @@ export type AdminVendorListState = {
   filters: Readonly<Record<string, string>>;
 };
 
-/** An action old audit rows use that the manifest no longer declares. */
+/**
+ * An action the log holds that the manifest does not declare: one old rows use,
+ * or a live action on a vendor, device or the system that is not a staff button.
+ */
 export type AdminLegacyAction = { name: string; label: string };
 
 /** Every action the log can be filtered by. A manifest capability wins a shared name. */
@@ -77,6 +85,11 @@ export type AdminActivityState = {
   from: string | null;
   to: string | null;
   page: number;
+  /**
+   * Whose activity to show. Unset means everyone's. "" means a vendor was asked
+   * for but the value cannot be used: return no rows, never the whole log.
+   */
+  vendor?: string | null;
 };
 
 function read(params: AdminSearchParams, key: string): string {
@@ -96,6 +109,15 @@ function readQuery(params: AdminSearchParams): string {
   // Control characters and lone surrogates make a database reject the query.
   const clean = read(params, "q").replace(/[\p{Cc}\p{Cs}]+/gu, " ").trim();
   return Array.from(clean).slice(0, ADMIN_QUERY_MAX).join("").trim();
+}
+
+// Dropping an unusable value would widen one vendor's log to everyone's.
+function readVendor(params: AdminSearchParams): string | undefined {
+  const value = read(params, "vendor").trim();
+  if (!value) return undefined;
+  const unusable =
+    value === VENDOR_UNUSABLE || Array.from(value).length > VENDOR_MAX || /[\p{Cc}\p{Cs}]/u.test(value);
+  return unusable ? "" : value;
 }
 
 export function parseAdminVendorListParams(
@@ -161,6 +183,7 @@ export function parseAdminActivityParams(
   let from = readDay(params, "from");
   let to = readDay(params, "to");
   if (from && to && from > to) [from, to] = [to, from];
+  const vendor = readVendor(params);
   return {
     action: adminActivityActions(manifest, options.legacyActions).some((a) => a.name === action)
       ? action
@@ -168,7 +191,13 @@ export function parseAdminActivityParams(
     from,
     to,
     page: readPage(params),
+    ...(vendor !== undefined && { vendor }),
   };
+}
+
+/** The `vendor` parameter for a state's vendor, for a URL or a form field. */
+export function adminActivityVendorParam(vendor: string): string {
+  return vendor === "" ? VENDOR_UNUSABLE : vendor;
 }
 
 /** The URL for `state` with `change` applied. Any change without a `page` returns to page 1. */
@@ -179,7 +208,8 @@ export function adminActivityHref(
 ): string {
   const next = { ...state, ...change };
   const page = change ? (change.page ?? 1) : state.page;
-  return href(path, [["action", next.action], ["from", next.from], ["to", next.to]], page);
+  const vendor = typeof next.vendor === "string" ? adminActivityVendorParam(next.vendor) : null;
+  return href(path, [["action", next.action], ["from", next.from], ["to", next.to], ["vendor", vendor]], page);
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;

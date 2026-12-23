@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+### Added
+
+All optional, for the kits that move their staff pages to the admin templates.
+
+- `AdminActivityPage` filters by vendor: `parseAdminActivityParams` reads `vendor` into the optional `AdminActivityState.vendor`, `adminActivityHref` writes it, and the page names it (`vendorName`) with a "Show all vendors" link. A value that cannot be used is `""`, which a kit answers with no rows.
+- `AuditLogEntry.targetHref` links the target; `AuditLogTable` takes `LinkComponent`, and the activity and vendor pages pass theirs through.
+- `AdminVendorList` takes `children`, rendered between the header and the list, and `statuses={[]}` now hides the Status filter and column.
+- `AdminActivityPage` takes `targetLabel`, default "Vendor".
+- `@merqo/ui/admin` also exports the pure list and audit helpers and their types.
+
+### Changed
+
+- `merqoAdminAccess`: an optional call such as `requireAdmin?.()` no longer counts as the access check, and the message says the check comes before anything is awaited or called.
+
 ### Fixed
 
 - `AuditLogTable`: the column headings line up with the values, and rows no longer shift sideways against each other.

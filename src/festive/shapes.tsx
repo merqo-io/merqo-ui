@@ -1,15 +1,16 @@
+import type { ReactElement } from "react";
 import { range, round, swag, swagY } from "./geometry";
 import * as colour from "./palette";
 
-export function Line({ d, stroke, width = 1 }: { d: string; stroke: string; width?: number }) {
+export function Line({ d, stroke, width = 1 }: { d: string; stroke: string; width?: number }): ReactElement {
   return <path d={d} fill="none" stroke={stroke} strokeWidth={width} strokeLinecap="round" />;
 }
 
-export function Dot({ x, y, r, fill, opacity }: { x: number; y: number; r: number; fill: string; opacity?: number }) {
+export function Dot({ x, y, r, fill, opacity }: { x: number; y: number; r: number; fill: string; opacity?: number }): ReactElement {
   return <circle cx={round(x)} cy={round(y)} r={r} fill={fill} opacity={opacity} />;
 }
 
-export function Star({ x, y, r, fill }: { x: number; y: number; r: number; fill: string }) {
+export function Star({ x, y, r, fill }: { x: number; y: number; r: number; fill: string }): ReactElement {
   const points = range(10).map((i) => {
     const angle = (i * Math.PI) / 5 - Math.PI / 2;
     const reach = i % 2 ? r * 0.42 : r;
@@ -18,7 +19,7 @@ export function Star({ x, y, r, fill }: { x: number; y: number; r: number; fill:
   return <path fill={fill} d={`M${points.join("L")}Z`} />;
 }
 
-export function Blossom({ x, y, r, rotate = 0 }: { x: number; y: number; r: number; rotate?: number }) {
+export function Blossom({ x, y, r, rotate = 0 }: { x: number; y: number; r: number; rotate?: number }): ReactElement {
   const around = (distance: number, offset: number) =>
     range(5).map((i) => {
       const angle = rotate + i * 1.2566 - offset;
@@ -47,7 +48,7 @@ interface LeafProps {
   vein: string;
 }
 
-export function Leaf({ x, y, rotate, length, width, fill, vein }: LeafProps) {
+export function Leaf({ x, y, rotate, length, width, fill, vein }: LeafProps): ReactElement {
   const blade = `M0 0C${width} ${length * 0.3} ${width * 0.8} ${length * 0.7} 0 ${length}C${-width * 0.8} ${length * 0.7} ${-width} ${length * 0.3} 0 0Z`;
   return (
     <g transform={`translate(${round(x)} ${round(y)}) rotate(${round(rotate)})`}>
@@ -57,7 +58,7 @@ export function Leaf({ x, y, rotate, length, width, fill, vein }: LeafProps) {
   );
 }
 
-export function Marigold({ x, y, r, orange }: { x: number; y: number; r: number; orange: boolean }) {
+export function Marigold({ x, y, r, orange }: { x: number; y: number; r: number; orange: boolean }): ReactElement {
   const petal = orange ? colour.ORANGE : colour.MARIGOLD_YELLOW;
   const shade = orange ? colour.MARIGOLD_ORANGE_SHADE : colour.MARIGOLD_YELLOW_SHADE;
   return (
@@ -69,7 +70,7 @@ export function Marigold({ x, y, r, orange }: { x: number; y: number; r: number;
   );
 }
 
-export function Crescent({ x, y, r, fill }: { x: number; y: number; r: number; fill: string }) {
+export function Crescent({ x, y, r, fill }: { x: number; y: number; r: number; fill: string }): ReactElement {
   const tipX = round(r * 0.45);
   const tipY = round(r * 0.89);
   const inner = round(r * 0.9);
@@ -82,7 +83,7 @@ export function Crescent({ x, y, r, fill }: { x: number; y: number; r: number; f
   );
 }
 
-export function Ketupat({ x, y, size }: { x: number; y: number; size: number }) {
+export function Ketupat({ x, y, size }: { x: number; y: number; size: number }): ReactElement {
   const cell = size / 4;
   const tail = round(y + size * 0.66);
   const weave = range(16).filter((i) => ((i % 4) + (i >> 2)) % 2);
@@ -115,7 +116,7 @@ interface BuntingProps {
 }
 
 /** Alternating red and white pennants on a red cord. */
-export function Bunting({ x, width, flags, sag, y = 1.5 }: BuntingProps) {
+export function Bunting({ x, width, flags, sag, y = 1.5 }: BuntingProps): ReactElement {
   const half = (width / flags) * 0.43;
   const reach = 0.43 / flags;
   return (

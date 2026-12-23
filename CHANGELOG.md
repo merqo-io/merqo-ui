@@ -14,11 +14,16 @@
 - Admin page templates: `AdminVendorList`, `AdminVendorPage` and `AdminActivityPage`, with `AdminVendorListSkeleton`, `AdminVendorPageSkeleton`, `AdminActivityPageSkeleton` and `AdminVendorStatus`.
 - URL state for those pages: `parseAdminVendorListParams`, `parseAdminActivityParams`, `adminVendorListHref`, `adminActivityHref`, `adminActivityRange` and `sliceAdminPage`; the status words in `ADMIN_VENDOR_STATUSES`; and `adminAuditEntry` to map an `admin_audit` row, with an optional `summary` line. The activity parser and pages take `legacyActions` for names old rows use.
 - `AuditLogTable` takes `targetLabel` to rename the Target column.
+- `checkAdminContract` (`@merqo/ui/testing`): a kit's own test that every admin tab and the vendor detail page exist, capabilities are well formed and no undeclared section is hiding.
+- `merqoAdminAccess` (`@merqo/ui/eslint`): an opt-in lint rule that reports admin pages, layouts, route handlers and server actions that do not check access first. Not part of `merqoEslintPreset`.
+- `docs/admin-scorecard.md`: where each kit's staff portal stands against the standard.
 
 ### Fixed
 
 - `DataTable` with `stickyFirstColumn`: keyboard focus no longer lands behind the pinned column, and an `align: "end"` first column right-aligns and wraps.
 - `AdminActionDialog`: `disabled` set while the dialog is open now blocks Confirm too, and says so.
+- `createAdminAction`: detail that cannot be stored as a JSON object is replaced with `{ detailError: "unserialisable" }` and unstorable characters are removed from `targetId` (a `targetId` that is not a string is stored as null), so neither loses the audit row.
+- README: the admin vendor list example filters by and returns `status`, and the vendor page example passes `legacyActions`.
 
 ### Security
 

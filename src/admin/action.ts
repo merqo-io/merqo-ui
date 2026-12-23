@@ -100,18 +100,34 @@ function cleanJson(_key: string, value: unknown): unknown {
   );
 }
 
+// Stored in place of kit detail that cannot become a JSON object, so the row
+// is still written and shows that context is missing.
+const UNSERIALISABLE = { detailError: "unserialisable" };
+
 // The runner's keys are removed after cleaning, so a key that only becomes one
 // of them once cleaned is removed too.
 function callerDetail(input: Record<string, unknown> | undefined) {
-  let detail: Record<string, unknown> = { ...input };
+  let detail: Record<string, unknown>;
   try {
-    // Cleans what the client would send, at any depth.
-    detail = JSON.parse(JSON.stringify(detail), cleanJson);
+    // Cleans what the client would send, at any depth. `toJSON` can replace
+    // the whole object with a value that is not an object.
+    const sent: unknown = JSON.parse(JSON.stringify({ ...input }), cleanJson);
+    if (typeof sent !== "object" || sent === null || Array.isArray(sent)) {
+      return { ...UNSERIALISABLE };
+    }
+    detail = sent as Record<string, unknown>;
   } catch {
-    // Unserialisable detail is kept as given; the insert fails and is logged.
+    // A cycle, a BigInt, a throwing getter or a `toJSON` that yields nothing.
+    return { ...UNSERIALISABLE };
   }
   for (const key of RUNNER_KEYS) delete detail[key];
   return detail;
+}
+
+// A server action's argument is untrusted whatever its declared type, and a
+// value the column rejects would lose the row.
+function cleanTargetId(targetId: unknown): string | null {
+  return typeof targetId === "string" ? targetId.replace(UNSTORABLE, "") : null;
 }
 
 /**
@@ -147,7 +163,11 @@ export function createAdminAction<
     const reason = cleanReason(input.reason);
     if (policy.reason && reason === null) return { success: false, error: NO_REASON };
 
-    const entry = { actorId, action: capability, targetId: input.targetId };
+    const entry = {
+      actorId,
+      action: capability,
+      targetId: cleanTargetId(input.targetId),
+    };
     const detail = {
       ...callerDetail(input.detail),
       ...(reason === null ? {} : { reason }),

@@ -89,6 +89,26 @@ function checkCapabilityRisks(
 }
 
 /**
+ * The rules `defineAdmin` enforces, as a list of failures, for a manifest that
+ * may not have been through it. Each group of rules reports its first failure.
+ */
+export function adminManifestProblems(manifest: AdminManifest): string[] {
+  const rules = [
+    () => checkSections(manifest.kit, manifest.sections),
+    () => checkCapabilityNames(manifest.kit, Object.keys(manifest.capabilities)),
+    () => checkCapabilityRisks(manifest.kit, manifest.capabilities),
+  ];
+  return rules.flatMap((rule) => {
+    try {
+      rule();
+      return [];
+    } catch (error) {
+      return [(error as Error).message];
+    }
+  });
+}
+
+/**
  * Declares what a kit adds to the staff portal. Capability keys keep their
  * literal types, so a misspelt name is a type error wherever one is passed.
  * Throws on a definition that breaks the portal standard.

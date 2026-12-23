@@ -2241,6 +2241,100 @@ export async function removeCard(cardId: string, reason: string) {
   Rows are never updated.
 - `detail` must be a plain, JSON-serialisable object. `reason`, `outcome` and
   `correlationId` are the runner's keys: yours are dropped at every risk level.
+  Detail that cannot be stored as a JSON object (a cycle, a `BigInt`) is
+  replaced with `{ detailError: "unserialisable" }`, and the row is still
+  written. NUL and unpaired surrogates are removed from `targetId` too.
+
+### Enforcing the admin standard
+
+Two opt-in checks a kit turns on once. Where each kit stands is in
+[the admin scorecard](docs/admin-scorecard.md).
+
+#### Contract test
+
+```ts
+// app/admin/contract.test.ts
+import path from "node:path";
+import { checkAdminContract } from "@merqo/ui/testing";
+import { expect, it } from "vitest";
+import { admin } from "@/lib/admin";
+
+it("meets the admin portal standard", () => {
+  expect(
+    checkAdminContract({
+      manifest: admin,
+      adminDir: path.resolve(process.cwd(), "src/app/admin"),
+      // Folders with pages but no tab, on purpose.
+      allowUndeclared: [],
+    }),
+  ).toEqual([]);
+});
+```
+
+It returns one string per problem and reports:
+
+- a tab from `adminTabs(admin)` with no `page` file (route groups are seen
+  through);
+- no vendor detail page (`vendors/[id]`, or another single dynamic segment);
+- a capability with no label, an unknown risk or a wrong name, and the other
+  rules `defineAdmin` enforces;
+- a top-level page folder that no tab declares, unless `allowUndeclared` lists
+  it. Detail pages outside a section, such as `booths/[id]`, go there too.
+
+It cannot see which tab list your frame renders. Pass `tabs` (the value you give
+`AdminShell`) to compare its ids, hrefs and order with `adminTabs(admin)`. It
+reads file names only and imports no test framework.
+
+#### Access check lint rule
+
+`merqoAdminAccess` is not part of `merqoEslintPreset`: add it yourself, beside
+the preset.
+
+```js
+// eslint.config.mjs
+import { merqoAdminAccess } from "@merqo/ui/eslint";
+
+export default [
+  // ...merqoEslintPreset and the rest of your config
+  ...merqoAdminAccess({
+    accessChecks: ["requireAdmin"], // the default; the hub uses requireMerqoTeam
+    // createAdminAction runners, or your own helpers that check access first
+    runners: ["runAdminAction"],
+    severity: "error", // the default
+  }),
+];
+```
+
+In files under `app/admin/` (with or without `src/`, route groups included) it
+checks the default export, `generateMetadata` and `generateViewport` of `page`
+and `layout`, the
+HTTP handlers of `route`, every export of a `"use server"` module and every
+inline `"use server"` function. Each must await the access check, or await or
+return a runner call, before it awaits or calls anything else.
+
+- The check counts only as a top-level statement of the function. Inside an
+  `if`, `try`, loop, closure, conditional expression, logical assignment,
+  destructuring default, optional call or `Promise.all` it does not.
+- Before it, any other call, `new`, tagged template or `import()` is reported,
+  awaited or not, because an un-awaited call has already started. That covers
+  arguments to the check or the runner and parameter defaults. So does
+  returning markup.
+- The only things allowed first work on the function's own arguments:
+  awaiting them (`await params`, `await searchParams`); `Promise.all` of them;
+  their `json`, `formData`, `text`, `arrayBuffer`, `blob`, `get`, `getAll` and
+  `has` methods; and `Number`, `String`, `Boolean` and `decodeURIComponent` of
+  them. A value taken out of them into a new name is no longer an argument, so
+  convert it after the check.
+- A page or layout whose body is only `redirect()`, `permanentRedirect()` or
+  `notFound()`, with no call in its arguments, needs no check.
+- It fails closed. An export it cannot follow (re-exported from another module,
+  wrapped as `withX(fn)`, a `let`, a class) is reported.
+- It matches names, not imports, and does not follow calls. It does not see
+  server actions kept outside `app/admin/`, or `template` and `default` files.
+  Test files are ignored.
+
+A sign-out action needs no admin rights. Keep it outside `app/admin/`, or
+disable the rule on that line with the reason.
 
 ### Admin page templates
 
@@ -2308,26 +2402,31 @@ export default async function Page({ searchParams }: { searchParams: Promise<Adm
   return <AdminVendorList state={state} result={result} LinkComponent={Link} />;
 }
 
-async function listVendors({ q, page }: AdminVendorListState) {
+// `status` is a column holding the words in ADMIN_VENDOR_STATUSES.
+async function listVendors({ q, status, page }: AdminVendorListState) {
   const db = await createServiceClient();
   const pattern = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
   const from = (page - 1) * ADMIN_PAGE_SIZE;
-  const { data, count, error } = await db
-    .from("vendors")
-    .select("id, name", { count: "exact" })
-    .ilike("name", pattern)
+  // The page and the past-the-end count must apply the same filters.
+  const matching = (options: { count: "exact"; head?: boolean }) => {
+    const query = db.from("vendors").select("id, name, status", options).ilike("name", pattern);
+    return status ? query.eq("status", status) : query;
+  };
+  const { data, count, error } = await matching({ count: "exact" })
     .order("name")
     .range(from, from + ADMIN_PAGE_SIZE - 1);
   if (error?.code === "PGRST103") {
-    const past = await db
-      .from("vendors")
-      .select("id", { count: "exact", head: true })
-      .ilike("name", pattern);
+    const past = await matching({ count: "exact", head: true });
     if (past.error) throw past.error;
     return { rows: [], total: past.count ?? 0 };
   }
   if (error) throw error;
-  const rows = data.map((v) => ({ id: v.id, name: v.name, href: `/admin/vendors/${v.id}` }));
+  const rows = data.map((v) => ({
+    id: v.id,
+    name: v.name,
+    status: v.status,
+    href: `/admin/vendors/${v.id}`,
+  }));
   return { rows, total: count ?? 0 };
 }
 ```
@@ -2351,6 +2450,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <AdminVendorPage
       manifest={admin}
+      legacyActions={[{ name: "set_pricing", label: "Set pricing" }]}
       // { name, status, facts, attention: [{ id, title }], activity: rows.map(adminAuditEntry) }
       vendor={vendor}
       panels={[{ title: "Booths", content: <BoothList id={id} /> }]}

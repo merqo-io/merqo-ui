@@ -28,6 +28,7 @@ const ENTRIES = {
   "download-button": "src/download-button.tsx",
   "audit-log-table": "src/audit-log-table.tsx",
   "admin-shell": "src/admin-shell.tsx",
+  "admin-manifest": "src/admin-manifest.ts",
   "auth-shell": "src/auth-shell.tsx",
   "auth-confirm-form": "src/auth-confirm-form.tsx",
   "login-form": "src/login-form.tsx",

@@ -36,14 +36,14 @@ async function resolveClient<C extends AuditClient>(
   return typeof source === "function" ? await source() : source;
 }
 
-function failureCode(err: unknown): string {
+export function failureCode(err: unknown): string {
   if (err && typeof err === "object" && "code" in err) {
     return String((err as { code: unknown }).code);
   }
   return err instanceof Error ? err.name : "unknown";
 }
 
-function failureMessage(err: unknown): string {
+export function failureMessage(err: unknown): string {
   if (err && typeof err === "object" && "message" in err) {
     return String((err as { message: unknown }).message);
   }
@@ -52,6 +52,27 @@ function failureMessage(err: unknown): string {
 
 function logFailure(table: string, err: unknown): void {
   console.error(`${table} insert failed`, failureMessage(err), failureCode(err));
+}
+
+/** Returns the failure, already logged, or null once the row is written. */
+async function insertAudit<A extends string>(
+  source: AuditClientSource,
+  entry: AuditEntry<A>,
+): Promise<unknown> {
+  try {
+    const client = await resolveClient(source);
+    const { error } = await client.from("admin_audit").insert({
+      admin_id: entry.actorId,
+      action: entry.action,
+      target_id: entry.targetId,
+      detail: entry.detail,
+    });
+    if (error) logFailure("admin_audit", error);
+    return error;
+  } catch (err) {
+    logFailure("admin_audit", err);
+    return err ?? new Error("unknown");
+  }
 }
 
 /**
@@ -65,18 +86,18 @@ export async function recordAudit<A extends string = string>(
   source: AuditClientSource,
   entry: AuditEntry<A>,
 ): Promise<void> {
-  try {
-    const client = await resolveClient(source);
-    const { error } = await client.from("admin_audit").insert({
-      admin_id: entry.actorId,
-      action: entry.action,
-      target_id: entry.targetId,
-      detail: entry.detail,
-    });
-    if (error) logFailure("admin_audit", error);
-  } catch (err) {
-    logFailure("admin_audit", err);
-  }
+  await insertAudit(source, entry);
+}
+
+/**
+ * The same row as `recordAudit`, but a failure throws, for actions that must
+ * not run unless the trail can be written.
+ */
+export async function recordAuditStrict<A extends string = string>(
+  source: AuditClientSource,
+  entry: AuditEntry<A>,
+): Promise<void> {
+  if (await insertAudit(source, entry)) throw new Error("admin_audit insert failed");
 }
 
 /**

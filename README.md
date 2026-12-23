@@ -581,9 +581,9 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   `showComparison?: boolean` and `showFaq?: boolean` (both default `false`). The Founders price
   pair (`founders.monthly_cents` / `annual_cents`) shows in `FoundersSpots` via its `billing`
   prop only when the catalog carries it.
-- `PlanComparisonTable` — `{ rows?, className? }` where `rows` is `{ feature, free, pro }[]`
+- `PlanComparisonTable` ï¿½ `{ rows?, className? }` where `rows` is `{ feature, free, pro }[]`
   (default: the Free vs Pro rows). A semantic table with row and column headers.
-- `PaywallFaq` — `{ rows?, title? }` where `rows` is `FaqRow[]` (default: trial, card, cancel,
+- `PaywallFaq` ï¿½ `{ rows?, title? }` where `rows` is `FaqRow[]` (default: trial, card, cancel,
   monthly vs yearly and Founders answers) rendered with `FaqRows`.
 - `FoundersSpots` (since v0.65.0) â€” `{ founders, className? }` where `founders`
   is `PlanCatalog["founders"]`. A small `role="note"` block reading "Founders
@@ -2104,6 +2104,81 @@ install only what the entries you import need.
   export const audit = (actorId: string, action: Action, targetId: string | null, detail: Json) =>
     recordAudit<Action>(createServiceClient, { actorId, action, targetId, detail });
   ```
+
+### Admin manifest and staff actions
+
+Each kit declares what it adds to the staff `/admin` portal once, in one file.
+`defineAdmin`, `adminTabs`, `adminCapabilityLabel`, `ADMIN_RISK_POLICY` and
+`ADMIN_REASON_MAX` are pure, so import them from `@merqo/ui` in Server or
+Client Components; `@merqo/ui/admin` re-exports them for server code.
+
+```ts
+// lib/admin.ts
+import { defineAdmin } from "@merqo/ui";
+
+export const admin = defineAdmin({
+  kit: "loopkit",
+  sections: [{ id: "programs", label: "Programs", href: "/admin/programs" }],
+  capabilities: {
+    "loopkit.program.deactivate": { label: "Turn program off", risk: "medium" },
+    "loopkit.card.remove": { label: "Remove card", risk: "severe" },
+  },
+});
+```
+
+`sections` lists the kit's own sections only (pass `[]` for none).
+`adminTabs(admin)` returns the `AdminShell` tabs: Overview, Vendors, the
+kit's sections, Activity. `defineAdmin` throws when a capability is not named
+`<kit>.<resource>.<action>`, a section id or href repeats, a section reuses a
+required section's id, label or href, or an href is outside `/admin/`.
+`adminCapabilityLabel(admin, name)` suits `AuditLogTable`'s `formatAction`;
+a name the manifest lacks is humanised.
+
+| Risk | Confirm | Reason | Typed phrase | Audit |
+|---|---|---|---|---|
+| `low` | no | no | no | one row after success, best effort |
+| `medium` | yes | no | no | one row after success, best effort |
+| `high` | yes | yes | no | must be written first, or the action stops |
+| `severe` | yes | yes | yes | must be written first, or the action stops |
+
+The server enforces the access check, the reason and the audit. Confirmation is
+the UI's job, and the typed phrase is a UI guard only: the server never sees or
+checks it.
+
+```ts
+// app/admin/actions.ts
+"use server";
+import { createAdminAction } from "@merqo/ui/admin";
+import { admin } from "@/lib/admin";
+
+const run = createAdminAction({
+  manifest: admin,
+  requireAdmin, // async, resolves to the acting user's id
+  audit: createServiceClient,
+});
+
+export async function removeCard(cardId: string, reason: string) {
+  return run("loopkit.card.remove", { targetId: cardId, reason }, async () => {
+    const { error } = await deleteCard(cardId);
+    return error
+      ? { success: false, error: "Could not remove the card. Try again." }
+      : { success: true };
+  });
+}
+```
+
+- The callback returns an `ActionResult`. Its own `error` reaches the caller,
+  and `success: false` counts as failed.
+- A thrown error is logged on the server and replaced with a plain message.
+  Next's `redirect` and `notFound` pass through, from `requireAdmin` too. A
+  redirect counts as success, `notFound` as failure.
+- `reason` is trimmed, cut to 500 characters and stored as `detail.reason`.
+- High and severe runs write two rows that share `detail.correlationId`:
+  `detail.outcome` is `"started"`, then `"completed"` or `"failed"`. The second
+  row is best effort, so a lone `"started"` row means the outcome is unknown.
+  Rows are never updated.
+- `detail` must be a plain object. `reason`, `outcome` and `correlationId`
+  are the runner's keys and overwrite yours.
 
 ## Next.js server helpers (`@merqo/ui/next`)
 

@@ -140,7 +140,7 @@ const nationalStrip = (width: number, scale = 1) => svgOf(<FestiveStripArt festi
 
 describe("festive artwork: the Singapore flag", () => {
   it.each([
-    [65, 1],
+    [81, 1],
     [320, 1],
     [360, 1],
     [768, 2],
@@ -163,6 +163,24 @@ describe("festive artwork: the Singapore flag", () => {
     }
   });
 
+  it.each([81, 360, 768, 1280])("is painted over by nothing at %ipx", (width) => {
+    const svg = nationalStrip(width);
+    const units = [...svg.querySelectorAll("[data-strip-unit]")];
+    const flags = [...svg.querySelectorAll("[data-flag]")];
+    expect(units.length).toBeGreaterThan(0);
+    expect(flags.length).toBeGreaterThan(0);
+    for (const flag of flags) {
+      for (const unit of units) {
+        expect(unit.compareDocumentPosition(flag)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      }
+      const later = [...svg.querySelectorAll("[data-orchid]")].filter(
+        (orchid) => flag.compareDocumentPosition(orchid) & Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      expect(later.length).toBeGreaterThan(0);
+      expect(later.map(orchidSpan).filter((orchid) => overlaps(flagBox(flag), orchid))).toEqual([]);
+    }
+  });
+
   it("alternates orchid and flag pins, starting and ending on an orchid", () => {
     const pins = [...nationalStrip(1280).querySelectorAll(":scope > g:not([data-strip-unit])")];
     expect(pins.map((pin) => (pin.querySelector("[data-flag]") ? "flag" : "orchid"))).toEqual(
@@ -171,15 +189,15 @@ describe("festive artwork: the Singapore flag", () => {
     expect(pins.filter((pin) => pin.querySelector("[data-orchid]"))).toHaveLength(5);
   });
 
-  it.each([0, 20, 64])("is left out where it cannot fit, at %ipx", (width) => {
+  it.each([0, 20, 80])("is left out where it cannot fit, at %ipx", (width) => {
     const svg = nationalStrip(width);
     expect(svg.querySelector("[data-flag]")).toBeNull();
     expect(badAttributes(svg)).toEqual([]);
   });
 
   it("judges the fit in drawn units, not CSS pixels", () => {
-    expect(nationalStrip(120, 2).querySelector("[data-flag]")).toBeNull();
-    expect(nationalStrip(140, 2).querySelectorAll("[data-flag]")).toHaveLength(1);
+    expect(nationalStrip(160, 2).querySelector("[data-flag]")).toBeNull();
+    expect(nationalStrip(162, 2).querySelectorAll("[data-flag]")).toHaveLength(1);
   });
 
   it("keeps the 3:2 design with its crescent and five stars", () => {
@@ -226,7 +244,16 @@ describe("festive artwork: the Singapore flag", () => {
     );
     expect(container.querySelector("[data-flag]")).toBeNull();
     expect(container.innerHTML).not.toContain(FLAG_RED);
-    expect(container.querySelectorAll("[data-orchid]").length).toBeGreaterThan(0);
+  });
+
+  it("leaves the backdrop both orchids and firework bursts", () => {
+    const svg = svgOf(<FestivePatternArt festival="national-day" id="p" />);
+    const spokes = Array.from({ length: 12 }, (_, i) => `rotate(${i * 30})`).join();
+    const bursts = [...svg.querySelectorAll("g")].filter(
+      (node) => [...node.children].map((child) => child.getAttribute("transform")).join() === spokes,
+    );
+    expect(svg.querySelectorAll("[data-orchid]").length).toBeGreaterThan(0);
+    expect(bursts.length).toBeGreaterThan(0);
   });
 });
 

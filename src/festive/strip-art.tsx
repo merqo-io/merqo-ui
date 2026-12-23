@@ -148,9 +148,12 @@ function bow(x: number) {
 const ORCHID_GAP = 9;
 const FLAG_GAP = 23;
 const FLAG_HEIGHT = 23;
+// An orchid swings from its top, so its petals reach past their resting place
+// towards the neighbouring flag.
+const SWAY_ROOM = 8;
 
-// A repeat no wider than its two gaps has nowhere to put a flag clear of the pennants.
-const flagFits = (width: number) => width > ORCHID_GAP + FLAG_GAP;
+// A narrower repeat cannot keep a flag clear of both the pennants and a swaying orchid.
+const flagFits = (width: number) => width > ORCHID_GAP + FLAG_GAP + SWAY_ROOM;
 
 function nationalBunting(x: number, width: number, index: number) {
   const gap = (pin: number) => (pin % 2 && flagFits(width) ? FLAG_GAP : ORCHID_GAP);

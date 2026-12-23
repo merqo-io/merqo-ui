@@ -1,4 +1,5 @@
 export * from "./render-smoke";
+export { checkAdminContract, type AdminContractOptions } from "./admin-contract";
 export { totpCode } from "./totp";
 export {
   createAuthenticatedGlobalSetup,

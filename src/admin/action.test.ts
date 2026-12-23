@@ -202,13 +202,36 @@ describe("createAdminAction", () => {
         });
       });
 
-      it("runs when kit detail cannot be serialised, still without the runner's keys", async () => {
-        const detail: Record<string, unknown> = { outcome: "fake" };
-        detail.self = detail;
+      const circular: Record<string, unknown> = { outcome: "fake" };
+      circular.self = circular;
+
+      it.each([
+        ["circular", circular],
+        ["a BigInt", { total: 1n }],
+        ["a toJSON of null", { toJSON: () => null }],
+        ["a toJSON of a string", { toJSON: () => "abc" }],
+        ["a toJSON of an array", { toJSON: () => [1] }],
+        ["a toJSON of undefined", { toJSON: () => undefined }],
+        [
+          "a getter that throws",
+          {
+            get name(): string {
+              throw new Error("boom");
+            },
+          },
+        ],
+      ])("writes the row with a marker when kit detail is %s", async (_name, detail) => {
         await expect(
-          setup()(capability, { targetId: null, detail }, succeed),
+          setup()(capability, { targetId: null, reason: "asked", detail }, succeed),
         ).resolves.toEqual({ success: true });
-        expect(Object.keys(rows[0].detail)).toEqual(["self"]);
+        expect(rows.map((row) => row.detail)).toStrictEqual([
+          { detailError: "unserialisable", reason: "asked" },
+        ]);
+      });
+
+      it("removes text a jsonb column rejects from the target id", async () => {
+        await setup()(capability, { targetId: "t\u0000-\ud8001\u{1F600}" }, succeed);
+        expect(rows[0]).toMatchObject({ target_id: "t-1\u{1F600}" });
       });
 
       it("still succeeds when the row cannot be written", async () => {
@@ -295,6 +318,21 @@ describe("createAdminAction", () => {
         await run(capability, input, succeed);
         await run(capability, input, succeed);
         expect(rows[0].detail.correlationId).not.toBe(rows[2].detail.correlationId);
+      });
+
+      it("marks detail that cannot be serialised on both rows", async () => {
+        await setup()(
+          capability,
+          { ...input, targetId: "t\u0000", detail: { total: 1n } },
+          succeed,
+        );
+        expect(rows).toHaveLength(2);
+        for (const row of rows) {
+          expect(row).toMatchObject({
+            target_id: "t",
+            detail: { detailError: "unserialisable", reason: "Asked by owner" },
+          });
+        }
       });
 
       it("does not let kit detail overwrite the reason or outcome", async () => {

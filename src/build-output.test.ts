@@ -258,5 +258,24 @@ describe("build output", () => {
         expect(contents).not.toMatch(/from\s*["']react(-dom)?(\/[^"']*)?["']/);
       },
     );
+
+    it.each([
+      ["testing", "checkAdminContract"],
+      ["eslint", "merqoAdminAccess"],
+    ])("dist/%s.js exports %s and loads in plain Node", (entry, name) => {
+      const url = pathToFileURL(path.resolve(distDir, `${entry}.js`)).href;
+      const stdout = execFileSync(
+        process.execPath,
+        [
+          "--input-type=module",
+          "-e",
+          "const m = await import(process.argv[1]); process.stdout.write(typeof m[process.argv[2]]);",
+          url,
+          name,
+        ],
+        { encoding: "utf8", cwd: path.resolve(distDir, ".."), timeout: 30_000 },
+      );
+      expect(stdout).toBe("function");
+    });
   });
 });

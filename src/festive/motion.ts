@@ -6,8 +6,3 @@ export const SWAY = {
   "data-festive": "sway",
   style: { transformBox: "fill-box", transformOrigin: "50% 0" } as CSSProperties,
 } as const;
-
-export const SPIN = {
-  "data-festive": "spin",
-  style: { transformBox: "fill-box", transformOrigin: "center" } as CSSProperties,
-} as const;

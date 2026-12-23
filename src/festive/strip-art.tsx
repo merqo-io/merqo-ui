@@ -3,14 +3,16 @@ import type { Festival } from "../festive-calendar";
 import { range, round, swag, swagY } from "./geometry";
 import { SWAY } from "./motion";
 import * as colour from "./palette";
-import { Blossom, Bunting, Crescent, Dot, Ketupat, Leaf, Line, Marigold, Star } from "./shapes";
+import { Blossom, Bunting, Crescent, Dot, Ketupat, Leaf, Line, Marigold, Orchid, SingaporeFlag } from "./shapes";
 
 interface Strip {
   /** Preferred width of one repeat; the real width flexes to fit whole repeats. */
   unit: number;
-  span: (x: number, width: number) => ReactNode;
+  /** Repeats are added in groups of this size. */
+  group?: number;
+  span: (x: number, width: number, index: number) => ReactNode;
   /** Ornament where two repeats meet, and at both ends. */
-  pin?: (x: number) => ReactNode;
+  pin?: (x: number, index: number, width: number) => ReactNode;
 }
 
 function lantern(x: number, width: number) {
@@ -142,15 +144,38 @@ function bow(x: number) {
   );
 }
 
+// Room the pennants leave either side of a National Day pin, by what hangs there.
+const ORCHID_GAP = 9;
+const FLAG_GAP = 23;
+const FLAG_HEIGHT = 23;
+
+// A repeat no wider than its two gaps has nowhere to put a flag clear of the pennants.
+const flagFits = (width: number) => width > ORCHID_GAP + FLAG_GAP;
+
+function nationalBunting(x: number, width: number, index: number) {
+  const gap = (pin: number) => (pin % 2 && flagFits(width) ? FLAG_GAP : ORCHID_GAP);
+  return <Bunting x={x} width={width} from={gap(index)} to={width - gap(index + 1)} />;
+}
+
+// Orchids and flags take turns; the even repeat count puts an orchid at both ends.
+function nationalPin(x: number, index: number, width: number) {
+  if (index % 2) {
+    const half = (FLAG_HEIGHT * 1.5) / 2;
+    return flagFits(width) && <SingaporeFlag x={x - half} y={5} height={FLAG_HEIGHT} />;
+  }
+  return (
+    <g transform={`translate(${round(x)} 16) scale(1.05)`}>
+      <g {...SWAY}>
+        <Orchid />
+      </g>
+    </g>
+  );
+}
+
 const STRIPS: Record<Festival, Strip> = {
   "chinese-new-year": { unit: 138, span: lantern, pin: plumSprig },
   "hari-raya-puasa": { unit: 128, span: ketupatCord },
-  "national-day": {
-    unit: 178,
-    span: (x, width) => <Bunting x={x} width={width} flags={7} sag={4.5} />,
-    // White with a red edge: the pin sits on top of red pennants.
-    pin: (x) => <Star x={x} y={8.5} r={7.5} fill={colour.WHITE} stroke={colour.RED} />,
-  },
+  "national-day": { unit: 160, group: 2, span: nationalBunting, pin: nationalPin },
   deepavali: { unit: 122, span: toran, pin: tassel },
   christmas: { unit: 140, span: pineGarland, pin: bow },
 };
@@ -166,18 +191,18 @@ export interface FestiveStripArtProps {
 
 /** The hanging garland, decorative only. */
 export function FestiveStripArt({ festival, width, scale = 1 }: FestiveStripArtProps): ReactElement {
-  const { unit, span, pin } = STRIPS[festival];
+  const { unit, group = 1, span, pin } = STRIPS[festival];
   const drawn = width / scale;
-  const count = Math.max(1, Math.round(drawn / unit));
+  const count = group * Math.max(1, Math.round(drawn / (unit * group)));
   const step = drawn / count;
   return (
     <svg width={width} height={HEIGHT * scale} viewBox={`0 0 ${round(drawn)} ${HEIGHT}`} aria-hidden="true">
       {range(count).map((i) => (
         <g key={`span-${i}`} data-strip-unit="">
-          {span(i * step, step)}
+          {span(i * step, step, i)}
         </g>
       ))}
-      {pin && range(count + 1).map((i) => <g key={`pin-${i}`}>{pin(i * step)}</g>)}
+      {pin && range(count + 1).map((i) => <g key={`pin-${i}`}>{pin(i * step, i, step)}</g>)}
     </svg>
   );
 }

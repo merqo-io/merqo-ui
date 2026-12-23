@@ -36,3 +36,17 @@ export const BULB_AMBER = "#ffc93d";
 export const BULB_ORANGE = "#f4772e";
 export const HOLLY_BERRY_SHADE = "#b81827";
 export const SNOW_BLUE = "#86b4d4";
+
+export const ORCHID_PINK = "#f2a9d2";
+export const ORCHID_ROSE = "#e77fbc";
+export const ORCHID_EDGE = "#b93c8c";
+export const ORCHID_VEIN = "#d65fa6";
+export const ORCHID_LIP = "#a31873";
+export const ORCHID_LIP_EDGE = "#7e0f58";
+export const ORCHID_THROAT = "#f7a823";
+export const BUD_PINK = "#ee9cc7";
+export const BUD_EDGE = "#c2508f";
+
+// The national flag's own red and its surround; nothing else uses them.
+export const FLAG_RED = "#ed2939";
+export const FLAG_OUTLINE = "#999";

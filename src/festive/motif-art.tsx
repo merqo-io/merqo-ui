@@ -1,8 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import type { Festival } from "../festive-calendar";
-import { SPIN } from "./motion";
 import * as colour from "./palette";
-import { Blossom, Crescent, Dot, Line } from "./shapes";
+import { Blossom, Crescent, Dot, Line, Orchid } from "./shapes";
 
 const HOLLY_LEAF =
   "M12 14Q9.6 11.8 10.4 9.2Q7.6 9.6 7 6.6Q4.8 7.4 2.2 4.2Q2 8 3.9 9Q3 11.6 5.8 12.4Q6.4 15.4 12 14Z";
@@ -16,15 +15,10 @@ const crescentLantern = (
   </>
 );
 
-const pinwheel = (
-  <g {...SPIN}>
-    {[0, 90, 180, 270].map((turn) => (
-      <g key={turn} transform={`rotate(${turn} 12 12)`}>
-        <path d="M12 12V2.5Q18.5 3.5 18 9Z" fill={colour.RED} />
-        <path d="M12 12L18 9L12 7Z" fill={colour.WHITE} stroke={colour.RED} strokeWidth={0.6} />
-      </g>
-    ))}
-    <circle cx={12} cy={12} r={1.7} fill={colour.WHITE} stroke={colour.RED} strokeWidth={0.8} />
+// Not the flag: the motif sits beside the app name, and the flag may not form part of a trademark.
+const orchid = (
+  <g transform="translate(12 12) scale(0.857)">
+    <Orchid />
   </g>
 );
 
@@ -56,7 +50,7 @@ const holly = (
 const MOTIFS: Record<Festival, ReactNode> = {
   "chinese-new-year": <Blossom x={12} y={12} r={6.2} />,
   "hari-raya-puasa": crescentLantern,
-  "national-day": pinwheel,
+  "national-day": orchid,
   deepavali: diya,
   christmas: holly,
 };

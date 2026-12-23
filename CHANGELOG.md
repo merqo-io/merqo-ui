@@ -6,6 +6,11 @@
 
 - Admin portal standard, first slice. `defineAdmin` declares a kit's admin sections and staff actions; `adminTabs`, `adminCapabilityLabel`, `ADMIN_RISK_POLICY` and `ADMIN_REASON_MAX` go with it, from `@merqo/ui` or `@merqo/ui/admin`.
 - `createAdminAction` (`@merqo/ui/admin`, server only) runs a staff action with the access check, required reason and audit log its risk level demands.
+- `AdminActionDialog`: the button for a staff action, whose risk level picks no confirmation, confirm, confirm with a reason, or reason plus typed phrase. Low-risk actions can offer Undo.
+- `AdminShell` takes `hubHref`, `hubLabel` and `account`, and accepts `adminTabs()` output as `tabs`.
+- `DataTable` takes `stickyFirstColumn` to keep the first column in view while scrolling sideways.
+- `AuditLogTable` entries take `reason` and `outcome`.
+- `ConfirmDialog` takes `confirmDisabled` and `contentClassName`.
 
 ### Security
 

@@ -9,6 +9,13 @@ export interface AuditLogEntry {
   action: string;
   target?: string | null;
   detail?: string | null;
+  /** The reason staff gave, from the audit row's `detail.reason`. */
+  reason?: string | null;
+  /**
+   * From `detail.outcome`. A high or severe action writes a "started" row and
+   * then a "completed" or "failed" row.
+   */
+  outcome?: "started" | "completed" | "failed" | null;
   createdAt: string | Date;
 }
 
@@ -24,6 +31,25 @@ export interface AuditLogTableProps {
 function humaniseAction(action: string) {
   const spaced = action.replace(/[_-]+/g, " ").trim();
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
+// Words first, so the state never rests on colour.
+const OUTCOMES = { started: "Started", completed: "Completed", failed: "Failed" } as const;
+
+function Outcome({ value }: { value: AuditLogEntry["outcome"] }) {
+  // Rows come from a JSON column, so a value outside the type is possible.
+  if (!value || !Object.hasOwn(OUTCOMES, value)) return null;
+  return (
+    <span
+      data-slot="outcome"
+      className={cn(
+        "block text-xs font-semibold",
+        value === "failed" ? "text-destructive" : "text-muted-foreground",
+      )}
+    >
+      Outcome: {OUTCOMES[value]}
+    </span>
+  );
 }
 
 const GRID_COLS = "sm:grid-cols-[1fr_1fr_1fr_auto]";
@@ -60,6 +86,10 @@ export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter
         >
           <span className="min-w-0 wrap-anywhere">
             {formatAction ? formatAction(entry.action) : humaniseAction(entry.action)}
+            <Outcome value={entry.outcome} />
+            {entry.reason ? (
+              <span className="block text-xs">Reason: {entry.reason}</span>
+            ) : null}
             {entry.detail ? (
               <span className="block text-xs text-muted-foreground">{entry.detail}</span>
             ) : null}

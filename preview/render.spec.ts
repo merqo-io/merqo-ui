@@ -434,3 +434,99 @@ test("Money and Timestamp stay inside the page and a tap shows the exact time", 
   else await trigger.click();
   await expect(page.getByRole("dialog").getByText("20 Nov 2026, 5:30 am")).toBeVisible();
 });
+
+test("admin shell header keeps the hub link and account inside the page", async ({ page }) => {
+  const group = page.locator('[data-group="AdminShell"]');
+  const header = group.locator("header");
+  const bounds = (await header.boundingBox())!;
+  for (const control of [
+    header.getByRole("link", { name: "Merqo admin" }),
+    header.getByRole("button", { name: "Alerts" }),
+    header.getByRole("button", { name: "Staff account" }),
+  ]) {
+    const box = (await control.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width);
+  }
+  expect(await header.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test("each admin action level works end to end", async ({ page }, testInfo) => {
+  const touch = Boolean(testInfo.project.use.hasTouch);
+  const errors = watchConsole(page);
+  const group = page.locator('[data-group="AdminActionDialog"]');
+  const log = group.getByTestId("admin-log");
+  const trigger = (name: string) => group.getByRole("button", { name, exact: true });
+  const dialog = page.getByRole("alertdialog");
+  const confirm = (name: string) => dialog.getByRole("button", { name, exact: true });
+
+  await press(trigger("Resend invite"), touch);
+  await expect(log).toContainText("Invite resent");
+  await press(page.getByRole("button", { name: "Undo" }), touch);
+  await expect(log).toContainText("Undone");
+
+  await press(trigger("Reset device"), touch);
+  await expect(group.getByRole("alert")).toContainText("The device is offline");
+
+  await press(trigger("Pause booth"), touch);
+  await press(confirm("Pause booth"), touch);
+  await expect(dialog).toBeHidden();
+  await expect(log).toContainText("Booth paused");
+
+  for (const [name, done, phrase] of [
+    ["Suspend vendor", "Vendor suspended", undefined],
+    ["Delete vendor", "Vendor deleted", "Ah Seng"],
+  ] as const) {
+    await press(trigger(name), touch);
+    await expect(confirm(name)).toBeDisabled();
+    await dialog.getByRole("textbox", { name: "Reason" }).fill("Asked by the owner");
+    if (phrase) await dialog.getByRole("textbox", { name: /to confirm/ }).fill(phrase);
+    await dialog.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    await expectSheetFits(dialog, name);
+    await expectTapTargets(dialog, name, touch);
+    await expect(confirm(name)).toBeInViewport();
+    await expect(dialog.getByRole("button", { name: "Cancel" })).toBeInViewport();
+    await page.screenshot({ path: `${SHOTS}${viewportName(testInfo)}-admin-${phrase ? "severe" : "high"}.png` });
+    await press(confirm(name), touch);
+    await expect(dialog).toBeHidden();
+    await expect(log).toContainText(`${done}: Asked by the owner`);
+  }
+  expect(errors).toEqual([]);
+});
+
+test("a short phone screen can still reach a severe dialog's buttons", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 420 });
+  await page.getByRole("button", { name: "Delete vendor", exact: true }).click();
+  const dialog = page.getByRole("alertdialog");
+  const cancel = dialog.getByRole("button", { name: "Cancel" });
+  await cancel.scrollIntoViewIfNeeded();
+  await expect(cancel).toBeInViewport();
+  await dialog.getByRole("textbox", { name: "Reason" }).scrollIntoViewIfNeeded();
+  await expect(dialog.getByRole("textbox", { name: "Reason" })).toBeInViewport();
+});
+
+test("the pinned column stays put while the rest of the table scrolls", async ({ page }, testInfo) => {
+  const group = page.locator('[data-group="DataTable with a pinned first column"]');
+  const region = group.getByRole("region", { name: "Vendors" });
+  await region.scrollIntoViewIfNeeded();
+  // The preview column is wide enough for the whole table on a desktop.
+  await region.evaluate((el) => (el.parentElement!.style.maxWidth = "24rem"));
+  const first = region.locator("tbody td").first();
+  const second = region.locator("tbody td").nth(1);
+  await expect(group.locator("[data-slot=more-columns]")).toBeVisible();
+  const before = { first: (await first.boundingBox())!, second: (await second.boundingBox())! };
+  expect(before.first.width).toBeLessThanOrEqual(338);
+  await region.evaluate((el) => (el.scrollLeft = 120));
+  await expect(region.locator("..")).toHaveAttribute("data-scrolled", "true");
+  expect((await first.boundingBox())!.x).toBe(before.first.x);
+  expect((await second.boundingBox())!.x).toBeLessThan(before.second.x);
+  // The pinned cell is what is painted where the other columns passed under it.
+  const onTop = await first.evaluate((cell) => {
+    const box = cell.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.right - 4, box.top + box.height / 2);
+    return cell.contains(hit);
+  });
+  expect(onTop).toBe(true);
+  await first.hover();
+  expect(await first.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+  await page.screenshot({ path: `${SHOTS}${viewportName(testInfo)}-admin-table.png` });
+});

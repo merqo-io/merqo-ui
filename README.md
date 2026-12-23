@@ -594,7 +594,7 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   `showBillingToggle`. `PricingLadder` renders it on the Pro card automatically.
 
 - `AuditLogTable` — renders a list of audit/activity entries
-  (`{id, actor, action, target?, detail?, createdAt}`) as a bordered
+  (`{id, actor, action, target?, detail?, reason?, outcome?, createdAt}`) as a bordered
   row list: action (with `detail` as a secondary line when present),
   actor, target (an empty cell, announced as "No target" to screen readers, when omitted), and a right-aligned
   timestamp. `actor` is expected to already be a resolved display
@@ -608,6 +608,11 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   overrides the default `Intl.DateTimeFormat` rendering. Optional
   `emptyState?: ReactNode` replaces the default "No activity recorded
   yet." message for a zero-row list.
+  `reason` and `outcome` (`"started"`, `"completed"` or `"failed"`, the values
+  `createAdminAction` writes to `detail.reason` and `detail.outcome`) are shown
+  as text under the action. A high or severe action has two rows, one
+  "Outcome: Started" and one with the result; a lone started row means the
+  outcome is unknown.
 - `StatTile` / `DeltaPill` — the label/value/delta content shared by every
   kit's stats strip. Deliberately ships with no outer card shell (border/
   background/padding/hover treatment) — three real kit implementations were
@@ -734,7 +739,9 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   a phrase set and no `variant`, the button is destructive.
   `body` is a node rendered between the header and the footer, outside the
   described node, so a form or custom control is valid DOM (it sits above the
-  phrase field). `hideConfirm` drops the confirm button, for a body that
+  phrase field). `confirmDisabled` keeps the confirm button disabled, for
+  example until a field in `body` is filled (say what is missing there), and
+  `contentClassName` styles the panel. `hideConfirm` drops the confirm button, for a body that
   carries its own action such as a hold-to-close button; Cancel stays:
   `<ConfirmDialog hideConfirm body={<HoldToCloseButton />} ... />`
 
@@ -774,6 +781,13 @@ routine, irreversible and high-stakes actions.
   long text instead of staying on one line, so a 360px phone shows every
   value; add `whitespace-nowrap` in a column's `className` to keep a short
   value on one line.
+- `DataTable` also takes `stickyFirstColumn?: boolean` (off by default), which
+  keeps the first column in view while the table scrolls sideways. The scroll
+  area becomes a keyboard stop named by `caption` (else "Table"), a shade on the
+  right edge shows there is more, and the pinned column is at most 9rem wide on
+  a phone. It is painted `bg-background`; on another surface, give that column a
+  `className` such as `"bg-card"`. The table still renders in a Server
+  Component.
 - `DataTable` also takes `pagination?: {page, pageSize, onPageChange, labels?}`
   (1-based, clamped): it shows one page of `rows` with previous / next
   buttons (44px) and a "Page x of y" line, and omits the pager when
@@ -1405,7 +1419,7 @@ Security duties that stay with the kit:
   radius and error copy. A failed attempt, including a code that is too
   short, shakes the code field briefly; skipped under reduced motion.
 - `AdminShell({wordmark, tabs, pathname, actions?, badge?, backHref?,
-  backLabel?, LinkComponent?, children?})` - header with the wordmark and a
+  backLabel?, LinkComponent?, hubHref?, hubLabel?, account?, children?})` - header with the wordmark and a
   badge (default "Admin"), then a tab bar that scrolls sideways on phones.
   The active tab is the longest `href` that is a prefix of `pathname`, so an
   Overview tab at `/admin` is not active on `/admin/vendors`. `backHref` adds
@@ -1413,6 +1427,45 @@ Security duties that stay with the kit:
   `LinkComponent`. It needs no client boundary, so a server layout can render
   it. It does not render `DashboardNav`, which needs an account menu the admin
   header does not have; put sign-out and the like in `actions`.
+  `tabs` takes `adminTabs(manifest)` as it is. `hubHref` adds a link to the
+  Merqo staff portal (`hubLabel`, default "Merqo admin"; a plain `<a>`, since it
+  usually leaves the app). `account` is always last in the header, after
+  `actions`; give your control a 44px touch target. With either of these the
+  header wraps to a second line on a narrow phone instead of overflowing.
+- `AdminActionDialog({capability, onAction, confirmPhrase?, triggerLabel?,
+  triggerVariant?, title?, description?, consequence?, confirmLabel?,
+  cancelLabel?, pendingLabel?, undo?, errorMessage?, disabled?, className?})` -
+  the button for one staff action. `capability` is a manifest entry
+  (`{label, risk}`); `ADMIN_RISK_POLICY` picks the gates:
+
+  | Risk | What a press does |
+  |---|---|
+  | `low` | runs at once |
+  | `medium` | asks to confirm |
+  | `high` | asks to confirm and needs a reason |
+  | `severe` | needs a reason and the typed `confirmPhrase`, styled destructive |
+
+  `onAction({reason})` returns an `ActionResult` (what a `createAdminAction`
+  server action returns) or nothing. `{success: false, error}` and thrown errors
+  are failures: the dialog stays open, shows the message and keeps the reason
+  for a retry. A Next.js redirect keeps it busy. `reason` is trimmed, at most
+  `ADMIN_REASON_MAX` characters, `undefined` below `high`, and empty on each
+  open. `confirmPhrase` is required by type when the risk is `"severe"` or not
+  narrowed to one level, and not accepted otherwise; a severe action given a
+  blank phrase shows an error and cannot run. `undo={{message, onUndo, label?}}`
+  applies to `low` only: after success it shows `undoToast`, and a failed undo
+  is reported with `toast.error`, so the kit needs a sonner `Toaster`. No
+  success toast is shown otherwise. It is a client component; give it a server
+  action from your own client component:
+
+  ```tsx
+  "use client";
+  <AdminActionDialog
+    capability={admin.capabilities["loopkit.card.remove"]}
+    confirmPhrase={vendor.name}
+    onAction={({ reason }) => removeCard(cardId, reason ?? "")}
+  />
+  ```
 
 Wiring example in a Next.js kit:
 

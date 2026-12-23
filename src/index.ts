@@ -159,6 +159,11 @@ export type {
 } from "./segmented-control";
 export { StatCard } from "./stat-card";
 export type { StatCardProps } from "./stat-card";
+export { AdminActionDialog } from "./admin-action-dialog";
+export type {
+  AdminActionDialogProps,
+  AdminActionUndo,
+} from "./admin-action-dialog";
 export { ConfirmDialog } from "./confirm-dialog";
 export type { ConfirmDialogProps } from "./confirm-dialog";
 export { EmptyState } from "./empty-state";

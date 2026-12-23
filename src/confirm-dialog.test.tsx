@@ -299,3 +299,20 @@ describe("ConfirmDialog body and hideConfirm", () => {
     await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(1));
   });
 });
+
+describe("ConfirmDialog confirmDisabled", () => {
+  it("blocks both the button and Enter in the phrase field, and styles the panel", async () => {
+    const user = userEvent.setup();
+    const onConfirm = vi.fn();
+    setup(onConfirm, {
+      confirmDisabled: true,
+      confirmPhrase: "Kopi",
+      contentClassName: "overflow-y-auto",
+    });
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    await user.type(screen.getByRole("textbox"), "kopi{Enter}");
+    expect(screen.getByRole("button", { name: "Yes, delete" })).toBeDisabled();
+    expect(screen.getByRole("alertdialog")).toHaveClass("overflow-y-auto");
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+});

@@ -124,10 +124,10 @@ function callerDetail(input: Record<string, unknown> | undefined) {
   return detail;
 }
 
-// A server action's argument is untrusted, so the id is cleaned like the rest
-// of the row.
-function cleanTargetId(targetId: string | null): string | null {
-  return typeof targetId === "string" ? targetId.replace(UNSTORABLE, "") : targetId;
+// A server action's argument is untrusted whatever its declared type, and a
+// value the column rejects would lose the row.
+function cleanTargetId(targetId: unknown): string | null {
+  return typeof targetId === "string" ? targetId.replace(UNSTORABLE, "") : null;
 }
 
 /**

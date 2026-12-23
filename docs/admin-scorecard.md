@@ -7,14 +7,16 @@ each repo's `origin/staging`. It records what the code does, not what is planned
 |---|---|---|---|---|---|---|---|---|---|---|
 | qkit (`4be152a4`) | No | Partly: no Activity page, the audit log sits on Overview | Partly: paging only | Yes | No: latest 60 on Overview | Yes | No | Yes | No | No |
 | paykit (`56d230d`) | No | Yes | Partly: search and paging, no filter | No | Yes | None yet: no admin writes | None yet | Yes | No | No |
-| printkit (`27c8458`) | No | Partly: Overview and Activity, no Vendors | No: no vendor list | No | Yes | None yet: no admin writes | None yet | Yes: metadata checks through `adminMetadata` | No | No |
+| printkit (`ac1de3c`) | No | Partly: Overview and Activity, no Vendors | No: no vendor list | No | Yes | None yet: no admin writes | None yet | Yes: metadata checks through `adminMetadata` | No | No |
 | loopkit (`a7b4425`) | No | Yes | No | No | No: latest 100 | Yes | No | Yes | No | No |
-| stockkit (`849c718`) | No | Yes | No | No | No: latest 100 | None yet: no admin writes | None yet | Yes | No | No |
-| hub, merqo (`298ad6c`) | No | Yes | Partly: search and filter, no paging | Yes (`vendors/[email]`) | No: latest 100 | Yes | Partly: some subscription and trial actions take a reason, no risk levels | Partly: `generateMetadata` on the vendor page has none, it only echoes the URL | No | No |
+| stockkit (`f1c58e9`) | No | Yes | No | No | No: latest 100 | None yet: no admin writes | None yet | Yes | No | No |
+| hub, merqo (`c748cf5`) | No | Yes | Yes: paged in the browser, 20 a page | Yes (`vendors/[email]`) | Partly: 25 a page and a "Hide view events" filter, over the latest 100 | Yes | Partly: some subscription and trial actions take a reason, no risk levels | Partly: `generateMetadata` on the vendor page has none, it only echoes the URL | No | No |
 
 ## What the columns mean
 
 - **Manifest declared**: the kit calls `defineAdmin`.
+- **Vendor list** and **Activity**: paging in the browser counts. An Activity
+  page that reads only a fixed number of recent rows is at most Partly.
 - **All writes audited**: every server action under `app/admin` that changes
   data writes an audit row. Sign-out is not counted.
 - **Risk levels and reasons**: writes carry a risk level, and high and severe

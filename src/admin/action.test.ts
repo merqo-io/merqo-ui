@@ -234,6 +234,14 @@ describe("createAdminAction", () => {
         expect(rows[0]).toMatchObject({ target_id: "t-1\u{1F600}" });
       });
 
+      it.each([[["t\u0000"]], [1n], [{ id: "t" }], [7], [undefined]])(
+        "stores no target id when it is not a string (%s)",
+        async (targetId) => {
+          await setup()(capability, { targetId: targetId as unknown as string }, succeed);
+          expect(rows[0]).toMatchObject({ target_id: null });
+        },
+      );
+
       it("still succeeds when the row cannot be written", async () => {
         insertResults = [{ error: { message: "rls" } }];
         await expect(setup()(capability, { targetId: null }, succeed)).resolves.toEqual({

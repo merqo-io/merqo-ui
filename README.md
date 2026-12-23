@@ -2306,21 +2306,27 @@ export default [
 ```
 
 In files under `app/admin/` (with or without `src/`, route groups included) it
-checks the default export and `generateMetadata` of `page` and `layout`, the
+checks the default export, `generateMetadata` and `generateViewport` of `page`
+and `layout`, the
 HTTP handlers of `route`, every export of a `"use server"` module and every
 inline `"use server"` function. Each must await the access check, or await or
-return a runner call, before anything else is awaited.
+return a runner call, before it awaits or calls anything else.
 
 - The check counts only as a top-level statement of the function. Inside an
-  `if`, `try`, loop, closure, conditional expression or `Promise.all` it does
-  not.
-- Before it you may await the function's own arguments (`await params`,
-  `await searchParams`, `Promise.all` of them) and parse its own request
-  (`await request.json()`): they read only what the caller sent.
-- Also reported before the check: `.then()` chains, immediately called
-  functions, and returning a call or markup.
+  `if`, `try`, loop, closure, conditional expression, logical assignment,
+  destructuring default, optional call or `Promise.all` it does not.
+- Before it, any other call, `new`, tagged template or `import()` is reported,
+  awaited or not, because an un-awaited call has already started. That covers
+  arguments to the check or the runner and parameter defaults. So does
+  returning markup.
+- The only things allowed first work on the function's own arguments:
+  awaiting them (`await params`, `await searchParams`); `Promise.all` of them;
+  their `json`, `formData`, `text`, `arrayBuffer`, `blob`, `get`, `getAll` and
+  `has` methods; and `Number`, `String`, `Boolean` and `decodeURIComponent` of
+  them. A value taken out of them into a new name is no longer an argument, so
+  convert it after the check.
 - A page or layout whose body is only `redirect()`, `permanentRedirect()` or
-  `notFound()` needs no check.
+  `notFound()`, with no call in its arguments, needs no check.
 - It fails closed. An export it cannot follow (re-exported from another module,
   wrapped as `withX(fn)`, a `let`, a class) is reported.
 - It matches names, not imports, and does not follow calls. It does not see

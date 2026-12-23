@@ -44,7 +44,11 @@ describe("merqoAdminAccess", () => {
     ["a destructured check", "const { user } = await requireAdmin();"],
     [
       "a check after plain statements",
-      "const db = createClient();\n type A = string;\n await requireAdmin();",
+      'const label = "x";\n type A = string;\n const load = () => db.read();\n await requireAdmin();',
+    ],
+    [
+      "parsing its own arguments first",
+      'const { id } = await params;\n const n = Number(params.id), t = decodeURIComponent(String(searchParams.get("q")));\n await requireAdmin();',
     ],
     ["a check used in place", "const id = (await requireAdmin()).user.id;"],
     ["a returned check", "return await requireAdmin();"],
@@ -374,5 +378,85 @@ describe("merqoAdminAccess", () => {
     expect(
       await plain(action("return runAdminAction(id);"), ACTIONS),
     ).toHaveLength(1);
+  });
+});
+
+describe("merqoAdminAccess before the check", () => {
+  it.each([
+    "deleteVendor(id);\n await requireAdmin();",
+    "void db.delete(id);\n await requireAdmin();",
+    "const p = purge(id);\n await requireAdmin();\n return p;",
+    "const p = Promise.all([purge(id)]);\n await requireAdmin();",
+    "const p = new Purge(id);\n await requireAdmin();",
+    "const p = sql`delete from vendors`;\n await requireAdmin();",
+    'const p = import("./purge");\n await requireAdmin();',
+    "if (purge(id)) {}\n await requireAdmin();",
+    "const n = Number(purge(id));\n await requireAdmin();",
+    "const n = formData.delete(id);\n await requireAdmin();",
+    "const n = formData.get(purge());\n await requireAdmin();",
+    "const n = db.get(id);\n await requireAdmin();",
+    "await params[purge()];\n await requireAdmin();",
+    "await requireAdmin(createClient());",
+    'return runAdminAction("k.a.b", { targetId: purge(id) }, save);',
+  ])("flags an action that runs %s", async (body) => {
+    expect(await lint(action(body), ACTIONS)).toHaveLength(1);
+  });
+
+  it("flags a page that starts a load before the check", async () => {
+    expect(
+      await lint(page("const p = load();\n await requireAdmin();")),
+    ).toHaveLength(1);
+  });
+
+  it.each([
+    "id = await purge()",
+    "x = purge()",
+    "{ x = purge() }",
+    "[x = purge()]",
+    "{ [purge()]: x }",
+    "x = await requireAdmin()",
+  ])("scans the parameter pattern %s", async (params) => {
+    const code = `"use server";\nexport async function act(${params}) { await requireAdmin(); }`;
+    expect(await lint(code, ACTIONS)).toHaveLength(1);
+  });
+
+  it("allows a parameter default that only parses another argument", async () => {
+    const code =
+      '"use server";\nexport async function act(id, n = Number(id), fn = () => purge()) { await requireAdmin(); }';
+    expect(await lint(code, ACTIONS)).toEqual([]);
+  });
+
+  it.each([
+    "a ??= await requireAdmin();",
+    "a ||= await requireAdmin();",
+    "a &&= await requireAdmin();",
+    "const { a = await requireAdmin() } = {};",
+    "const [a = await requireAdmin()] = [];",
+    "maybe?.(await requireAdmin());",
+    "maybe?.run(await requireAdmin());",
+    "const x = maybe?.[await requireAdmin()];",
+  ])("does not count a check that may not run: %s", async (body) => {
+    expect(await lint(page(body))).toHaveLength(1);
+  });
+
+  it("counts a check that fills a pattern with a default", async () => {
+    expect(await lint(page("const { a = 1 } = await requireAdmin();"))).toEqual(
+      [],
+    );
+  });
+
+  it.each([
+    "export default function Page() { redirect(purge()); }",
+    "export default function Page() { return redirect(`/admin/${purge()}`); }",
+    'export default function Page({ x = purge() }) { redirect("/admin"); }',
+  ])("flags navigation that runs something: %s", async (code) => {
+    expect(await lint(code)).toHaveLength(1);
+  });
+
+  it("checks generateViewport", async () => {
+    const code = (body: string) =>
+      `export async function generateViewport() { ${body} }\nexport default async function P() { await requireAdmin(); }`;
+    expect(await lint(code("return db.theme();"))).toHaveLength(1);
+    expect(await lint(code("await requireAdmin();"))).toEqual([]);
   });
 });

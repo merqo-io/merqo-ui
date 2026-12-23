@@ -22,7 +22,7 @@
 
 - `DataTable` with `stickyFirstColumn`: keyboard focus no longer lands behind the pinned column, and an `align: "end"` first column right-aligns and wraps.
 - `AdminActionDialog`: `disabled` set while the dialog is open now blocks Confirm too, and says so.
-- `createAdminAction`: detail that cannot be stored as a JSON object is replaced with `{ detailError: "unserialisable" }` and unstorable characters are removed from `targetId`, so neither loses the audit row.
+- `createAdminAction`: detail that cannot be stored as a JSON object is replaced with `{ detailError: "unserialisable" }` and unstorable characters are removed from `targetId` (a `targetId` that is not a string is stored as null), so neither loses the audit row.
 - README: the admin vendor list example filters by and returns `status`, and the vendor page example passes `legacyActions`.
 
 ### Security

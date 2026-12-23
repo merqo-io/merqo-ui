@@ -241,7 +241,7 @@ const repainted = (page: Page, selector: string) =>
     );
   }, selector);
 
-const ornament = "header span.relative > svg, main .text-center span.relative > svg";
+const ornament = ":is(header span.relative > svg, main .text-center span.relative > svg)";
 
 for (const theme of ["light", "dark"]) {
   for (const scene of ["dashboard", "login"]) {

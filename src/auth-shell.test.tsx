@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { AuthShell } from "./auth-shell";
 
 describe("AuthShell", () => {
@@ -113,5 +114,41 @@ describe("AuthShell signature", () => {
     const h = screen.getByRole("heading", { level: 1 });
     expect(h).toHaveClass("px-12");
     expect(h).not.toHaveClass("pe-12");
+  });
+});
+
+describe("AuthShell decoration", () => {
+  const html = (node: React.ReactElement) => renderToStaticMarkup(node);
+
+  it("leaves the markup untouched when absent", () => {
+    expect(html(<AuthShell title="T" decoration={undefined}>x</AuthShell>)).toBe(html(<AuthShell title="T">x</AuthShell>));
+    expect(html(<AuthShell title="T">x</AuthShell>)).toContain(
+      '<main class="flex min-h-screen items-center justify-center p-5"><div class="w-full max-w-md">',
+    );
+  });
+
+  it("layers the decoration behind the card and clears its strip", () => {
+    render(
+      <AuthShell title="T" decoration={<span data-testid="deco" />}>
+        x
+      </AuthShell>,
+    );
+    const main = screen.getByRole("main");
+    expect(main).toHaveClass("relative", "has-data-[festive=login]:pt-16");
+    expect(main.firstElementChild).toBe(screen.getByTestId("deco"));
+    expect(main.lastElementChild).toHaveClass("relative");
+  });
+
+  it("drops the title padding when the signature renders nothing", () => {
+    const Nothing = () => null;
+    render(
+      <AuthShell title="T" signature={<Nothing />}>
+        x
+      </AuthShell>,
+    );
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(h1).toHaveClass("peer-empty:pe-0");
+    expect(h1.previousElementSibling).toHaveClass("peer");
+    expect(h1.previousElementSibling).toBeEmptyDOMElement();
   });
 });

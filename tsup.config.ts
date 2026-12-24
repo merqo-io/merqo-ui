@@ -34,6 +34,7 @@ const ENTRIES = {
   "download-button": "src/download-button.tsx",
   "audit-log-table": "src/audit-log-table.tsx",
   "admin-shell": "src/admin-shell.tsx",
+  "admin-tab-strip": "src/admin-tab-strip.tsx",
   "admin-action-dialog": "src/admin-action-dialog.tsx",
   "admin-manifest": "src/admin-manifest.ts",
   "admin-list-params": "src/admin-list-params.ts",

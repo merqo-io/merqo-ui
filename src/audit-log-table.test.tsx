@@ -224,3 +224,28 @@ describe("AuditLogTable reason and outcome", () => {
     expect(screen.queryByText(/Reason/)).toBeNull();
   });
 });
+
+describe("AuditLogTable columns", () => {
+  const entries: AuditLogEntry[] = [
+    { id: "1", actor: "a", action: "x", target: "t", createdAt: "2026-08-19T10:00:00.000Z" },
+    { id: "2", actor: "someone.with.a.long.address@example.com", action: "y", target: null, createdAt: "2026-01-01T00:00:00.000Z" },
+  ];
+
+  it("sizes the columns once, for the header and every row", () => {
+    const { container } = render(<AuditLogTable entries={entries} />);
+    const frame = container.firstElementChild as HTMLElement;
+    expect(frame.className).toContain("sm:grid-cols-[");
+    const lines = Array.from(frame.children) as HTMLElement[];
+    expect(lines).toHaveLength(3);
+    for (const line of lines) {
+      expect(line).toHaveClass(
+        "sm:col-span-4",
+        "sm:supports-[grid-template-columns:subgrid]:grid-cols-subgrid",
+        "sm:gap-x-4",
+      );
+      // Without subgrid a line still needs its own four columns, or its cells stack.
+      expect(line).not.toHaveClass("sm:grid-cols-subgrid");
+      expect(line).toHaveClass("sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]");
+    }
+  });
+});

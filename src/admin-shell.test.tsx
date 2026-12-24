@@ -1,6 +1,6 @@
 import * as React from "react";
-import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { adminTabs } from "./admin-manifest";
 import { AdminShell } from "./admin-shell";
@@ -160,3 +160,151 @@ describe("AdminShell", () => {
   });
 });
 
+
+describe("AdminShell tab strip on a narrow screen", () => {
+  // jsdom lays nothing out, so a 300px strip of three 150px tabs is stubbed.
+  const WIDTH = 300;
+  const TAB = 150;
+  let position = 0;
+  let calls: ScrollToOptions[] = [];
+  let reduced = false;
+
+  beforeEach(() => {
+    position = 0;
+    calls = [];
+    reduced = false;
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(WIDTH);
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(function (this: HTMLElement) {
+      return TAB * this.children.length;
+    });
+    vi.spyOn(HTMLElement.prototype, "scrollLeft", "get").mockImplementation(() => position);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.tagName === "NAV") return new DOMRect(0, 0, WIDTH, 44);
+      const index = Array.from(this.parentElement?.children ?? []).indexOf(this);
+      return new DOMRect(index * TAB - position, 0, TAB, 44);
+    });
+    HTMLElement.prototype.scrollTo = function (this: HTMLElement, options?: ScrollToOptions | number) {
+      const to = options as ScrollToOptions;
+      calls.push(to);
+      position = Math.max(0, Math.min(to.left ?? 0, this.scrollWidth - WIDTH));
+    } as HTMLElement["scrollTo"];
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: reduced && query.includes("reduce") }));
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    delete (HTMLElement.prototype as Partial<HTMLElement>).scrollTo;
+  });
+
+  const cue = (container: HTMLElement, side: "earlier" | "later") =>
+    container.querySelector(`[data-slot="${side}-tabs"]`);
+  const nav = () => screen.getByRole("navigation", { name: "Admin sections" });
+  const shell = (pathname: string) => (
+    <AdminShell wordmark="Kit" tabs={tabs} pathname={pathname} />
+  );
+
+  it("shows a cue only on the sides with more tabs", () => {
+    const { container } = setup("/admin");
+    expect(cue(container, "later")).toHaveAttribute("aria-hidden", "true");
+    expect(cue(container, "earlier")).toBeNull();
+    position = 60;
+    fireEvent.scroll(nav());
+    expect(cue(container, "earlier")).not.toBeNull();
+    expect(cue(container, "later")).not.toBeNull();
+    position = 150;
+    fireEvent.scroll(nav());
+    expect(cue(container, "later")).toBeNull();
+    expect(cue(container, "earlier")).not.toBeNull();
+  });
+
+  it("brings the active tab into view on load without animating or taking focus", () => {
+    const { container } = setup("/admin/feedback");
+    expect(position).toBe(150);
+    expect(calls.at(-1)).toEqual({ left: expect.any(Number), behavior: "auto" });
+    expect(cue(container, "later")).toBeNull();
+    expect(document.body).toHaveFocus();
+  });
+
+  it("leaves room for the cue beside a tab in the middle", () => {
+    setup("/admin/vendors");
+    // The second tab ends at 300 and the cue covers the last 40px.
+    expect(position).toBe(40);
+  });
+
+  it("scrolls smoothly to a newly active tab", () => {
+    const { rerender } = render(shell("/admin"));
+    rerender(shell("/admin/feedback"));
+    expect(position).toBe(150);
+    expect(calls.at(-1)?.behavior).toBe("smooth");
+    rerender(shell("/admin"));
+    expect(position).toBe(0);
+  });
+
+  it("jumps instead when reduced motion is asked for", () => {
+    reduced = true;
+    const { rerender } = render(shell("/admin"));
+    rerender(shell("/admin/feedback"));
+    expect(calls.at(-1)?.behavior).toBe("auto");
+  });
+
+  // jsdom has no notion of keyboard versus pointer focus.
+  const focusVisible = (visible: boolean) => {
+    const matches = Element.prototype.matches;
+    vi.spyOn(Element.prototype, "matches").mockImplementation(function (this: Element, selector: string) {
+      return selector === ":focus-visible" ? visible : matches.call(this, selector);
+    });
+  };
+  const link = (name: string) => screen.getByRole("link", { name });
+
+  it("moves a tab focused from the keyboard clear of the cue", () => {
+    setup("/admin");
+    focusVisible(true);
+    // The second tab ends at 300, under the trailing cue.
+    fireEvent.focus(link("Vendors"));
+    expect(position).toBe(40);
+    expect(calls.at(-1)?.behavior).toBe("auto");
+    position = 130;
+    // The first tab starts off-screen, under the leading cue.
+    fireEvent.focus(link("Overview"));
+    expect(position).toBe(0);
+  });
+
+  it("leaves the strip still when a pointer focuses a tab", () => {
+    setup("/admin");
+    focusVisible(false);
+    calls = [];
+    fireEvent.focus(link("Vendors"));
+    expect(position).toBe(0);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("measures and observes again when tabs are added under the same active tab", () => {
+    const observed = new Set<Element>();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe(element: Element) {
+          observed.add(element);
+        }
+        disconnect() {}
+      },
+    );
+    const two = tabs.slice(0, 2);
+    const { container, rerender } = render(<AdminShell wordmark="Kit" tabs={two} pathname="/admin" />);
+    expect(cue(container, "later")).toBeNull();
+    rerender(<AdminShell wordmark="Kit" tabs={tabs} pathname="/admin" />);
+    expect(cue(container, "later")).not.toBeNull();
+    expect(observed).toContain(link("Feedback"));
+  });
+
+  it("keeps the reader's place when the same tabs render again", () => {
+    const { rerender } = render(shell("/admin"));
+    position = 150;
+    fireEvent.scroll(nav());
+    calls = [];
+    rerender(<AdminShell wordmark="Kit" tabs={tabs.map((tab) => ({ ...tab }))} pathname="/admin" />);
+    expect(position).toBe(150);
+    expect(calls).toHaveLength(0);
+  });
+});

@@ -597,7 +597,8 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   (`{id, actor, action, target?, detail?, reason?, outcome?, createdAt}`) as a bordered
   row list: action (with `detail` as a secondary line when present),
   actor, target (an empty cell, announced as "No target" to screen readers, when omitted), and a right-aligned
-  timestamp. `actor` is expected to already be a resolved display
+  timestamp. From `sm` up the header and rows share one set of
+  columns, so they line up whatever the rows hold. `actor` is expected to already be a resolved display
   string (an email, a name) — this package has no auth/DB dependency,
   so resolving an `admin_id` to a human-readable actor is the caller's
   job, same as `ImageUploader`'s injected `onUpload`. Optional
@@ -1424,6 +1425,9 @@ Security duties that stay with the kit:
 - `AdminShell({wordmark, tabs, pathname, actions?, badge?, backHref?,
   backLabel?, LinkComponent?, hubHref?, hubLabel?, account?, children?})` - header with the wordmark and a
   badge (default "Admin"), then a tab bar that scrolls sideways on phones.
+  A fade and arrow mark the side with tabs off-screen, and the active tab is
+  scrolled into view on load and when `pathname` changes (without animation
+  under reduced motion).
   The active tab is the longest `href` that is a prefix of `pathname`, so an
   Overview tab at `/admin` is not active on `/admin/vendors`. `backHref` adds
   a leading back link (StockKit). Pass `next/link`'s `Link` as

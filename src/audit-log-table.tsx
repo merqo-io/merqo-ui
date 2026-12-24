@@ -1,4 +1,5 @@
 import * as React from "react";
+import type { AdminShellLinkProps } from "./admin-shell";
 import { cn } from "./lib/utils";
 import { formatDateTime } from "./time";
 import { GROUP, LABEL } from "./recipes";
@@ -8,6 +9,8 @@ export interface AuditLogEntry {
   actor: string;
   action: string;
   target?: string | null;
+  /** Makes `target` a link. */
+  targetHref?: string;
   detail?: string | null;
   /** The reason staff gave, from the audit row's `detail.reason`. */
   reason?: string | null;
@@ -28,6 +31,12 @@ export interface AuditLogTableProps {
   dateFormatter?: (date: Date) => string;
   /** Heading of the target column. Defaults to "Target". */
   targetLabel?: string;
+  /** Renders linked targets. `next/link` fits. Defaults to a plain anchor. */
+  LinkComponent?: React.ComponentType<AdminShellLinkProps>;
+}
+
+function PlainLink(props: AdminShellLinkProps) {
+  return <a {...props} />;
 }
 
 function humaniseAction(action: string) {
@@ -54,7 +63,13 @@ function Outcome({ value }: { value: AuditLogEntry["outcome"] }) {
   );
 }
 
-const GRID_COLS = "sm:grid-cols-[1fr_1fr_1fr_auto]";
+// The frame alone sizes the columns and each line is a subgrid of it, so the
+// header and every row share the same column starts whatever they hold. A
+// browser without subgrid keeps each line's own four columns.
+const COLUMNS = "sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:gap-x-4";
+// The gap is repeated because a row's own `gap-1` would replace the inherited one.
+const LINE =
+  "sm:col-span-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:supports-[grid-template-columns:subgrid]:grid-cols-subgrid sm:gap-x-4";
 
 function formatTimestamp(value: string | Date, dateFormatter?: (date: Date) => string) {
   const date = typeof value === "string" ? new Date(value) : value;
@@ -62,7 +77,7 @@ function formatTimestamp(value: string | Date, dateFormatter?: (date: Date) => s
   return formatDateTime(date);
 }
 
-export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter, targetLabel = "Target" }: AuditLogTableProps) {
+export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter, targetLabel = "Target", LinkComponent = PlainLink }: AuditLogTableProps) {
   if (entries.length === 0) {
     return (
       <div className={cn(GROUP, "border-border px-5 py-8 text-left text-sm text-muted-foreground")}>
@@ -72,19 +87,19 @@ export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter
   }
 
   return (
-    <div className={cn(GROUP, "overflow-hidden border-border")}>
+    <div className={cn(GROUP, "overflow-hidden border-border", COLUMNS)}>
       <div
-        className={cn(LABEL, "hidden sm:gap-x-4 px-5 py-3 text-xs sm:grid", GRID_COLS)}
+        className={cn(LABEL, "hidden px-5 py-3 text-xs sm:grid", LINE)}
       >
         <span>Action</span>
         <span>Actor</span>
-        <span>{targetLabel}</span>
+        <span className="min-w-0 wrap-anywhere">{targetLabel}</span>
         <span className="text-right">When</span>
       </div>
       {entries.map((entry) => (
         <div
           key={entry.id}
-          className={`flex flex-col gap-1 border-t border-border px-5 py-3 text-sm sm:grid ${GRID_COLS} sm:items-baseline sm:gap-x-4`}
+          className={cn("flex flex-col gap-1 border-t border-border px-5 py-3 text-sm sm:grid sm:items-baseline", LINE)}
         >
           <span className="min-w-0 wrap-anywhere">
             {formatAction ? formatAction(entry.action) : humaniseAction(entry.action)}
@@ -104,7 +119,16 @@ export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter
             {entry.target ? (
               <>
                 <span className="mr-1 text-xs font-medium sm:hidden">{targetLabel}</span>
-                {entry.target}
+                {entry.targetHref ? (
+                  <LinkComponent
+                    href={entry.targetHref}
+                    className="inline-flex min-h-11 min-w-11 max-w-full items-center font-medium underline decoration-border underline-offset-4 hover:decoration-foreground"
+                  >
+                    {entry.target}
+                  </LinkComponent>
+                ) : (
+                  entry.target
+                )}
               </>
             ) : (
               <span className="sr-only">No {targetLabel.toLowerCase()}</span>

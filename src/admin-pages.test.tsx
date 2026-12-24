@@ -301,3 +301,162 @@ describe("admin page skeletons", () => {
     expect(screen.getAllByText(/^Loading/).length).toBeGreaterThan(0);
   });
 });
+
+describe("AdminActivityPage vendor filter", () => {
+  const rows = VENDOR.activity;
+  const page = (
+    params: Record<string, string>,
+    props: Partial<React.ComponentProps<typeof AdminActivityPage>> = {},
+  ) =>
+    render(
+      <AdminActivityPage
+        manifest={admin}
+        state={parseAdminActivityParams(params, admin, { vendorFilter: true })}
+        result={{ rows, total: 90 }}
+        {...props}
+      />,
+    );
+  const banner = () => screen.getByText(/^Vendor:/);
+
+  it("names the vendor, falling back to the raw value and then Not recognised", () => {
+    const first = page({ vendor: "v-1" }, { vendorName: "Kopi Stall" });
+    expect(banner()).toHaveTextContent("Vendor: Kopi Stall");
+    expect(banner()).toHaveClass("wrap-anywhere", "min-w-0");
+    first.unmount();
+    const second = page({ vendor: "v-1" }, { vendorName: null });
+    expect(banner()).toHaveTextContent("Vendor: v-1");
+    second.unmount();
+    page({ vendor: "a".repeat(255) });
+    expect(banner()).toHaveTextContent("Vendor: Not recognised");
+  });
+
+  it("says Not recognised for the sentinel, whatever name is passed", () => {
+    page({ vendor: "!unrecognised" }, { vendorName: "Kopi Stall" });
+    expect(banner()).toHaveTextContent("Vendor: Not recognised");
+  });
+
+  it.each(["", "   "])("treats a hand-built blank vendor %j as unrecognised", (vendor) => {
+    page({}, { state: { action: null, from: null, to: null, page: 1, vendor }, result: { rows: [], total: 0 } });
+    expect(banner()).toHaveTextContent("Vendor: Not recognised");
+    expect(screen.getByText("No activity matches")).toBeInTheDocument();
+    const form = screen.getByRole("form", { name: "Filter activity" });
+    expect(new FormData(form as HTMLFormElement).get("vendor")).toBe("!unrecognised");
+  });
+
+  it("shows nothing about a vendor without one", () => {
+    page({}, { vendorName: "Kopi Stall" });
+    expect(screen.queryByText(/^Vendor:/)).toBeNull();
+    expect(queryLink("Show all vendors")).toBeNull();
+  });
+
+  it("offers all vendors, keeping the other filters and dropping the page", () => {
+    page({ vendor: "v-1", from: "2026-12-01", page: "3" });
+    expect(link("Show all vendors")).toHaveAttribute("href", "/admin/activity?from=2026-12-01");
+    expect(link("Show all vendors")).toHaveClass("h-11");
+    expect(link("Next page")).toHaveAttribute("href", "/admin/activity?from=2026-12-01&vendor=v-1&page=4");
+  });
+
+  it("carries the vendor through the filter form", () => {
+    page({ vendor: "v-1" });
+    const form = screen.getByRole("form", { name: "Filter activity" });
+    expect(new FormData(form as HTMLFormElement).get("vendor")).toBe("v-1");
+  });
+
+  it("keeps an unusable vendor unusable through the form and paging", () => {
+    page({ vendor: "a".repeat(255) });
+    const reparsed = (vendor: string) => parseAdminActivityParams({ vendor }, admin, { vendorFilter: true }).vendor;
+    const form = screen.getByRole("form", { name: "Filter activity" });
+    expect(reparsed(String(new FormData(form as HTMLFormElement).get("vendor")))).toBe("!unrecognised");
+    const next = new URL(link("Next page").getAttribute("href")!, "https://kit.test");
+    expect(reparsed(next.searchParams.get("vendor")!)).toBe("!unrecognised");
+  });
+
+  it("counts an unusable vendor as filtered", () => {
+    page({ vendor: "a\u0000" }, { result: { rows: [], total: 0 } });
+    expect(screen.getByText("No activity matches")).toBeInTheDocument();
+    expect(screen.queryByText("No activity yet")).toBeNull();
+  });
+
+  it("still names the vendor when loading failed", () => {
+    page({ vendor: "v-1" }, { result: null });
+    expect(banner()).toHaveTextContent("Vendor: v-1");
+    expect(link("Show all vendors")).toBeInTheDocument();
+  });
+});
+
+describe("admin template additions", () => {
+  const linked = [{ ...VENDOR.activity[0], target: "Booth 7", targetHref: "/admin/booths/7" }];
+  const Link = ({ href, ...props }: React.ComponentProps<"a"> & { href: string }) => (
+    <a {...props} href={href} data-kit-link="" />
+  );
+
+  it("passes the kit's link component to linked targets on the activity and vendor pages", () => {
+    const first = render(
+      <AdminActivityPage
+        manifest={admin}
+        state={parseAdminActivityParams({}, admin)}
+        result={{ rows: linked, total: 1 }}
+        LinkComponent={Link}
+      />,
+    );
+    expect(link("Booth 7")).toHaveAttribute("data-kit-link");
+    first.unmount();
+    render(<AdminVendorPage manifest={admin} vendor={{ ...VENDOR, activity: linked }} LinkComponent={Link} />);
+    expect(link("Booth 7")).toHaveAttribute("data-kit-link");
+  });
+
+  it("renames the activity target column", () => {
+    render(
+      <AdminActivityPage
+        manifest={admin}
+        state={parseAdminActivityParams({}, admin)}
+        result={{ rows: linked, total: 1 }}
+        targetLabel="Printer"
+      />,
+    );
+    expect(screen.getAllByText("Printer").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Vendor")).toBeNull();
+  });
+
+  it("hides the Status filter and column for an empty status list", () => {
+    list({ statuses: [] });
+    expect(screen.queryByRole("navigation", { name: "Status" })).toBeNull();
+    expect(screen.queryByRole("columnheader", { name: "Status" })).toBeNull();
+    expect(screen.queryByText("No status")).toBeNull();
+    expect(screen.getByRole("columnheader", { name: "Vendor" })).toBeInTheDocument();
+    const form = screen.getByRole("search");
+    expect(form.parentElement!.children).toHaveLength(1);
+  });
+
+  it("keeps no invisible status filter when the status list is empty", () => {
+    render(
+      <AdminVendorList
+        state={{ q: "", status: "stuck", page: 2, filters: {} }}
+        statuses={[]}
+        result={{ rows: VENDORS, total: 60 }}
+      />,
+    );
+    expect(queryLink("Clear filters")).toBeNull();
+    const form = screen.getByRole("search") as HTMLFormElement;
+    expect(new FormData(form).has("status")).toBe(false);
+    expect(link("Next page")).toHaveAttribute("href", "/admin/vendors?page=3");
+    expect(link("Previous page")).toHaveAttribute("href", "/admin/vendors");
+  });
+
+  it("puts a kit section between the header and the list, whatever the list shows", () => {
+    for (const result of [{ rows: VENDORS, total: 2 }, { rows: [], total: 0 }, null]) {
+      const view = list({ result, children: <p>Grant a kit</p> });
+      const section = screen.getByText("Grant a kit");
+      const heading = screen.getByRole("heading", { name: "Vendors" });
+      expect(heading.compareDocumentPosition(section)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      const below = result === null ? screen.getByRole("alert") : (screen.queryByRole("search") ?? screen.getByText("No vendors yet"));
+      expect(section.compareDocumentPosition(below)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      view.unmount();
+    }
+  });
+
+  it("adds no wrapper for an empty kit section", () => {
+    const bare = list().container.innerHTML;
+    expect(list({ children: false }).container.innerHTML).toBe(bare);
+  });
+});

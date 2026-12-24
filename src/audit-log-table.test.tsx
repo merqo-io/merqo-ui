@@ -1,4 +1,5 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
 import { render, screen } from "@testing-library/react";
 import { AuditLogTable, type AuditLogEntry } from "./audit-log-table";
 import { GROUP } from "./recipes";
@@ -222,5 +223,66 @@ describe("AuditLogTable reason and outcome", () => {
     );
     expect(container.querySelector("[data-slot=outcome]")).toBeNull();
     expect(screen.queryByText(/Reason/)).toBeNull();
+  });
+});
+
+describe("AuditLogTable columns", () => {
+  const entries: AuditLogEntry[] = [
+    { id: "1", actor: "a", action: "x", target: "t", createdAt: "2026-08-19T10:00:00.000Z" },
+    { id: "2", actor: "someone.with.a.long.address@example.com", action: "y", target: null, createdAt: "2026-01-01T00:00:00.000Z" },
+  ];
+
+  it("sizes the columns once, for the header and every row", () => {
+    const { container } = render(<AuditLogTable entries={entries} />);
+    const frame = container.firstElementChild as HTMLElement;
+    expect(frame.className).toContain("sm:grid-cols-[");
+    const lines = Array.from(frame.children) as HTMLElement[];
+    expect(lines).toHaveLength(3);
+    for (const line of lines) {
+      expect(line).toHaveClass(
+        "sm:col-span-4",
+        "sm:supports-[grid-template-columns:subgrid]:grid-cols-subgrid",
+        "sm:gap-x-4",
+      );
+      // Without subgrid a line still needs its own four columns, or its cells stack.
+      expect(line).not.toHaveClass("sm:grid-cols-subgrid");
+      expect(line).toHaveClass("sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]");
+    }
+  });
+});
+
+describe("AuditLogTable linked targets", () => {
+  const entry = { id: "l1", actor: "staff", action: "x", target: "Booth 7", createdAt: "2026-12-01T00:00:00Z" };
+
+  it("links a target that has a href, and a touch follows it through LinkComponent", async () => {
+    const onOpen = vi.fn();
+    const Link = ({ href, ...props }: React.ComponentProps<"a"> & { href: string }) => (
+      <a
+        {...props}
+        href={href}
+        onClick={(event) => {
+          event.preventDefault();
+          onOpen(href);
+        }}
+      />
+    );
+    render(<AuditLogTable entries={[{ ...entry, targetHref: "/admin/booths/7" }]} LinkComponent={Link} />);
+    const link = screen.getByRole("link", { name: "Booth 7" });
+    expect(link).toHaveClass("min-h-11", "min-w-11", "underline", "decoration-border", "underline-offset-4");
+    await userEvent.setup().pointer({ keys: "[TouchA]", target: link });
+    expect(onOpen).toHaveBeenCalledWith("/admin/booths/7");
+  });
+
+  it("uses a plain anchor by default", () => {
+    render(<AuditLogTable entries={[{ ...entry, targetHref: "/admin/booths/7" }]} />);
+    expect(screen.getByRole("link", { name: "Booth 7" })).toHaveAttribute("href", "/admin/booths/7");
+  });
+
+  it("stays plain text without a href, and links nothing without a target", () => {
+    const { rerender } = render(<AuditLogTable entries={[entry]} />);
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.getByText("Booth 7")).toBeInTheDocument();
+    rerender(<AuditLogTable entries={[{ ...entry, target: null, targetHref: "/admin/booths/7" }]} />);
+    expect(screen.queryByRole("link")).toBeNull();
   });
 });

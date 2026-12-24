@@ -18,6 +18,7 @@ import {
   AdminVendorStatus,
   DefaultAdminForm,
   DefaultAdminLink,
+  hasContent,
   type AdminFormComponent,
   type AdminLinkComponent,
 } from "./admin-page-parts";
@@ -49,7 +50,10 @@ export type AdminVendorListProps<T extends AdminVendorRow> = {
   /** Kit columns, after Vendor and Status. */
   columns?: DataTableColumn<T>[];
   filters?: readonly AdminListFilter[];
+  /** `[]` hides the Status filter and column, for a kit with no vendor status. */
   statuses?: readonly VendorActivityStatus[];
+  /** A kit section between the header and the list, shown whatever the list shows. */
+  children?: React.ReactNode;
   LinkComponent?: AdminLinkComponent;
   FormComponent?: AdminFormComponent;
 };
@@ -123,17 +127,19 @@ function Filters({ state, path, filters, statuses, LinkComponent, FormComponent 
           Search
         </Button>
       </FormComponent>
-      <FilterRow
-        label="Status"
-        options={statuses.map((value) => ({ value, label: ADMIN_VENDOR_STATUSES[value].label }))}
-        current={state.status ?? ""}
-        hrefFor={(value) =>
-          adminVendorListHref(path, state, {
-            status: statuses.find((known) => known === value) ?? null,
-          })
-        }
-        LinkComponent={LinkComponent}
-      />
+      {statuses.length > 0 && (
+        <FilterRow
+          label="Status"
+          options={statuses.map((value) => ({ value, label: ADMIN_VENDOR_STATUSES[value].label }))}
+          current={state.status ?? ""}
+          hrefFor={(value) =>
+            adminVendorListHref(path, state, {
+              status: statuses.find((known) => known === value) ?? null,
+            })
+          }
+          LinkComponent={LinkComponent}
+        />
+      )}
       {filters.map((filter) => (
         <FilterRow
           key={filter.name}
@@ -155,6 +161,7 @@ function Filters({ state, path, filters, statuses, LinkComponent, FormComponent 
 function vendorColumns<T extends AdminVendorRow>(
   LinkComponent: AdminLinkComponent,
   extra: DataTableColumn<T>[],
+  withStatus: boolean,
 ): DataTableColumn<T>[] {
   return [
     {
@@ -174,11 +181,15 @@ function vendorColumns<T extends AdminVendorRow>(
         </>
       ),
     },
-    {
-      header: "Status",
-      // The badge may wrap, so a two-column list fits a phone without scrolling.
-      cell: (row) => <AdminVendorStatus status={row.status} />,
-    },
+    ...(withStatus
+      ? [
+          {
+            header: "Status",
+            // The badge may wrap, so a two-column list fits a phone without scrolling.
+            cell: (row: T) => <AdminVendorStatus status={row.status} />,
+          },
+        ]
+      : []),
     ...extra,
   ];
 }
@@ -192,15 +203,20 @@ export function AdminVendorList<T extends AdminVendorRow>({
   columns = [],
   filters = [],
   statuses = ADMIN_VENDOR_FILTER_STATUSES,
+  children,
   LinkComponent = DefaultAdminLink,
   FormComponent = DefaultAdminForm,
 }: AdminVendorListProps<T>): React.ReactElement {
+  // Without a status filter on the page, a status in the state would narrow the
+  // list invisibly and follow every link.
+  const shown = statuses.length > 0 ? state : { ...state, status: null };
   const filtered =
-    state.q !== "" || state.status !== null || Object.keys(state.filters).length > 0;
+    shown.q !== "" || shown.status !== null || Object.keys(shown.filters).length > 0;
 
   return (
     <main className={ADMIN_MAIN}>
       <PageHeader title="Vendors" description={description} />
+      {hasContent(children) && <div className="mb-6">{children}</div>}
       <AdminListBody
         result={result}
         what="vendors"
@@ -209,15 +225,15 @@ export function AdminVendorList<T extends AdminVendorRow>({
         nothingTitle="No vendors yet"
         noMatchTitle="No vendors match"
         filtered={filtered}
-        page={state.page}
+        page={shown.page}
         pageSize={pageSize}
-        hrefFor={(page) => adminVendorListHref(path, state, { page })}
-        retryHref={adminVendorListHref(path, state)}
+        hrefFor={(page) => adminVendorListHref(path, shown, { page })}
+        retryHref={adminVendorListHref(path, shown)}
         clearHref={path}
         LinkComponent={LinkComponent}
         filters={
           <Filters
-            state={state}
+            state={shown}
             path={path}
             filters={filters}
             statuses={statuses}
@@ -229,7 +245,7 @@ export function AdminVendorList<T extends AdminVendorRow>({
           <div className={cn(GROUP, "overflow-hidden")}>
             <DataTable
               rows={rows}
-              columns={vendorColumns(LinkComponent, columns)}
+              columns={vendorColumns(LinkComponent, columns, statuses.length > 0)}
               getRowKey={(row) => row.id}
               caption="Vendors"
               stickyFirstColumn

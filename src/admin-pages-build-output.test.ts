@@ -43,3 +43,10 @@ describe("admin page templates build output", () => {
     expect(built("admin-vendor-list")).toContain('from "./search-field.js"');
   });
 });
+
+describe("linked audit targets build output", () => {
+  // `LinkComponent` is a function, which only a server module can be handed.
+  it("keeps the audit table usable from a Server Component", () => {
+    expect(built("audit-log-table")).not.toMatch(/^["']use client["']/);
+  });
+});

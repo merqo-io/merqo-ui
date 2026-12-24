@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { defineAdmin } from "./admin-manifest";
 import {
+  ADMIN_UNRECOGNISED_VENDOR,
   ADMIN_VENDOR_STATUSES,
   adminActivityHref,
   adminActivityRange,
@@ -150,5 +151,65 @@ describe("sliceAdminPage", () => {
   it("returns one page, and nothing past the end", () => {
     expect(sliceAdminPage(rows, 2, 2)).toEqual({ rows: [3, 4], total: 5 });
     expect(sliceAdminPage(rows, 9, 2)).toEqual({ rows: [], total: 5 });
+  });
+});
+
+describe("activity vendor filter", () => {
+  const parse = (params: Record<string, string | string[] | undefined>) =>
+    parseAdminActivityParams(params, admin, { vendorFilter: true });
+  const read = (vendor: string | string[] | undefined) => parse({ vendor }).vendor;
+  const state = { action: null, from: null, to: null, page: 3 };
+
+  it("reads a trimmed vendor, the first of a repeated parameter", () => {
+    expect(read("  ah@example.com \n")).toBe("ah@example.com");
+    expect(read(["v-1", "v-2"])).toBe("v-1");
+    expect(read("a".repeat(254))).toBe("a".repeat(254));
+  });
+
+  it("treats an absent or blank value as no filter", () => {
+    for (const value of [undefined, "", "   ", "\t\n", []]) expect(read(value)).toBeUndefined();
+  });
+
+  it("ignores the parameter unless the filter is turned on", () => {
+    for (const vendor of ["v-1", "a\u0000b", ""]) {
+      for (const options of [undefined, {}, { vendorFilter: false }]) {
+        expect(parseAdminActivityParams({ vendor }, admin, options)).toStrictEqual({
+          action: null,
+          from: null,
+          to: null,
+          page: 1,
+        });
+      }
+    }
+  });
+
+  it("keeps an unusable value as asked for, never as no filter", () => {
+    expect(ADMIN_UNRECOGNISED_VENDOR).toBe("!unrecognised");
+    for (const value of ["a".repeat(255), "a\u0000b", "a\nb", "\u0007", "\ud800"]) {
+      expect(read(value)).toBe(ADMIN_UNRECOGNISED_VENDOR);
+    }
+  });
+
+  it("round-trips every form through the URL", () => {
+    for (const vendor of ["v-1", "a+b @example.com&x=1", ADMIN_UNRECOGNISED_VENDOR]) {
+      const url = new URL(adminActivityHref("/a", { ...state, vendor }), "https://kit.test");
+      expect(url.searchParams.get("vendor")).toBe(vendor);
+      expect(parse(Object.fromEntries(url.searchParams))).toMatchObject({ vendor, page: 3 });
+    }
+  });
+
+  it("writes a blank hand-built vendor as unrecognised, so it cannot reparse as no filter", () => {
+    for (const vendor of ["", "   "]) {
+      expect(adminActivityHref("/a", { ...state, vendor })).toBe("/a?vendor=%21unrecognised&page=3");
+    }
+  });
+
+  it("writes no parameter without a vendor, and drops the page when it is cleared", () => {
+    for (const vendor of [undefined, null]) {
+      expect(adminActivityHref("/a", { ...state, vendor })).toBe("/a?page=3");
+    }
+    expect(adminActivityHref("/a", { ...state, from: "2026-12-01", vendor: "v-1" }, { vendor: null })).toBe(
+      "/a?from=2026-12-01",
+    );
   });
 });

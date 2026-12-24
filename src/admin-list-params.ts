@@ -28,6 +28,14 @@ export const ADMIN_VENDOR_FILTER_STATUSES: readonly VendorActivityStatus[] = [
 export const ADMIN_PAGE_SIZE = 25;
 export const ADMIN_QUERY_MAX = 100;
 const PAGE_MAX = 100_000;
+// The longest email address, the longest thing a kit keys a vendor by.
+const VENDOR_MAX = 254;
+/**
+ * The `vendor` a state and its URL hold when one was asked for but the value
+ * cannot be used. It is truthy, so `if (state.vendor)` still narrows the query,
+ * and no id or email looks like it. A kit returns no rows for it.
+ */
+export const ADMIN_UNRECOGNISED_VENDOR = "!unrecognised";
 const RESERVED = ["q", "status", "page"];
 
 export type AdminSearchParams = Record<string, string | string[] | undefined>;
@@ -48,7 +56,10 @@ export type AdminVendorListState = {
   filters: Readonly<Record<string, string>>;
 };
 
-/** An action old audit rows use that the manifest no longer declares. */
+/**
+ * An action the log holds that the manifest does not declare: one old rows use,
+ * or a live action on a vendor, device or the system that is not a staff button.
+ */
 export type AdminLegacyAction = { name: string; label: string };
 
 /** Every action the log can be filtered by. A manifest capability wins a shared name. */
@@ -77,6 +88,11 @@ export type AdminActivityState = {
   from: string | null;
   to: string | null;
   page: number;
+  /**
+   * Whose activity to show. Unset means everyone's. Return no rows for a value
+   * that matches no vendor, `ADMIN_UNRECOGNISED_VENDOR` included.
+   */
+  vendor?: string | null;
 };
 
 function read(params: AdminSearchParams, key: string): string {
@@ -96,6 +112,14 @@ function readQuery(params: AdminSearchParams): string {
   // Control characters and lone surrogates make a database reject the query.
   const clean = read(params, "q").replace(/[\p{Cc}\p{Cs}]+/gu, " ").trim();
   return Array.from(clean).slice(0, ADMIN_QUERY_MAX).join("").trim();
+}
+
+// Dropping an unusable value would widen one vendor's log to everyone's.
+function readVendor(params: AdminSearchParams): string | undefined {
+  const value = read(params, "vendor").trim();
+  if (!value) return undefined;
+  const unusable = Array.from(value).length > VENDOR_MAX || /[\p{Cc}\p{Cs}]/u.test(value);
+  return unusable ? ADMIN_UNRECOGNISED_VENDOR : value;
 }
 
 export function parseAdminVendorListParams(
@@ -155,12 +179,17 @@ function readDay(params: AdminSearchParams, key: string): string | null {
 export function parseAdminActivityParams(
   params: AdminSearchParams,
   manifest: { capabilities: Record<string, AdminCapability> },
-  options: { legacyActions?: readonly AdminLegacyAction[] } = {},
+  options: {
+    legacyActions?: readonly AdminLegacyAction[];
+    /** Read `?vendor=`. Only for a kit whose query narrows by `state.vendor`. */
+    vendorFilter?: boolean;
+  } = {},
 ): AdminActivityState {
   const action = read(params, "action");
   let from = readDay(params, "from");
   let to = readDay(params, "to");
   if (from && to && from > to) [from, to] = [to, from];
+  const vendor = options.vendorFilter ? readVendor(params) : undefined;
   return {
     action: adminActivityActions(manifest, options.legacyActions).some((a) => a.name === action)
       ? action
@@ -168,7 +197,17 @@ export function parseAdminActivityParams(
     from,
     to,
     page: readPage(params),
+    ...(vendor !== undefined && { vendor }),
   };
+}
+
+/**
+ * The state's vendor, or `null` without one. A blank value built by hand would
+ * reparse as no filter, so it stands for an unrecognised vendor.
+ */
+export function adminActivityVendor({ vendor }: Pick<AdminActivityState, "vendor">): string | null {
+  if (typeof vendor !== "string") return null;
+  return vendor.trim() ? vendor : ADMIN_UNRECOGNISED_VENDOR;
 }
 
 /** The URL for `state` with `change` applied. Any change without a `page` returns to page 1. */
@@ -179,7 +218,11 @@ export function adminActivityHref(
 ): string {
   const next = { ...state, ...change };
   const page = change ? (change.page ?? 1) : state.page;
-  return href(path, [["action", next.action], ["from", next.from], ["to", next.to]], page);
+  return href(
+    path,
+    [["action", next.action], ["from", next.from], ["to", next.to], ["vendor", adminActivityVendor(next)]],
+    page,
+  );
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;

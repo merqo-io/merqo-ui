@@ -1,4 +1,5 @@
 import * as React from "react";
+import type { AdminShellLinkProps } from "./admin-shell";
 import { cn } from "./lib/utils";
 import { formatDateTime } from "./time";
 import { GROUP, LABEL } from "./recipes";
@@ -8,6 +9,8 @@ export interface AuditLogEntry {
   actor: string;
   action: string;
   target?: string | null;
+  /** Makes `target` a link. */
+  targetHref?: string;
   detail?: string | null;
   /** The reason staff gave, from the audit row's `detail.reason`. */
   reason?: string | null;
@@ -28,6 +31,12 @@ export interface AuditLogTableProps {
   dateFormatter?: (date: Date) => string;
   /** Heading of the target column. Defaults to "Target". */
   targetLabel?: string;
+  /** Renders linked targets. `next/link` fits. Defaults to a plain anchor. */
+  LinkComponent?: React.ComponentType<AdminShellLinkProps>;
+}
+
+function PlainLink(props: AdminShellLinkProps) {
+  return <a {...props} />;
 }
 
 function humaniseAction(action: string) {
@@ -68,7 +77,7 @@ function formatTimestamp(value: string | Date, dateFormatter?: (date: Date) => s
   return formatDateTime(date);
 }
 
-export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter, targetLabel = "Target" }: AuditLogTableProps) {
+export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter, targetLabel = "Target", LinkComponent = PlainLink }: AuditLogTableProps) {
   if (entries.length === 0) {
     return (
       <div className={cn(GROUP, "border-border px-5 py-8 text-left text-sm text-muted-foreground")}>
@@ -110,7 +119,16 @@ export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter
             {entry.target ? (
               <>
                 <span className="mr-1 text-xs font-medium sm:hidden">{targetLabel}</span>
-                {entry.target}
+                {entry.targetHref ? (
+                  <LinkComponent
+                    href={entry.targetHref}
+                    className="inline-flex min-h-11 min-w-11 max-w-full items-center font-medium underline decoration-border underline-offset-4 hover:decoration-foreground"
+                  >
+                    {entry.target}
+                  </LinkComponent>
+                ) : (
+                  entry.target
+                )}
               </>
             ) : (
               <span className="sr-only">No {targetLabel.toLowerCase()}</span>

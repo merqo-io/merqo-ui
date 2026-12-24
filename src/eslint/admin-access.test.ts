@@ -460,3 +460,26 @@ describe("merqoAdminAccess before the check", () => {
     expect(await lint(code("await requireAdmin();"))).toEqual([]);
   });
 });
+
+describe("merqoAdminAccess optional calls", () => {
+  it.each([
+    ["an optional check", "await requireAdmin?.();\n await db.read();"],
+    ["an assigned optional check", "const user = await requireAdmin?.();"],
+    ["a returned optional check", "return await requireAdmin?.();"],
+    ["a wrapped optional check", "await (requireAdmin?.() as Promise<void>);"],
+    ["an awaited optional runner", "await runAdminAction?.(params);"],
+    ["a returned optional runner", "return runAdminAction?.(params);"],
+  ])("reports a page with %s", async (_name, body) => {
+    expect(await lint(page(body))).toHaveLength(1);
+  });
+
+  it("reports an optional runner as a concise body", async () => {
+    const code = '"use server";\nexport const act = async (id) => runAdminAction?.(id);';
+    expect(await lint(code, ACTIONS)).toHaveLength(1);
+  });
+
+  it("says that a call counts as much as an await", async () => {
+    const [problem] = await lint(page("load();\n await requireAdmin();"));
+    expect(problem.message).toContain("before anything else is awaited or called");
+  });
+});

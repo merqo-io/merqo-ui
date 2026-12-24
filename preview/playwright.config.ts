@@ -6,7 +6,7 @@ const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
 export default defineConfig({
   testDir: here("."),
-  testMatch: "render.spec.ts",
+  testMatch: "*.spec.ts",
   outputDir: here(".screenshots/results"),
   reporter: "list",
   workers: 1,

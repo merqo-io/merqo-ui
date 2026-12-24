@@ -27,6 +27,7 @@ const SERVER_SAFE_ENTRIES = [
   "auth-error-message.js",
   "legal.js",
   "pricing-ladder.js",
+  "festive-calendar.js",
 ];
 
 function reachable(entry: string): string[] {

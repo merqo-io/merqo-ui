@@ -4,6 +4,7 @@ import { range } from "./geometry";
 import { diya } from "./motif-art";
 import * as colour from "./palette";
 import { Blossom, Crescent, Dot, Ketupat, Leaf, Line, Marigold, Orchid, Star } from "./shapes";
+import { TONE_CSS } from "./tone";
 
 type SharedFestival = Exclude<Festival, "national-day">;
 
@@ -184,14 +185,17 @@ export interface FestivePatternArtProps {
   id: string;
   scale?: number;
   className?: string;
+  /** Repaints the artwork as tones of the page's own background. */
+  tone?: boolean;
 }
 
 /** A tiled backdrop that fills its box, decorative only. */
-export function FestivePatternArt({ festival, id, scale = 1, className }: FestivePatternArtProps): ReactElement {
+export function FestivePatternArt({ festival, id, scale = 1, className, tone }: FestivePatternArtProps): ReactElement {
   const { width, placements } = TILES[festival];
   return (
-    <svg className={className} width="100%" height="100%" aria-hidden="true">
+    <svg className={className} width="100%" height="100%" aria-hidden="true" data-festive-tone={tone || undefined}>
       <defs>
+        {tone && <style dangerouslySetInnerHTML={{ __html: TONE_CSS }} />}
         <pattern id={id} width={width * scale} height={TILE_HEIGHT * scale} patternUnits="userSpaceOnUse">
           <g transform={`scale(${scale})`}>
             {placements.map(([piece, x, y, turn, size]) => (

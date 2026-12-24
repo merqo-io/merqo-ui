@@ -127,6 +127,7 @@ const ENTRIES = {
   "social-links-row": "src/social-links-row.tsx",
   "stat-card": "src/stat-card.tsx",
   "stat-tile": "src/stat-tile.tsx",
+  "trend-chart": "src/trend-chart.tsx",
   "tier-chip": "src/tier-chip.tsx",
   "tier-label": "src/tier-label.ts",
   "segmented-control": "src/segmented-control.tsx",

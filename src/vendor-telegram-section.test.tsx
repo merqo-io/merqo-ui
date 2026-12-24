@@ -151,6 +151,28 @@ describe("VendorTelegramSection", () => {
     expect(screen.getByRole("alertdialog")).toBeInTheDocument();
   });
 
+  it("connected: the dialog says customers stop getting order updates by default", async () => {
+    render(<VendorTelegramSection connected={true} onDisconnect={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: /disconnect/i }));
+    expect(await screen.findByRole("alertdialog")).toHaveTextContent(
+      "Customers stop getting order updates on Telegram. You can connect again later.",
+    );
+  });
+
+  it("connected: disconnectConsequence replaces that sentence", async () => {
+    render(
+      <VendorTelegramSection
+        connected={true}
+        onDisconnect={vi.fn()}
+        disconnectConsequence="You stop getting low stock alerts."
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /disconnect/i }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog).toHaveTextContent("You stop getting low stock alerts.");
+    expect(dialog).not.toHaveTextContent("order updates");
+  });
+
   it("does not call onError when connect or disconnect ends in a Next.js redirect", async () => {
     const redirect = Object.assign(new Error("NEXT_REDIRECT"), {
       digest: "NEXT_REDIRECT;replace;/dashboard;307;",

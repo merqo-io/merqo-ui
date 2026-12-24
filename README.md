@@ -522,7 +522,7 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   `onError` and no link or QR is shown. `connected: true` shows a
   connected status and a "Disconnect" action that opens a destructive
   `ConfirmDialog` ("Customers stop getting order updates on Telegram. You can
-  connect again later.") and calls the injected `onDisconnect` only on
+  connect again later.", or your `disconnectConsequence`) and calls the injected `onDisconnect` only on
   confirm; if it throws, the dialog stays open showing the error. Optional `onError?: (error: unknown) => void` and
   `sectionWrapper?` (forwarded to its internal `Section`) match the rest of
   the package's own conventions. Named apart from any kit's own
@@ -726,6 +726,18 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   with `aria-current="page"` on the selected one, the same pill look and the
   same 44px coarse-pointer target, and no radio roles or arrow-key handling:
   `<SegmentedControl ariaLabel="Range" LinkComponent={Link} options={[{label: "Today", href: "?r=1", selected: r === "1"}, {label: "Week", href: "?r=7", selected: r === "7"}]} />`
+- `TrendChart({points, formatValue, variant?, label, summary, className?})` —
+  dependency-free SVG chart of a value per day, on a y axis that starts at zero.
+  `points` are `{date: "YYYY-MM-DD", value, estimated?}`, oldest first, values
+  zero or more, drawn evenly spaced (pass one per period; up to about 400).
+  `variant="line"` (default) joins the values; `"step"` holds each across its
+  day. Estimated stretches are dashed, and a legend line, the readout and the
+  table say so in words. The readout starts on the latest point and follows a
+  mouse, a touch drag (vertical swipes still scroll) or the keyboard (arrow
+  keys, Home, End). The drawing is `role="img"` named by `summary`, which is
+  not drawn: render it yourself if sighted users should read it too. A visually
+  hidden table captioned `label` lists every point. No points renders the
+  label and "Nothing to chart yet.". No animation.
 - `StatCard` — `StatTile` (all its props) inside the `ElevatedCard` shell.
   Adds `icon` (label-row icon, ignored when `delta`/`deltaSlot` is set),
   `featured` (tinted card, primary value) and `className` for the card.

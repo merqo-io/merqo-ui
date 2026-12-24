@@ -59,7 +59,7 @@ test("no horizontal overflow", async ({ page }) => {
   ).toBeLessThanOrEqual(overflow.clientWidth);
 });
 
-const DATA_GROUPS = ["StatTile", "PricingLadder", "AuditLogTable", "AuditLogTable uneven rows", "DataTable and DataTablePager", "Skeletons", "Activity filled", "Vendor page filled"];
+const DATA_GROUPS = ["StatTile", "TrendChart", "PricingLadder", "AuditLogTable", "AuditLogTable uneven rows", "DataTable and DataTablePager", "Skeletons", "Activity filled", "Vendor page filled"];
 
 // Clipped content leaves no page-level scroll, so the page check alone cannot
 // see it. Any element inside these groups whose content is wider than its box
@@ -70,7 +70,7 @@ test("data components show every value without clipping or inner scroll", async 
     for (const group of document.querySelectorAll<HTMLElement>("[data-group]")) {
       if (!names.includes(group.dataset.group ?? "")) continue;
       for (const el of group.querySelectorAll<HTMLElement>("*")) {
-        if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && !(el instanceof SVGElement) && !el.matches(".sr-only")) {
+        if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && !(el instanceof SVGElement) && !el.closest(".sr-only")) {
           out.push(`${group.dataset.group}: <${el.tagName.toLowerCase()}> ${(el.textContent ?? "").slice(0, 40)}`);
         }
       }

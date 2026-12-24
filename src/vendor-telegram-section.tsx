@@ -15,6 +15,11 @@ interface VendorTelegramSectionCommon {
   sectionWrapper?: (content: React.ReactNode) => React.ReactNode;
   /** Optional hook for a consuming app's own toast/notification on failure. */
   onError?: (error: unknown) => void;
+  /**
+   * Replaces the disconnect dialog's sentence about what stops, for an app
+   * whose alerts are not about customer orders.
+   */
+  disconnectConsequence?: string;
 }
 
 export type VendorTelegramSectionProps = VendorTelegramSectionCommon &
@@ -35,16 +40,18 @@ export type VendorTelegramSectionProps = VendorTelegramSectionCommon &
 function DisconnectButton({
   onDisconnect,
   onError,
+  consequence = "Customers stop getting order updates on Telegram. You can connect again later.",
 }: {
   onDisconnect: () => Promise<void>;
   onError?: (error: unknown) => void;
+  consequence?: string;
 }) {
   return (
     <ConfirmDialog
       variant="destructive"
       title="Disconnect Telegram?"
       description="This removes the Telegram connection for your shop."
-      consequence="Customers stop getting order updates on Telegram. You can connect again later."
+      consequence={consequence}
       confirmLabel="Disconnect"
       pendingLabel="Disconnecting…"
       onConfirm={async () => {
@@ -166,6 +173,7 @@ export function VendorTelegramSection(props: VendorTelegramSectionProps) {
           <DisconnectButton
             onDisconnect={props.onDisconnect}
             onError={props.onError}
+            consequence={props.disconnectConsequence}
           />
         </div>
       ) : (

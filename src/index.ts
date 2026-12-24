@@ -86,6 +86,8 @@ export { AuditLogTable } from "./audit-log-table";
 export type { AuditLogTableProps, AuditLogEntry } from "./audit-log-table";
 export { StatTile, DeltaPill } from "./stat-tile";
 export type { StatTileProps, DeltaPillProps } from "./stat-tile";
+export { TrendChart } from "./trend-chart";
+export type { TrendChartProps, TrendChartPoint } from "./trend-chart";
 export { StatusBadge } from "./status-badge";
 export type { StatusBadgeProps, StatusBadgeConfig } from "./status-badge";
 export { DataTable } from "./data-table";

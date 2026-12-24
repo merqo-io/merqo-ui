@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `AdminCapability` takes `strictAudit: true`, so a `low` or `medium` staff action can require the audit row to be written before the change, and stop if that write fails. No reason or confirm step is added, and `defineAdmin` rejects any other value.
+
 ## [0.83.0] - 2026-12-24
 
 ### Added

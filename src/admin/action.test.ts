@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
-import { defineAdmin } from "../admin-manifest";
+import { defineAdmin, type AdminCapability, type AdminManifest } from "../admin-manifest";
 import type { ActionResult } from "../kit-api/action-result";
 import { createAdminAction } from "./action";
 import type { AuditClient } from "./audit";
@@ -12,6 +12,8 @@ const manifest = defineAdmin({
     "loopkit.program.deactivate": { label: "Turn program off", risk: "medium" },
     "loopkit.plan.cancel": { label: "Cancel plan", risk: "high" },
     "loopkit.card.remove": { label: "Remove card", risk: "severe" },
+    "loopkit.message.reopen": { label: "Reopen message", risk: "low", strictAudit: true },
+    "loopkit.program.activate": { label: "Turn program on", risk: "medium", strictAudit: true },
   },
 });
 
@@ -26,7 +28,13 @@ let steps: string[];
 let rows: Row[];
 let insertResults: unknown[];
 
-function setup(requireAdmin?: () => Promise<string>) {
+function setup(
+  requireAdmin?: () => Promise<string>,
+  declared: AdminManifest<
+    "loopkit",
+    Record<keyof typeof manifest.capabilities, AdminCapability>
+  > = manifest,
+) {
   const client: AuditClient = {
     from: () => ({
       insert: async (row) => {
@@ -38,7 +46,7 @@ function setup(requireAdmin?: () => Promise<string>) {
     }),
   };
   return createAdminAction({
-    manifest,
+    manifest: declared,
     requireAdmin:
       requireAdmin ??
       (async () => {
@@ -425,4 +433,70 @@ describe("createAdminAction", () => {
       );
     },
   );
+
+  describe.each(["loopkit.message.reopen", "loopkit.program.activate"] as const)(
+    "strict by opt-in (%s)",
+    (capability) => {
+      const input = { targetId: "t" };
+      const outcomes = () => rows.map((row) => row.detail.outcome);
+
+      it("writes started before the callback and completed after, with no reason", async () => {
+        await expect(setup()(capability, input, succeed)).resolves.toEqual({ success: true });
+        expect(steps).toEqual([
+          "requireAdmin",
+          "insert:started",
+          "callback",
+          "insert:completed",
+        ]);
+        const { correlationId } = rows[0].detail;
+        expect(correlationId).toEqual(expect.any(String));
+        expect(rows.map((row) => row.detail)).toEqual([
+          { outcome: "started", correlationId },
+          { outcome: "completed", correlationId },
+        ]);
+      });
+
+      it("keeps a reason that is given on both rows", async () => {
+        await setup()(capability, { ...input, reason: "  asked  " }, succeed);
+        expect(rows.map((row) => row.detail.reason)).toEqual(["asked", "asked"]);
+      });
+
+      it.each([{ error: { message: "rls" } }, null])(
+        "does not run when the started row cannot be written (%j)",
+        async (result) => {
+          insertResults = [result ?? Promise.reject(new Error("offline"))];
+          await expect(setup()(capability, input, succeed)).resolves.toEqual({
+            success: false,
+            error: "Could not record this action, so it was not run. Try again.",
+          });
+          expect(steps).toEqual(["requireAdmin", "insert:started"]);
+        },
+      );
+
+      it("records failed with the same correlation id when the callback fails", async () => {
+        await setup()(capability, input, async () => ({ success: false, error: "No." }));
+        await setup()(capability, input, throwing(new Error("pg: secret")));
+        expect(outcomes()).toEqual(["started", "failed", "started", "failed"]);
+        expect(rows[1].detail.correlationId).toBe(rows[0].detail.correlationId);
+        expect(rows[3].detail.correlationId).toBe(rows[2].detail.correlationId);
+      });
+    },
+  );
+
+  // An untyped kit can hand the runner a value the manifest type rules out.
+  it.each([
+    ["high", false],
+    ["severe", false],
+    ["severe", undefined],
+  ] as const)("stays strict for %s whatever strictAudit holds (%j)", async (risk, value) => {
+    const run = setup(undefined, {
+      ...manifest,
+      capabilities: {
+        ...manifest.capabilities,
+        "loopkit.card.remove": { label: "Remove card", risk, strictAudit: value as true },
+      },
+    });
+    await run("loopkit.card.remove", { targetId: "t", reason: "asked" }, succeed);
+    expect(steps).toEqual(["requireAdmin", "insert:started", "callback", "insert:completed"]);
+  });
 });

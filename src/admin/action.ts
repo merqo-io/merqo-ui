@@ -159,7 +159,8 @@ export function createAdminAction<
     if (!Object.hasOwn(manifest.capabilities, capability)) {
       throw new Error(`Unknown admin capability: ${capability}`);
     }
-    const policy = ADMIN_RISK_POLICY[manifest.capabilities[capability].risk];
+    const declared: AdminCapability = manifest.capabilities[capability];
+    const policy = ADMIN_RISK_POLICY[declared.risk];
     const reason = cleanReason(input.reason);
     if (policy.reason && reason === null) return { success: false, error: NO_REASON };
 
@@ -176,7 +177,7 @@ export function createAdminAction<
       if (succeeded) await recordAudit(audit, { ...entry, detail });
     };
 
-    if (policy.strictAudit) {
+    if (policy.strictAudit || declared.strictAudit === true) {
       const linked = { ...detail, correlationId: crypto.randomUUID() };
       try {
         await recordAuditStrict(audit, {

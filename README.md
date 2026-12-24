@@ -2315,6 +2315,14 @@ a name the manifest lacks is humanised.
 | `high` | yes | yes | no | must be written first, or the action stops |
 | `severe` | yes | yes | yes | must be written first, or the action stops |
 
+A `low` or `medium` capability can ask for the `high` audit order with
+`strictAudit: true`. Confirmation and the reason still follow its risk level,
+and no capability can switch the strict order off.
+
+```ts
+"printkit.bench_booth.create": { label: "Create test booth", risk: "low", strictAudit: true },
+```
+
 The server enforces the access check, the reason and the audit. Confirmation is
 the UI's job, and the typed phrase is a UI guard only: the server never sees or
 checks it.
@@ -2351,10 +2359,10 @@ export async function removeCard(cardId: string, reason: string) {
   One made only of whitespace and zero-width characters counts as missing.
 - NUL and unpaired surrogates, which a `jsonb` column rejects, are removed from
   `reason` and from every key and string in `detail`, nested ones included.
-- High and severe runs write two rows that share `detail.correlationId`:
-  `detail.outcome` is `"started"`, then `"completed"` or `"failed"`. The second
-  row is best effort, so a lone `"started"` row means the outcome is unknown.
-  Rows are never updated.
+- High, severe and `strictAudit` runs write two rows that share
+  `detail.correlationId`: `detail.outcome` is `"started"`, then `"completed"` or
+  `"failed"`. The second row is best effort, so a lone `"started"` row means the
+  outcome is unknown. Rows are never updated.
 - `detail` must be a plain, JSON-serialisable object. `reason`, `outcome` and
   `correlationId` are the runner's keys: yours are dropped at every risk level.
   Detail that cannot be stored as a JSON object (a cycle, a `BigInt`) is

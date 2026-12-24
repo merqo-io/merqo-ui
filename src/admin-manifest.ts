@@ -26,7 +26,16 @@ export const ADMIN_REASON_MAX = 500;
 
 export type AdminSection = { id: string; label: string; href: string };
 
-export type AdminCapability = { label: string; risk: AdminRisk };
+export type AdminCapability = {
+  label: string;
+  risk: AdminRisk;
+  /**
+   * Write the audit row first, or stop the action, whatever the risk level
+   * says. Only `true`: a capability can tighten its level's rules, never
+   * loosen them.
+   */
+  strictAudit?: true;
+};
 
 export type AdminManifest<
   K extends string = string,
@@ -81,9 +90,12 @@ function checkCapabilityRisks(
   kit: string,
   capabilities: Record<string, AdminCapability>,
 ): void {
-  for (const [name, { risk }] of Object.entries(capabilities)) {
+  for (const [name, { risk, strictAudit }] of Object.entries(capabilities)) {
     if (!Object.hasOwn(ADMIN_RISK_POLICY, risk)) {
       fail(kit, `capability "${name}" has an unknown risk "${risk}"`);
+    }
+    if (strictAudit !== undefined && strictAudit !== true) {
+      fail(kit, `capability "${name}" has a strictAudit that is not true`);
     }
   }
 }

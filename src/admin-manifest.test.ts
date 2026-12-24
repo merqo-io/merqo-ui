@@ -62,6 +62,49 @@ describe("defineAdmin", () => {
     ).toThrow('capability "loopkit.card.remove" has an unknown risk');
   });
 
+  it("accepts a low or medium capability that opts in to the strict audit", () => {
+    const declared = defineAdmin({
+      kit: "loopkit",
+      sections: [],
+      capabilities: {
+        "loopkit.message.resolve": { label: "x", risk: "low", strictAudit: true },
+        "loopkit.program.deactivate": { label: "x", risk: "medium" },
+      },
+    });
+    expectTypeOf(
+      declared.capabilities["loopkit.message.resolve"].strictAudit,
+    ).toEqualTypeOf<true>();
+  });
+
+  it.each([false, "true", 1, null])("rejects a strictAudit of %j", (strictAudit) => {
+    expect(() =>
+      defineAdmin({
+        kit: "loopkit",
+        sections: [],
+        capabilities: {
+          "loopkit.card.remove": {
+            label: "x",
+            risk: "high",
+            strictAudit: strictAudit as unknown as true,
+          },
+        },
+      }),
+    ).toThrow('capability "loopkit.card.remove" has a strictAudit that is not true');
+  });
+
+  it("types strictAudit so that it cannot be switched off", () => {
+    const off = () =>
+      defineAdmin({
+        kit: "loopkit",
+        sections: [],
+        capabilities: {
+          // @ts-expect-error -- a capability can only tighten its risk level
+          "loopkit.card.remove": { label: "x", risk: "high", strictAudit: false },
+        },
+      });
+    expectTypeOf(off).toBeFunction();
+  });
+
   it("rejects a duplicate section id", () => {
     expect(() => withSections(section(), section({ href: "/admin/other" }))).toThrow(
       'section id "programs"',

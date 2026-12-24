@@ -29,6 +29,10 @@ The admin additions below are all optional, for the kits that move their staff p
 - `AuditLogTable`: the column headings line up with the values, and rows no longer shift sideways against each other.
 - `AdminShell`: the tab strip shows when more tabs are off-screen and keeps the active tab in view.
 
+### Fixed
+
+- `checkLegalAcceptance` no longer returns `false` when merqo gives no definitive answer (timeout, network error, non-2xx, invalid JSON or malformed body) and the cached row says current and is less than 24 hours old, so a merqo outage does not send vendors to the accept page. The row is not refreshed. A definitive "not current", a missing secret and every other case still fail closed.
+
 ## [0.82.0] - 2026-12-24
 
 ### Added

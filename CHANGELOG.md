@@ -2,16 +2,22 @@
 
 ## [Unreleased]
 
+## [0.84.0] - 2026-12-24
+
 ### Added
 
 - `AdminCapability` takes `strictAudit: true`, so a `low` or `medium` staff action can require the audit row to be written before the change, and stop if that write fails. No reason or confirm step is added, and `defineAdmin` rejects any other value.
+- `TrendChart`: a dependency-free step or line chart of a value per day on a zero baseline. Estimated stretches are dashed and said in words, the readout works by pointer, touch and keyboard, and a hidden table lists every point.
+- `VendorTelegramSection` takes `disconnectConsequence` to replace the disconnect dialog's sentence about customer order updates.
+
+### Fixed
+
+- `checkLegalAcceptance` no longer returns `false` when merqo gives no definitive answer (timeout, network error, non-2xx, invalid JSON or malformed body) and the cached row says current and is less than 24 hours old, so a merqo outage does not send vendors to the accept page. The row is not refreshed. A definitive "not current", a missing secret and every other case still fail closed.
 
 ## [0.83.0] - 2026-12-24
 
 ### Added
 
-- `TrendChart`: a dependency-free step or line chart of a value per day on a zero baseline. Estimated stretches are dashed and said in words, the readout works by pointer, touch and keyboard, and a hidden table lists every point.
-- `VendorTelegramSection` takes `disconnectConsequence` to replace the disconnect dialog's sentence about customer order updates.
 - Festive decorations that show by themselves during a festival run: `FestiveStrip`, `FestiveBackdrop`, `FestiveLoginDecoration` and `FestiveMotif`, with the `useFestival` hook and the `festivalOn` date lookup. The strip makes one entrance a day, none under reduced motion.
 - `AccountMenu` takes `festiveSwitch` to add a per-device "Festive decorations" Subtle / Colour / Off row while a run is on. Subtle, the default, paints the background pattern in tones of the page background and keeps the strip and ornament in full colour.
 - `AuthShell` takes `decoration`, a layer behind the card. With `FestiveLoginDecoration` showing, the area behind the wordmark and tagline stays clear of the pattern.
@@ -34,10 +40,6 @@ The admin additions below are all optional, for the kits that move their staff p
 
 - `AuditLogTable`: the column headings line up with the values, and rows no longer shift sideways against each other.
 - `AdminShell`: the tab strip shows when more tabs are off-screen and keeps the active tab in view.
-
-### Fixed
-
-- `checkLegalAcceptance` no longer returns `false` when merqo gives no definitive answer (timeout, network error, non-2xx, invalid JSON or malformed body) and the cached row says current and is less than 24 hours old, so a merqo outage does not send vendors to the accept page. The row is not refreshed. A definitive "not current", a missing secret and every other case still fail closed.
 
 ## [0.82.0] - 2026-12-24
 

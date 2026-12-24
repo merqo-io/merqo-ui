@@ -2853,13 +2853,19 @@ returns null and the app handles the link itself.
 the answer with `LEGAL_VERSIONS`. The answer is cached per lower-cased email
 in the kit's `legal_check_state` table (`email`, `checked_at`, `is_current`)
 for 5 minutes; a stale, invalid or future-dated row is a miss. Only a
-well-formed 200 from merqo is cached (current or not); a 500, 401, 400,
-invalid JSON or malformed body returns `false` without writing, so a transient
-failure never locks a vendor out for the TTL. The call retries once on a
-dropped connection or a 502/503/504, never on a timeout. It fails closed
-(returns `false`) for a missing secret, an unreachable merqo, a non-2xx or
-malformed response and a client error. Only the cache write fails open: if the upsert returns `{ error }` or throws, the error is logged and a
-vendor merqo reported as current is still `true`.
+well-formed 200 from merqo is cached (current or not). The call retries once on
+a dropped connection or a 502/503/504, never on a timeout.
+
+When merqo gives no definitive answer (timeout, network error, non-2xx, invalid
+JSON or malformed body), a cached row that says current and is less than 24
+hours old returns `true` with a warning, so an outage does not send a vendor to
+the accept page mid-event. The row is not rewritten, so the 24 hours count from
+merqo's last real answer. The cost: after a terms version bump a vendor may go
+up to 24 hours without the new prompt, only while merqo is down. Every other
+case fails closed (returns `false`): no row, a cached "not current", an older,
+future-dated or unreadable row, a missing secret and a client error. If the
+cache upsert returns `{ error }` or throws, the error is logged and merqo's
+answer still stands.
 
 ## Kit API helpers
 

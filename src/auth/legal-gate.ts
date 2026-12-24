@@ -1,6 +1,7 @@
 import { LEGAL_VERSIONS } from "../legal/version";
 
 const TTL_MS = 5 * 60 * 1000;
+const STALE_IF_ERROR_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_MERQO_BASE_URL = "https://www.merqo.io";
 const CACHE_TABLE = "legal_check_state";
 
@@ -124,6 +125,25 @@ async function askMerqo(
   return { terms, privacy };
 }
 
+/**
+ * Bounded stale-on-error (RFC 5861): sending a vendor to the accept page
+ * mid-event drops their printer's Bluetooth connection, so a merqo outage must
+ * not do it to someone recently confirmed. Accepted cost: after a terms version
+ * bump a vendor may go up to 24 h without the new prompt, only while merqo is
+ * down. The row is never refreshed here, so the bound counts from the last real
+ * answer.
+ */
+function allowStale(cached: CacheRow | null): boolean {
+  if (cached?.is_current !== true) return false;
+  const age = Date.now() - new Date(cached.checked_at).getTime();
+  // Also rejects an unparsable timestamp, whose age is NaN.
+  if (!(age >= 0 && age < STALE_IF_ERROR_MS)) return false;
+  console.warn(
+    `checkLegalAcceptance: no answer from merqo, allowing on a cached acceptance ${Math.round(age / 1000)}s old`,
+  );
+  return true;
+}
+
 async function readLegalAcceptance(email: string, options: LegalGateOptions): Promise<boolean> {
   const normalized = email.toLowerCase();
   const client = await options.createClient();
@@ -149,15 +169,14 @@ async function readLegalAcceptance(email: string, options: LegalGateOptions): Pr
     return false;
   }
 
-  let current: boolean;
+  let answer: Awaited<ReturnType<typeof askMerqo>> = null;
   try {
-    const answer = await askMerqo(normalized, options);
-    if (!answer) return false;
-    current = isCurrent(answer.terms, answer.privacy);
+    answer = await askMerqo(normalized, options);
   } catch (err) {
     console.error("checkLegalAcceptance: merqo legal-status call failed", err);
-    return false;
   }
+  if (!answer) return !cacheError && allowStale(cached);
+  const current = isCurrent(answer.terms, answer.privacy);
 
   // Persisting the cache must never override the authoritative answer: a
   // vendor merqo says is current stays current when the upsert errors or throws.
@@ -184,9 +203,11 @@ async function readLegalAcceptance(email: string, options: LegalGateOptions): Pr
  * `legal_check_state` table for 5 minutes. Only a well-formed 200 is cached;
  * failed checks are never stored.
  *
- * Fails closed: a missing secret, an unreachable merqo, a non-2xx response, a
- * malformed body or a client error all resolve to `false`, which sends the
- * vendor to the accept page. Only the cache write fails open.
+ * When merqo gives no definitive answer (timeout, network error, non-2xx or
+ * malformed body), a cached "current" answer less than 24 hours old still
+ * resolves to `true`. Otherwise it fails closed: `false`, which sends the
+ * vendor to the accept page, as do a missing secret and a client error. A
+ * failed cache write never changes merqo's answer.
  */
 export async function checkLegalAcceptance(
   email: string,

@@ -107,6 +107,105 @@ describe("checkLegalAcceptance", () => {
     expect(fetchImpl).toHaveBeenCalledOnce();
   });
 
+  describe("when merqo gives no answer", () => {
+    const HOUR = 60 * 60_000;
+    const row = (ageMs: number, is_current = true) => ({
+      checked_at: new Date(NOW.getTime() - ageMs).toISOString(),
+      is_current,
+    });
+    const status = (code: number) => () => okFetch(CURRENT, false, code);
+    const failures: [string, () => ReturnType<typeof vi.fn>][] = [
+      ["timeout", () => vi.fn().mockRejectedValue(new DOMException("slow", "TimeoutError"))],
+      ["network error", () => vi.fn().mockRejectedValue(new TypeError("fetch failed"))],
+      ["500", status(500)],
+      ["401", status(401)],
+      [
+        "invalid JSON",
+        () =>
+          vi.fn().mockResolvedValue({
+            ok: true,
+            status: 200,
+            json: async () => {
+              throw new SyntaxError("bad json");
+            },
+          }),
+      ],
+      ["malformed body", () => okFetch({ terms: 1 })],
+    ];
+
+    async function check(
+      cached: Cached,
+      fetchImpl: ReturnType<typeof vi.fn> = status(500)(),
+      extra = {},
+    ) {
+      const upsert = vi.fn().mockResolvedValue({ error: null });
+      const { client } = makeClient(cached, upsert);
+      const result = await settle(
+        checkLegalAcceptance("a@b.co", options(client, fetchImpl, extra)),
+      );
+      return { result, upsert };
+    }
+
+    it.each(failures)("allows a recent current row on %s without rewriting it", async (_, make) => {
+      const fetchImpl = make();
+      const { result, upsert } = await check(row(HOUR), fetchImpl);
+      expect(result).toBe(true);
+      expect(fetchImpl).toHaveBeenCalled();
+      expect(upsert).not.toHaveBeenCalled();
+      expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("3600s old"));
+      expect(logged()).not.toContain("a@b.co");
+    });
+
+    it.each([
+      ["just under 24 h old", row(24 * HOUR - 1), true],
+      ["exactly 24 h old", row(24 * HOUR), false],
+      ["a cached not-current", row(HOUR, false), false],
+      ["no row", null, false],
+      ["a future-dated row", row(-HOUR), false],
+      ["an unparsable timestamp", { checked_at: "garbage", is_current: true }, false],
+    ])("handles %s", async (_, cached, expected) => {
+      const { result, upsert } = await check(cached);
+      expect(result).toBe(expected);
+      expect(upsert).not.toHaveBeenCalled();
+    });
+
+    it("fails closed when the cache read errored, even if it returned a row", async () => {
+      const client = {
+        from: () => ({
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: row(HOUR), error: new Error("read failed") }),
+            }),
+          }),
+          upsert: vi.fn(),
+        }),
+      } as unknown as LegalGateClient;
+      expect(
+        await settle(checkLegalAcceptance("a@b.co", options(client, status(500)()))),
+      ).toBe(false);
+    });
+
+    it("does not fall back when the secret is missing", async () => {
+      const fetchImpl = okFetch(CURRENT);
+      const { result } = await check(row(HOUR), fetchImpl, { customerSecret: undefined });
+      expect(result).toBe(false);
+      expect(fetchImpl).not.toHaveBeenCalled();
+    });
+
+    it("lets a definitive not-current override a stale current row", async () => {
+      const { result, upsert } = await check(
+        row(HOUR),
+        okFetch({ terms: "2000-01-01", privacy: "2000-01-01" }),
+      );
+      expect(result).toBe(false);
+      expect(upsert).toHaveBeenCalledWith({
+        email: "a@b.co",
+        checked_at: NOW.toISOString(),
+        is_current: false,
+      });
+    });
+  });
+
   it("does not trust a future-dated or invalid cache timestamp", async () => {
     for (const checked_at of [new Date(NOW.getTime() + 3_600_000).toISOString(), "garbage"]) {
       const fetchImpl = okFetch(CURRENT);

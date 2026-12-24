@@ -1272,11 +1272,12 @@ Security duties that stay with the kit:
   `qr` starts with `data:image/`; anything else leaves just the manual key.
 
 - `AuthShell({wordmark?, tagline?, align?, title, subtitle?, children, footer?,
-  signature?, className?})` -
+  signature?, decoration?, className?})` -
   centred card with a wordmark slot above, an `h1` title, optional subtitle
   and a footer slot (legal links) under the card. `tagline` renders under the
   wordmark; `align` (`"start"` default, or `"center"`) aligns the title and
-  subtitle inside the card. Server-renderable.
+  subtitle inside the card. `decoration` is a layer behind the card (see
+  [Festive decorations](#festive-decorations)). Server-renderable.
 - `LoginForm({onPasswordSignIn, onPasswordSignUp?, onGoogleSignIn?,
   showGoogle?, defaultMode?, onModeChange?, forgotPasswordHref?,
   onForgotPassword?, LinkComponent?, mapError?, mapErrorObject?,
@@ -1547,6 +1548,91 @@ Reset password page with the shared error mapper:
   }
 />
 ```
+
+## Festive decorations
+
+Automatic decoration for Chinese New Year, Hari Raya Puasa, National Day, Deepavali and Christmas. The date in Singapore picks the festival, so no component takes a festival prop, and nothing renders outside a run. A kit that mounts none of them has decorations off.
+
+All of them are `aria-hidden`, ignore pointer events and are left out of print. Every component takes an optional `now`, an ISO string from the server: with it the decoration is in the server HTML, without it the server renders nothing and a static page stays static. After hydration the device clock decides, and is read again when a tab becomes visible.
+
+Do not mount them on customer order or payment pages, admin pages or anything printed.
+
+### Dashboard
+
+```tsx
+import { DashboardNav, FestiveBackdrop, FestiveMotif, FestiveStrip } from "@merqo/ui";
+
+<div className="flex min-h-screen flex-col">
+  <DashboardNav
+    {...navProps}
+    festiveSwitch
+    wordmark={
+      <span className="relative">
+        QKit
+        <FestiveMotif now={now} />
+      </span>
+    }
+  />
+  <FestiveStrip now={now} />
+  <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 py-7">
+    {children}
+    <FestiveBackdrop now={now} />
+  </main>
+</div>;
+```
+
+`now` is `new Date().toISOString()` from a dynamically rendered server layout; leave it out on a static one.
+
+- `FestiveStrip` goes between the nav and `main`. It is 38px tall (31px below `sm`) with a negative bottom margin that overlaps `main`'s top padding, so `main` needs `py-7` or `py-8`. It has no `z-index`, so it scrolls away under the sticky header.
+- `FestiveBackdrop` is the last child of `main`, and `main` must be `flex flex-1 flex-col` inside a `min-h-screen flex flex-col` root. It takes only the room left below the content; on a page taller than the screen it shows nothing and adds no scroll. It reaches both page edges and into `main`'s `px-5` and bottom padding.
+- Making `main` a flex column changes two things for its other children: margins no longer collapse, and a child centred with `mx-auto` needs `w-full` to keep its width. Do not put `gap-*` on `main`; wrap the content in one `div` if it needs spacing.
+- `FestiveMotif` hangs 26px past a `relative` wordmark without moving anything. `DashboardNav` then moves its inline links 20px further along, so they stay clear of it; out of season they sit where they always did.
+
+### Login
+
+```tsx
+import { AuthShell, FestiveLoginDecoration, FestiveMotif } from "@merqo/ui";
+
+<AuthShell
+  title="Sign in"
+  wordmark={
+    <span className="relative">
+      QKit
+      <FestiveMotif now={now} />
+    </span>
+  }
+  signature={<FestiveMotif now={now} placement="corner" />}
+  decoration={<FestiveLoginDecoration now={now} />}
+>
+  {form}
+</AuthShell>;
+```
+
+`FestiveLoginDecoration` is the strip across the top of the page with the pattern behind the card. While it shows, `AuthShell` pads its content clear of the strip and keeps the pattern from running behind the wordmark and tagline, with a soft-edged `bg-background` area. A page background that is not flat there would show that area. A `signature` that renders nothing leaves the card laid out as if there were none. A kit that already has its own `signature` keeps it and skips the corner motif.
+
+### Entrance
+
+The strip drops in and its hanging items swing once, at most once a day per device (`localStorage` `merqo:festive-entrance`). Nothing moves under `prefers-reduced-motion` or without `element.animate`, and the flag never moves on its own.
+
+### Look and the account menu row
+
+Each person picks one of three looks per device:
+
+| Look | Background pattern | Strip, ornament and flags |
+|---|---|---|
+| Subtle (default) | tones of the page background: darker than it in light mode, lighter in dark mode | full colour |
+| Colour | the artwork's own colours, slightly faded | full colour |
+| Off | hidden | hidden |
+
+Subtle mixes `--foreground` into `--background` with `color-mix(in oklab, ...)`, darker artwork taking more, so both variables must hold complete colours.
+
+`festiveSwitch` on `AccountMenu` (or `DashboardNav`) adds a "Festive decorations" row with Subtle, Colour and Off to Preferences. It shows only while a run is on, including when the choice is Off. The choice is saved on the device (`localStorage` `merqo:festive-look`) and every mounted festive component follows it at once, in this tab and others. Nothing stored, or anything unrecognised, is Subtle. A kit that does not set the prop gives its vendors no choice, so they see Subtle.
+
+The server cannot read the choice: with `now` set, the server HTML and first paint are Subtle, and a device set to Colour or Off changes at hydration.
+
+### `useFestival` and `festivalOn`
+
+`useFestival(now?)` returns the running `Festival` or `null` (also `null` when the vendor chose Off), for a kit's own client components. `festivalOn(instant)` is the pure date lookup, safe in a Server Component; it does not know the vendor's choice. The Singapore flag is shown only from 1 July to 30 September, and both the run dates and the components enforce that.
 
 ## App chrome (error pages, icons, metadata, providers, legal pages)
 

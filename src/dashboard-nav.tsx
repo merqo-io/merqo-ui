@@ -83,7 +83,7 @@ export function DashboardNav({
     // component's README entry).
     <header className="border-border sticky top-0 z-20 border-b px-5 py-3.5 before:absolute before:inset-0 before:-z-10 before:bg-background/85 before:backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between">
-        <div className="flex items-center gap-4">
+        <div className="group/brand flex items-center gap-4">
           {showMobileMenu ? (
             <button
               type="button"
@@ -101,7 +101,9 @@ export function DashboardNav({
             </button>
           ) : null}
           {wordmark}
-          <nav className={cn("items-center gap-4", collapse.inline)}>
+          {/* A festive ornament hangs past the wordmark without taking room, so
+              the links move over only while one is there. */}
+          <nav className={cn("items-center gap-4 group-has-[.festive-beside]/brand:ms-5", collapse.inline)}>
             {navLinks.map((link) => (
               <Link
                 key={link.href}

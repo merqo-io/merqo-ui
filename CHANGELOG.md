@@ -2,13 +2,15 @@
 
 ## [Unreleased]
 
+## [0.83.0] - 2026-12-24
+
 ### Added
 
 - Festive decorations that show by themselves during a festival run: `FestiveStrip`, `FestiveBackdrop`, `FestiveLoginDecoration` and `FestiveMotif`, with the `useFestival` hook and the `festivalOn` date lookup. The strip makes one entrance a day, none under reduced motion.
 - `AccountMenu` takes `festiveSwitch` to add a per-device "Festive decorations" Subtle / Colour / Off row while a run is on. Subtle, the default, paints the background pattern in tones of the page background and keeps the strip and ornament in full colour.
 - `AuthShell` takes `decoration`, a layer behind the card. With `FestiveLoginDecoration` showing, the area behind the wordmark and tagline stays clear of the pattern.
 
-All optional, for the kits that move their staff pages to the admin templates. The stricter lint rule below is the only change an existing kit can notice.
+The admin additions below are all optional, for the kits that move their staff pages to the admin templates.
 
 - `AdminActivityPage` filters by vendor, when a kit passes `vendorFilter: true` to `parseAdminActivityParams`: `vendor` is read into the optional `AdminActivityState.vendor`, `adminActivityHref` writes it, and the page names it (`vendorName`) with a "Show all vendors" link. A value that cannot be used is `ADMIN_UNRECOGNISED_VENDOR`, which a kit answers with no rows.
 - `AuditLogEntry.targetHref` links the target; `AuditLogTable` takes `LinkComponent`, and the activity and vendor pages pass theirs through.

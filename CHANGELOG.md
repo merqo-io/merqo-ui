@@ -10,6 +10,7 @@
 
 ### Changed
 
+- Privacy Policy (version 2026-12-24) says a PayKit booking inquiry that never becomes a booking is deleted 12 months after it was sent. Consumers must re-pin the same day.
 - `AuthShell` drops the title padding when its `signature` renders nothing.
 - `DashboardNav` moves its inline links further from the wordmark while a `FestiveMotif` hangs beside it.
 

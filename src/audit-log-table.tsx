@@ -15,7 +15,7 @@ export interface AuditLogEntry {
   /** The reason staff gave, from the audit row's `detail.reason`. */
   reason?: string | null;
   /**
-   * From `detail.outcome`. A high or severe action writes a "started" row and
+   * From `detail.outcome`. A high, severe or `strictAudit` action writes a "started" row and
    * then a "completed" or "failed" row.
    */
   outcome?: "started" | "completed" | "failed" | null;

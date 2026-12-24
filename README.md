@@ -614,7 +614,7 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   `createAdminAction` writes to `detail.reason` and `detail.outcome`) are shown
   as text under the action. An entry with a `targetHref` shows its `target` as
   a link, rendered by `LinkComponent` (default a plain anchor; `next/link`
-  fits). A high or severe action has two rows, one
+  fits). A high, severe or `strictAudit` action has two rows, one
   "Outcome: Started" and one with the result; a lone started row means the
   outcome is unknown.
 - `StatTile` / `DeltaPill` — the label/value/delta content shared by every

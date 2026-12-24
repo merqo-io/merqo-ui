@@ -49,6 +49,7 @@ import { formatMoney } from "../src/money";
 import { AdminPages } from "./admin-pages";
 import { FestiveGallery } from "./festive-gallery";
 import { FestiveScene, sceneFromUrl } from "./festive-scenes";
+import { TrendGallery } from "./trend-gallery";
 import "./theme.css";
 
 const LONG_STALL = "Ah Seng Traditional Charcoal Teh Tarik and Kopi Peng Stall (Blk 123 Bedok North Hawker Centre)";
@@ -342,6 +343,10 @@ function Preview() {
           <StatTile card label="Revenue" value="S$1,284.50" delta={-8} primary />
           <StatTile card label={LONG_STALL} value="S$12,345,678,901,234.90" caption={LONG_STALL} delta={null} />
         </div>
+      </Group>
+
+      <Group name="TrendChart">
+        <TrendGallery />
       </Group>
 
       <Group name="Skeletons">

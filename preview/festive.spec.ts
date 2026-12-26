@@ -290,3 +290,47 @@ test("the account menu changes the look at once and it survives a reload", async
   await expect(toned).toHaveCount(1);
   expect(await overflow(page)).toBe(0);
 });
+
+const panes = "[data-festive-side]";
+
+for (const width of [1854, 1440]) {
+  for (const scene of ["dashboard", "long"]) {
+    test(`${scene} at ${width}: the pattern runs down both margins and never under the content`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, scene, "christmas", "dark");
+      await expect(page.locator(panes)).toHaveCount(2);
+      expect(await overflow(page)).toBe(0);
+      const header = await box(page, "header");
+      const main = await box(page, "main");
+      const content = await box(page, '[data-testid="content"]');
+      const view = await page.evaluate(() => document.documentElement.clientWidth);
+      const left = await box(page, '[data-festive-side="left"]');
+      const right = await box(page, '[data-festive-side="right"]');
+      expect(left.x).toBeCloseTo(0, 0);
+      expect(left.x + left.width).toBeLessThanOrEqual(content.x + 0.5);
+      expect(right.x + right.width).toBeCloseTo(view, 0);
+      expect(right.x).toBeGreaterThanOrEqual(content.x + content.width - 0.5);
+      for (const pane of [left, right]) {
+        expect(pane.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
+        expect(pane.y + pane.height).toBeCloseTo(main.y + main.height, 0);
+      }
+    });
+  }
+}
+
+test("a long page is no taller for its backdrop", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, "long", "christmas");
+  await expect(page.locator(panes)).toHaveCount(2);
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const before = await height();
+  await page.locator('[data-festive="backdrop"]').evaluate((node) => node.remove());
+  expect(await height()).toBe(before);
+});
+
+test("a phone has no side panes", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "dashboard", "christmas");
+  await expect(page.locator(fill)).toHaveCount(1);
+  await expect(page.locator(panes)).toHaveCount(0);
+});

@@ -6,7 +6,7 @@ each repo's `origin/staging`. It records what the code does, not what is planned
 | Kit (sha) | Manifest declared | Required sections (Overview, Vendors, Activity) | Vendor list: search, filter, paging | Vendor detail page | Activity: filters and paging | All writes audited | Risk levels and reasons on writes | Access check on every page and action | Contract test on | Lint rule on |
 |---|---|---|---|---|---|---|---|---|---|---|
 | qkit (`4be152a4`) | No | Partly: no Activity page, the audit log sits on Overview | Partly: paging only | Yes | No: latest 60 on Overview | Yes | No | Yes | No | No |
-| paykit (`56d230d`) | No | Yes | Partly: search and paging, no filter | No | Yes | None yet: no admin writes | None yet | Yes | No | No |
+| paykit (`cd1a42c`) | Yes | Yes | Yes: search, Status filter and paging | Yes (`vendors/[id]`) | Yes | None yet: no admin writes | None yet | Yes | Yes | Yes |
 | printkit (`575c97d`) | Yes | Yes | Yes: search, Status filter and paging | Yes (`vendors/[id]`) | Yes | Yes | Yes: low and medium writes only, so none needs a reason | Yes: metadata checks membership only, through `adminMetadata` | Yes | Yes |
 | loopkit (`a7b4425`) | No | Yes | No | No | No: latest 100 | Yes | No | Yes | No | No |
 | stockkit (`6fa5e44`) | Yes | Yes | Yes | Yes (`vendors/[id]`) | Yes | None yet: no admin writes | None yet | Yes | Yes | Yes |

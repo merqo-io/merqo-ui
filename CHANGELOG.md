@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.85.0] - 2026-12-26
+
 ### Changed
 
 - `FestiveBackdrop` also runs its pattern down both side margins of a wide page, from under the garland to the bottom of `main`, joining the area below the content. It stays off the content, and a margin under 60px looks as before. A kit that passes no `className` needs only the new pin. A kit that clips the backdrop through `className` must let the clip reach up to the top of `main`, however long the page is.

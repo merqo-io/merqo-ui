@@ -187,16 +187,28 @@ export interface FestivePatternArtProps {
   className?: string;
   /** Repaints the artwork as tones of the page's own background. */
   tone?: boolean;
+  /**
+   * Where the tiling starts, in the SVG's own pixels: the middle of a tile
+   * across, and the top of one down. Lets separate SVGs share one pattern.
+   */
+  origin?: { centre: number; top: number };
 }
 
 /** A tiled backdrop that fills its box, decorative only. */
-export function FestivePatternArt({ festival, id, scale = 1, className, tone }: FestivePatternArtProps): ReactElement {
+export function FestivePatternArt({ festival, id, scale = 1, className, tone, origin }: FestivePatternArtProps): ReactElement {
   const { width, placements } = TILES[festival];
   return (
     <svg className={className} width="100%" height="100%" aria-hidden="true" data-festive-tone={tone || undefined}>
       <defs>
         {tone && <style dangerouslySetInnerHTML={{ __html: TONE_CSS }} />}
-        <pattern id={id} width={width * scale} height={TILE_HEIGHT * scale} patternUnits="userSpaceOnUse">
+        <pattern
+          id={id}
+          x={origin && origin.centre - (width * scale) / 2}
+          y={origin?.top}
+          width={width * scale}
+          height={TILE_HEIGHT * scale}
+          patternUnits="userSpaceOnUse"
+        >
           <g transform={`scale(${scale})`}>
             {placements.map(([piece, x, y, turn, size]) => (
               <g key={`${x} ${y}`} transform={`translate(${x} ${y}) rotate(${turn}) scale(${size})`}>

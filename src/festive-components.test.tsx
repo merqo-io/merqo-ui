@@ -73,6 +73,128 @@ describe("FestiveBackdrop", () => {
   });
 });
 
+describe("FestiveBackdrop side margins", () => {
+  // The content column inside `main`, in viewport coordinates.
+  let column = { left: 160, right: 1440, top: 400 };
+  let view = 1600;
+  let observers: FakeObserver[] = [];
+
+  class FakeObserver {
+    observed: Element[] = [];
+    disconnected = false;
+    constructor(readonly callback: () => void) {
+      observers.push(this);
+    }
+    observe(node: Element) {
+      this.observed.push(node);
+    }
+    disconnect() {
+      this.disconnected = true;
+    }
+  }
+
+  const side = (name: "left" | "right") => document.querySelector<HTMLElement>(`[data-festive-side="${name}"]`);
+  const resize = () =>
+    act(() => {
+      window.dispatchEvent(new Event("resize"));
+    });
+  const inMain = () =>
+    render(
+      <main>
+        <FestiveBackdrop />
+      </main>,
+    );
+
+  beforeEach(() => {
+    column = { left: 160, right: 1440, top: 400 };
+    view = 1600;
+    observers = [];
+    vi.stubGlobal("ResizeObserver", FakeObserver);
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockImplementation(() => view);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      return (this.tagName === "MAIN" ? { left: 0, right: view, top: 100 } : column) as DOMRect;
+    });
+  });
+
+  it("runs a pane down each wide margin, from the top of `main`", () => {
+    inMain();
+    for (const name of ["left", "right"] as const) {
+      expect(side(name)!.style.width).toBe("160px");
+      expect(side(name)!.style[name]).toBe("-160px");
+      expect(side(name)!.style.top).toBe("-300px");
+      expect((side(name)!.firstElementChild as HTMLElement).style.getPropertyValue("--festive-drop")).toBe("300px");
+      expect(part("backdrop")).toContainElement(side(name));
+    }
+    expect(part("backdrop")!.firstElementChild).not.toHaveAttribute("data-festive-side");
+  });
+
+  it("shows no pane in a margin under 60px", () => {
+    column = { left: 59, right: 1541, top: 400 };
+    inMain();
+    expect(side("left")).toBeNull();
+    expect(side("right")).toBeNull();
+    expect(document.querySelector("pattern")).not.toHaveAttribute("x");
+  });
+
+  it("decides each side on its own", () => {
+    column = { left: 244, right: 1580, top: 400 };
+    inMain();
+    expect(side("left")).not.toBeNull();
+    expect(side("right")).toBeNull();
+    column = { left: 20, right: 1540, top: 400 };
+    resize();
+    expect(side("left")).toBeNull();
+    expect(side("right")).not.toBeNull();
+  });
+
+  it("lines every pattern up on the middle of the page, under its own id", () => {
+    column = { left: 160, right: 1500, top: 400 };
+    inMain();
+    const patterns = [...document.querySelectorAll("pattern")];
+    expect(new Set(patterns.map((node) => node.id)).size).toBe(3);
+    // Christmas tiles are 230 wide: one is centred at x 800 and starts at the box top, y 400.
+    expect(patterns.map((node) => [node.getAttribute("x"), node.getAttribute("y")])).toEqual([
+      ["685", "0"],
+      ["685", "300"],
+      // The right pane starts at viewport x 1500.
+      ["-815", "300"],
+    ]);
+  });
+
+  it("follows content that grows while the box has no height", () => {
+    inMain();
+    const observer = observers.at(-1)!;
+    expect(observer.observed).toEqual([part("backdrop"), document.querySelector("main")]);
+    column = { left: 160, right: 1440, top: 2000 };
+    act(() => observer.callback());
+    expect(side("left")!.style.top).toBe("-1900px");
+  });
+
+  it("keeps the class name on the element holding every pane", () => {
+    render(
+      <main>
+        <FestiveBackdrop className="kit-clip" />
+      </main>,
+    );
+    expect(part("backdrop")).toHaveClass("kit-clip");
+    expect(part("backdrop")!.querySelectorAll("[data-festive-side]")).toHaveLength(2);
+  });
+
+  it("has no panes in server HTML or before anything can be measured", () => {
+    expect(renderToString(<FestiveBackdrop now={CHRISTMAS} />)).not.toContain("data-festive-side");
+    view = 0;
+    inMain();
+    expect(document.querySelector("[data-festive-side]")).toBeNull();
+  });
+
+  it("disconnects its observer and listener on unmount", () => {
+    const remove = vi.spyOn(window, "removeEventListener");
+    inMain().unmount();
+    expect(observers.every((observer) => observer.disconnected)).toBe(true);
+    expect(remove).toHaveBeenCalledWith("resize", expect.any(Function));
+  });
+});
+
 describe("FestiveLoginDecoration", () => {
   it("lays a strip across the top over a full page pattern", () => {
     render(<FestiveLoginDecoration />);

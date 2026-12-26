@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -92,6 +93,16 @@ describe.each(FESTIVALS)("festive artwork: %s", (festival) => {
     expect(pattern).toHaveAttribute("id", "kit-a");
     expect(pattern).toHaveAttribute("width", festival === "national-day" ? "208" : "184");
     expect(svg.querySelector(":scope > rect")).toHaveAttribute("fill", "url(#kit-a)");
+  });
+
+  it("starts its tiles where it is told to, and at the corner otherwise", () => {
+    const at = (element: ReactElement) => svgOf(element).querySelector("pattern")!;
+    const plain = at(<FestivePatternArt festival={festival} id="p" />);
+    expect(plain).not.toHaveAttribute("x");
+    expect(plain).not.toHaveAttribute("y");
+    const moved = at(<FestivePatternArt festival={festival} id="p" origin={{ centre: 500, top: 40 }} />);
+    expect(moved).toHaveAttribute("x", String(500 - Number(moved.getAttribute("width")) / 2));
+    expect(moved).toHaveAttribute("y", "40");
   });
 
   it("does not share ids between two patterns", () => {

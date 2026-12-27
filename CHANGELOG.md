@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- Privacy Policy (version 2026-12-27) discloses the daily encrypted database backup stored on GitHub: GitHub listed as a sub-processor, storage outside Singapore and 30-day retention. Consumers must re-pin the same day.
+- Legal documents (terms, privacy and pilot version 2026-12-27): the Privacy Policy discloses the daily encrypted database backup stored on GitHub (GitHub listed as a sub-processor, storage outside Singapore, 30-day retention), and all documents and schedules write the umbrella brand as "merqo" and kits as QKit, PayKit, PrintKit, LoopKit and StockKit. Consumers must re-pin the same day.
 
 ## [0.85.0] - 2026-12-26
 

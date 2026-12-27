@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.85.1] - 2026-12-27
+
 ### Fixed
 
 - Legal documents (terms, privacy and pilot version 2026-12-27): the Privacy Policy discloses the daily encrypted database backup stored on GitHub (GitHub listed as a sub-processor, storage outside Singapore, 30-day retention), and all documents and schedules write the umbrella brand as "merqo" and kits as QKit, PayKit, PrintKit, LoopKit and StockKit. Consumers must re-pin the same day.

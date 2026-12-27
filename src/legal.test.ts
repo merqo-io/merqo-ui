@@ -11,8 +11,8 @@ describe("legal content getters", () => {
     const source = getLegalDocSource("terms");
     expect(source).toContain("Who we are");
     expect(source).toContain("Annex: Per-Kit Schedules");
-    for (const slug of ["qkit", "loopkit", "paykit", "stockkit", "printkit"]) {
-      expect(source.toLowerCase()).toContain(slug);
+    for (const name of ["QKit", "LoopKit", "PayKit", "StockKit", "PrintKit"]) {
+      expect(source).toContain(`## ${name} schedule`);
     }
   });
 
@@ -20,7 +20,7 @@ describe("legal content getters", () => {
     const source = getLegalDocSource("terms", "loopkit");
     expect(source).toContain("Who we are");
     expect(source).toContain("Annex: Schedule");
-    expect(source).toContain("## loopkit schedule");
+    expect(source).toContain("## LoopKit schedule");
     for (const slug of ["qkit", "paykit", "stockkit", "printkit"]) {
       expect(source.toLowerCase()).not.toContain(`## ${slug} schedule`);
     }
@@ -50,7 +50,7 @@ describe("legal content getters", () => {
     expect(source).toContain("### Rewards are the Vendor's, not merqo's");
     expect(source.split("\n")).not.toContain("## Rewards are the Vendor's, not merqo's");
     // the per-schedule divider itself stays at H2
-    expect(source).toContain("## loopkit schedule");
+    expect(source).toContain("## LoopKit schedule");
   });
 
   it("end-customer notice source is separate from the ToS", () => {

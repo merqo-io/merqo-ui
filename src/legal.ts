@@ -12,6 +12,7 @@ export { LEGAL_VERSIONS } from "./legal/version";
 export type { LegalDocType } from "./legal/version";
 import { LEGAL_VERSIONS } from "./legal/version";
 import type { LegalDocType } from "./legal/version";
+import { kitDisplayName } from "./kit-family";
 
 const SCHEDULE_ORDER: [string, string][] = [
   ["qkit", qkitScheduleMd],
@@ -21,7 +22,7 @@ const SCHEDULE_ORDER: [string, string][] = [
   ["printkit", printkitScheduleMd],
 ];
 
-/** Strips a schedule's own leading H1 (its `## {slug} schedule` divider
+/** Strips a schedule's own leading H1 (its `## {kit name} schedule` divider
  *  already serves as its heading) and demotes every remaining heading by
  *  one level, so a schedule's clauses nest under its divider instead of
  *  reading as siblings of the base document's own top-level clauses. */
@@ -50,7 +51,7 @@ function withSchedules(base: string, kitSlug?: string): string {
   }
   const heading = kitSlug ? "## Annex: Schedule" : "## Annex: Per-Kit Schedules";
   const annex = entries
-    .map(([slug, content]) => `## ${slug} schedule\n\n${demoteScheduleHeadings(content)}`)
+    .map(([slug, content]) => `## ${kitDisplayName(slug)} schedule\n\n${demoteScheduleHeadings(content)}`)
     .join("\n\n");
   return `${base}\n\n${heading}\n\n${annex}`;
 }

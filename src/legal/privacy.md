@@ -152,6 +152,10 @@ only to the extent needed to provide the Service:
   personal data described in What we collect above.
 - **Vercel**: application hosting and infrastructure logs for the
   Service.
+- **GitHub**: backups of the database. Once a day an automated job on
+  GitHub's servers copies the database, encrypts the copy and tests that
+  it can be restored. GitHub stores only the encrypted copy, and only we
+  hold the key that opens it.
 - **Telegram**: bot messaging, as described in Our Telegram bot above.
 - **Google**: OAuth sign-in, where a vendor or end customer chooses to
   sign in with a Google account.
@@ -171,12 +175,17 @@ a vendor's or end customer's separate consent.
 
 ## Where your data is stored
 
-Our infrastructure runs on Supabase and Vercel. Merqo's cloud
-infrastructure (Supabase, Vercel) is hosted in the Singapore region.
+The Service runs on Supabase and Vercel, both hosted in the Singapore
+region.
+
+The daily database backups are made and stored on GitHub, outside
+Singapore. GitHub stores data in the United States by default and may
+also process it in other countries where it operates.
 
 Where a sub-processor listed in Who we share it with processes data
-outside Singapore (for example, Telegram), that transfer is made on the
-basis described in this policy and that provider's own terms.
+outside Singapore (for example, GitHub or Telegram), that transfer is
+made on the basis described in this policy and that provider's own
+terms.
 
 ## How long we keep it
 
@@ -205,10 +214,14 @@ collected for, or as required by law:
 - **Telegram connect tokens**: valid for 30 minutes and deleted as soon as
   they are used; one that is never used is deleted a day after it expires;
 - **payment link tokens** (paykit): stored only as a one-way hash, never in
-  readable form, and kept with the payment record they belong to; and
+  readable form, and kept with the payment record they belong to;
 - **payment screenshots** (proof of payment a customer uploads): kept with
   the order or booking record they prove; there is no fixed period and they
-  are not deleted automatically.
+  are not deleted automatically; and
+- **database backups**: each encrypted daily copy is deleted after 30
+  days. Data we delete from the Service can remain in these copies for
+  up to 30 days after that. We use them only to recover the Service if
+  data is lost or damaged.
 
 ## Audit and security logs
 

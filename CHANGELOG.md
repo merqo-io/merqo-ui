@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Privacy Policy (version 2026-12-27) discloses the daily encrypted database backup stored on GitHub: GitHub listed as a sub-processor, storage outside Singapore and 30-day retention. Consumers must re-pin the same day.
+
 ## [0.85.0] - 2026-12-26
 
 ### Changed

@@ -7,8 +7,8 @@ each repo's `origin/staging`. It records what the code does, not what is planned
 |---|---|---|---|---|---|---|---|---|---|---|
 | qkit (`4be152a4`) | No | Partly: no Activity page, the audit log sits on Overview | Partly: paging only | Yes | No: latest 60 on Overview | Yes | No | Yes | No | No |
 | paykit (`cd1a42c`) | Yes | Yes | Yes: search, Status filter and paging | Yes (`vendors/[id]`) | Yes | None yet: no admin writes | None yet | Yes | Yes | Yes |
-| printkit (`575c97d`) | Yes | Yes | Yes: search, Status filter and paging | Yes (`vendors/[id]`) | Yes | Yes | Yes: low and medium writes only, so none needs a reason | Yes: metadata checks membership only, through `adminMetadata` | Yes | Yes |
-| loopkit (`a7b4425`) | No | Yes | No | No | No: latest 100 | Yes | No | Yes | No | No |
+| printkit (`b36a113`) | Yes | Yes | Yes: search, Status filter and paging | Yes (`vendors/[id]`) | Yes | Yes | Yes: Support reprint and cancel are high, with a required reason and `strictAudit`; the other writes are low or medium | Yes: metadata checks membership only, through `adminMetadata` | Yes | Yes |
+| loopkit (`4f987da`) | Yes | Yes | Yes: search and paging; no Status filter, as LoopKit defines no vendor statuses | Yes (`vendors/[id]`) | Yes: filtered and paged in SQL | Yes | Yes: program off is medium, program on is low, card removal is severe with a required reason and a typed phone (the server requires the reason; the typed phrase is checked in the dialog only) | Yes | Yes | Yes |
 | stockkit (`6fa5e44`) | Yes | Yes | Yes | Yes (`vendors/[id]`) | Yes | None yet: no admin writes | None yet | Yes | Yes | Yes |
 | hub, merqo (`c748cf5`) | No | Yes | Yes: paged in the browser, 20 a page | Yes (`vendors/[email]`) | Partly: 25 a page and a "Hide view events" filter, over the latest 100 | Yes | Partly: some subscription and trial actions take a reason, no risk levels | Partly: `generateMetadata` on the vendor page has none, it only echoes the URL | No | No |
 
@@ -22,7 +22,7 @@ each repo's `origin/staging`. It records what the code does, not what is planned
 - **Risk levels and reasons**: writes carry a risk level, and high and severe
   ones require a reason.
 - **Access check**: every page and staff action checks first. `merqoAdminAccess`
-  also reports the sign-out action in the qkit and loopkit layouts,
+  also reports the sign-out action in the qkit layout,
   which needs no admin rights and is not counted. printkit's `adminMetadata`
   checks membership but not the second factor, so printkit leaves it out of
   `runners` and turns the rule off on each `generateMetadata` with that reason.

@@ -36,6 +36,7 @@ const REQUIRED_HEADINGS = [
 const REQUIRED_SUBPROCESSORS = [
   "Supabase",
   "Vercel",
+  "GitHub",
   "Telegram",
   "Google",
   "NIIMBOT",
@@ -57,6 +58,13 @@ describe("privacy.md", () => {
     expect(receipts).toContain("Resend");
     expect(receipts).toMatch(/do not store the address/i);
     expect(receipts).toMatch(/never used\s+for marketing/i);
+  });
+
+  it("says database backups are stored on GitHub outside Singapore", () => {
+    const storage = section("Where your data is stored");
+    expect(storage).toContain("GitHub");
+    expect(storage).toMatch(/outside\s+Singapore/);
+    expect(storage).toMatch(/United\s+States/);
   });
 
   it("discloses the vendor-activity endpoint as an identified data flow", () => {
@@ -100,6 +108,9 @@ describe("privacy.md", () => {
     );
     expect(retention).toMatch(
       /\*\*payment screenshots\*\*[\s\S]*?order or booking record they prove[\s\S]*?no fixed period[\s\S]*?not deleted automatically/i,
+    );
+    expect(retention).toMatch(
+      /\*\*database backups\*\*[\s\S]*?deleted after\s+30\s+days/i,
     );
   });
 

@@ -35,7 +35,7 @@ describe("terms.md", () => {
     expect(source).toContain(heading);
   });
 
-  it("names Merqo's contracting party, pre-ACRA", () => {
+  it("names merqo's contracting party, pre-ACRA", () => {
     expect(source).toContain("a personal software project built and run by Clarence Lee");
     expect(source).toContain("not registered with ACRA");
     expect(source).not.toContain("trading as");
@@ -43,8 +43,8 @@ describe("terms.md", () => {
     expect(source).not.toMatch(/registration pending|intend to apply/);
   });
 
-  it("states Merqo is free during the pilot", () => {
-    expect(source).toContain("Merqo is free during the pilot and no fees are charged.");
+  it("states merqo is free during the pilot", () => {
+    expect(source).toContain("merqo is free during the pilot and no fees are charged.");
   });
 
   it("bills by plan, not per Kit", () => {
@@ -59,7 +59,7 @@ describe("terms.md", () => {
   });
 
   it("absorbs GST for existing subscribers", () => {
-    expect(source).toContain("Merqo absorbs the GST");
+    expect(source).toContain("merqo absorbs the GST");
     expect(source).not.toContain("GST will be added");
   });
 

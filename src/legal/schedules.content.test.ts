@@ -31,7 +31,7 @@ describe("per-kit schedules", () => {
       /Vendor is solely responsible for the accuracy of the menu content,[\s\S]*?pricing, availability, and order-fulfilment information/i,
     );
     expect(read("./schedules/stockkit.md")).toMatch(
-      /Merqo does not verify physical inventory/i,
+      /merqo does not verify physical inventory/i,
     );
     expect(read("./schedules/stockkit.md")).toMatch(
       /stockkit reflects only what the\s+Vendor or its staff record/i,
@@ -48,7 +48,7 @@ describe("per-kit schedules", () => {
 
 describe("end-customer-notice.md", () => {
   const s = read("./end-customer-notice.md");
-  it("identifies Merqo and the vendor relationship", () => {
+  it("identifies merqo and the vendor relationship", () => {
     expect(s).toMatch(/vendor/i);
   });
   it("links to the Privacy Policy and explains /stop", () => {

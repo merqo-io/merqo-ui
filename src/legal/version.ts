@@ -2,9 +2,9 @@
  *  changes. A version bump to merqo-ui must roll out to merqo + every kit
  *  the same day — see the plan's Global Constraints (version-skew finding). */
 export const LEGAL_VERSIONS = {
-  terms: "2026-11-23",
-  privacy: "2026-12-06",
-  pilot: "2026-11-10",
+  terms: "2026-12-27",
+  privacy: "2026-12-27",
+  pilot: "2026-12-27",
 } as const;
 
 export type LegalDocType = keyof typeof LEGAL_VERSIONS;

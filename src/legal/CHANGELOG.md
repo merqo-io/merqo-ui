@@ -1,5 +1,8 @@
 # merqo-ui/src/legal/CHANGELOG.md
 
+## 2026-12-27
+Two changes published together. privacy.md discloses the daily encrypted database backup: GitHub added as a sub-processor, storage section says the backups are made and stored on GitHub outside Singapore, and backups are deleted after 30 days. Editorial casing change, no clause moved: the umbrella brand is now lowercase "merqo" and kit names are PascalCase (QKit, PayKit, PrintKit, LoopKit, StockKit) in terms.md, privacy.md, pilot-agreement.md, end-customer-notice.md and every schedule. Terms, privacy and pilot bumped to 2026-12-27.
+
 ## 2026-12-06
 privacy.md gains an Order receipts by email section (qkit's optional receipt on the order status page; address used once through Resend and not stored) and lists Resend as a sub-processor. Privacy bumped to 2026-12-06. qkit's earlier "email me when ready" alert, which stored the address, was removed, so nothing about it needed removing from the policy.
 

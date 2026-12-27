@@ -2610,8 +2610,8 @@ your `panels`, recent activity. Plans and billing change only in the hub, so
 give the plan as a fact, with an `href` to the hub if wanted. Leave `actions`
 out when there are none; a section with nothing to render is dropped, but a
 component that itself returns null cannot be detected. Call `notFound()` for an
-unknown vendor; `null` means it failed to load. From `lg` your `panels` sit in
-a right column beside needs attention and recent activity; on a phone they come
+unknown vendor; `null` means it failed to load. From `xl` your `panels` sit in
+a narrower right column beside needs attention and recent activity; on a phone they come
 between the two.
 
 ```tsx

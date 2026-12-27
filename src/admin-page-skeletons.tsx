@@ -5,6 +5,8 @@ import {
   ADMIN_MAIN,
   ADMIN_OVERVIEW_GRID,
   ADMIN_OVERVIEW_MAIN,
+  ADMIN_VENDOR_GRID,
+  ADMIN_VENDOR_PANELS,
   AdminStrip,
 } from "./admin-page-parts";
 import { cn } from "./lib/utils";
@@ -73,8 +75,11 @@ export function AdminVendorPageSkeleton(): React.ReactElement {
           <StatTileSkeleton key={index} card={false} />
         ))}
       </div>
-      <div className="grid gap-6 pt-4 lg:grid-cols-2 lg:items-start">
-        <ListSkeleton />
+      <div className={cn("flex flex-col gap-8 pt-4", ADMIN_VENDOR_GRID)}>
+        <ListSkeleton rows={1} />
+        <div className={ADMIN_VENDOR_PANELS}>
+          <ListSkeleton rows={5} />
+        </div>
         <ListSkeleton />
       </div>
     </Frame>

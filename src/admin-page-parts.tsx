@@ -53,6 +53,13 @@ const STRIP: Record<number, { columns?: string; first?: string }> = {
   8: { columns: "@2xl:grid-cols-4 @5xl:grid-cols-8" },
 };
 
+// The vendor page waits until `xl`, and gives activity the wider side: in a
+// narrower column its four table columns break names and emails mid-word.
+export const ADMIN_VENDOR_GRID =
+  "xl:grid xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:grid-rows-[auto_1fr] xl:items-start xl:gap-x-6";
+export const ADMIN_VENDOR_PANELS =
+  "flex min-w-0 flex-col gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1";
+
 /**
  * One joined card of cells. Every cell draws its top and left edge and the grid
  * is pulled out by that pixel, so the outer edges are clipped away and the

@@ -9,7 +9,7 @@
 ### Changed
 
 - `AdminShell` and the admin page templates use one 96rem cap instead of 1024px, and the header, tabs and content share a left edge.
-- From `lg`, `AdminVendorPage` shows up to six key facts in one row and puts kit `panels` beside needs attention and recent activity.
+- `AdminVendorPage` shows up to six key facts in one row from `lg`, and puts kit `panels` in a narrower column beside needs attention and recent activity from `xl`.
 - `AdminVendorList` puts search and the filters on one row where they fit.
 - The admin loading skeletons follow the new layouts.
 

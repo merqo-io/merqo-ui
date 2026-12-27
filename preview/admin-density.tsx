@@ -33,7 +33,7 @@ const ACTIVITY = ["Recorded refund", "Recorded refund", "Provisioned vendor"].ma
   adminAuditEntry({
     id: String(index),
     admin_id: "u1",
-    actor: "staff@example.com",
+    actor: "ahsengtraditionalcharcoalteh.operations@hawkercentre.example.com",
     action,
     target_id: "1",
     target: "Lumen Bakes",
@@ -70,7 +70,7 @@ function VendorView({ panels }: { panels: boolean }) {
       activityHref="#activity"
       vendor={{
         name: "Lumen Bakes",
-        email: "lumen@example.com",
+        email: "lumen.bakes.accounts.department@hawkercentre.example.com",
         status: "attention",
         facts: [
           { label: "Payment method", value: "PayNow, Lumen Bakes Pte Ltd" },

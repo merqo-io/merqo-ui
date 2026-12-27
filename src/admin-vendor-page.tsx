@@ -6,6 +6,8 @@ import { ArrowLeft, TriangleAlert } from "lucide-react";
 import {
   ADMIN_MAIN,
   ADMIN_VALUE_LINK,
+  ADMIN_VENDOR_GRID,
+  ADMIN_VENDOR_PANELS,
   AdminLinkButton,
   AdminLoadError,
   AdminSectionBlock,
@@ -197,18 +199,15 @@ export function AdminVendorPage({
           <div className="flex flex-wrap items-start gap-2">{actions}</div>
         </AdminSectionBlock>
       )}
-      {/* The DOM order is the phone order; from `lg` the kit's panels sit beside the rest. */}
+      {/* The DOM order is the phone order; from `xl` the kit's panels sit beside the rest. */}
       <div
-        className={cn(
-          "mt-8 flex flex-col gap-8",
-          kit.length > 0 && "lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-6",
-        )}
+        className={cn("mt-8 flex flex-col gap-8", kit.length > 0 && ADMIN_VENDOR_GRID)}
       >
         <AdminSectionBlock title="Needs attention" className="mt-0 min-w-0">
           <Attention items={vendor.attention} LinkComponent={LinkComponent} />
         </AdminSectionBlock>
         {kit.length > 0 && (
-          <div className="flex min-w-0 flex-col gap-8 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <div className={ADMIN_VENDOR_PANELS}>
             {kit.map((panel) => (
               <AdminSectionBlock key={panel.title} title={panel.title} className="mt-0">
                 {panel.content}

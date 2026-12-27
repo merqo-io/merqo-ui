@@ -312,18 +312,26 @@ describe("admin templates on a wide page", () => {
       />,
     );
 
-  it("puts kit panels beside attention and activity from lg, keeping the DOM order", () => {
+  it("puts kit panels beside attention and activity from xl, keeping the DOM order", () => {
     page({ panels: [{ title: "Booths", content: "two" }] });
     const attention = screen.getByRole("region", { name: "Needs attention" });
-    expect(attention.parentElement).toHaveClass("lg:grid", "lg:grid-cols-2", "lg:grid-rows-[auto_1fr]");
-    expect(screen.getByRole("region", { name: "Booths" }).parentElement).toHaveClass("lg:col-start-2", "lg:row-span-2");
+    expect(attention.parentElement).toHaveClass("xl:grid", "xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]", "xl:grid-rows-[auto_1fr]");
+    expect(screen.getByRole("region", { name: "Booths" }).parentElement).toHaveClass("xl:col-start-2", "xl:row-span-2");
     expect(attention).toHaveClass("min-w-0");
     expect(screen.getByRole("region", { name: "Recent activity" })).toHaveClass("min-w-0");
   });
 
   it.each([undefined, [{ title: "Booths", content: null }]])("leaves no blank half without panels %#", (panels) => {
     page({ panels });
-    expect(screen.getByRole("region", { name: "Needs attention" }).parentElement!.className).not.toContain("lg:grid");
+    expect(screen.getByRole("region", { name: "Needs attention" }).parentElement!.className).not.toContain("xl:grid");
+  });
+
+  it("loads in the same columns, the panels beside two blocks", () => {
+    render(<AdminVendorPageSkeleton />);
+    const grid = screen.getByRole("main").querySelector(".xl\\:grid")!;
+    expect(grid).toHaveClass("xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]", "xl:grid-rows-[auto_1fr]");
+    expect(grid.children).toHaveLength(3);
+    expect(grid.children[1]).toHaveClass("xl:col-start-2", "xl:row-span-2");
   });
 
   it.each([

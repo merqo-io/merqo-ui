@@ -82,6 +82,9 @@ describe("privacy.md", () => {
     expect(retention).toMatch(
       /\*\*end customer records\*\*[\s\S]*?vendor relationship[\s\S]*?ends[\s\S]*?withdraws consent[\s\S]*?whichever comes\s+first/i,
     );
+    expect(retention).toMatch(
+      /\*\*booking inquiries\*\* \(paykit\)[\s\S]*?never becomes a booking[\s\S]*?name, phone number and message[\s\S]*?12 months\s+after it was sent[\s\S]*?kept with that booking record/i,
+    );
     expect(retention).toMatch(/\*\*request and access logs\*\*: 90 days/i);
     expect(retention).toMatch(
       /\*\*failed API sign-in records\*\*[\s\S]*?IP address is removed after\s+30 days/i,

@@ -193,6 +193,10 @@ collected for, or as required by law:
   that generated them ends, plus a short tail for support and dispute
   purposes, or until the end customer withdraws consent, whichever comes
   first;
+- **booking inquiries** (paykit): an inquiry a customer sends through a
+  vendor's inquiry form that never becomes a booking is deleted, with the
+  name, phone number and message in it, 12 months after it was sent; one
+  that becomes a booking is kept with that booking record;
 - **request and access logs**: 90 days;
 - **failed API sign-in records** (paykit): the IP address is removed after
   30 days; the rest of the record (which Kit called, the reason it failed

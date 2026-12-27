@@ -1,5 +1,8 @@
 # merqo-ui/src/legal/CHANGELOG.md
 
+## 2026-12-24
+privacy.md How long we keep it gains a booking inquiries item (paykit): an inquiry that never becomes a booking is deleted 12 months after it was sent; one that becomes a booking is kept with that booking record. Privacy bumped to 2026-12-24.
+
 ## 2026-12-06
 privacy.md gains an Order receipts by email section (qkit's optional receipt on the order status page; address used once through Resend and not stored) and lists Resend as a sub-processor. Privacy bumped to 2026-12-06. qkit's earlier "email me when ready" alert, which stored the address, was removed, so nothing about it needed removing from the policy.
 

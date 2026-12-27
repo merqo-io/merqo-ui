@@ -6,6 +6,7 @@ import { TriangleAlert } from "lucide-react";
 
 import { ADMIN_VENDOR_STATUSES } from "./admin-list-params";
 import type { AdminShellLinkProps } from "./admin-shell";
+import { ADMIN_WIDTH } from "./admin-width";
 import type { VendorActivityStatus } from "./contracts/vendor-activity";
 import { EmptyState } from "./empty-state";
 import { cn } from "./lib/utils";
@@ -28,7 +29,52 @@ export function DefaultAdminForm(props: AdminFormProps) {
   return <form method="get" {...props} />;
 }
 
-export const ADMIN_MAIN = "mx-auto w-full max-w-5xl px-5 py-7";
+export const ADMIN_MAIN = `${ADMIN_WIDTH} px-5 py-7`;
+
+export const ADMIN_VALUE_LINK =
+  "inline-flex min-h-11 min-w-11 items-center underline decoration-border underline-offset-4 hover:decoration-foreground";
+
+// A narrow side column beside a wide main one from `lg`. The second row takes
+// the slack, so the main column can span both without stretching the first.
+export const ADMIN_OVERVIEW_GRID =
+  "lg:grid lg:grid-cols-[minmax(0,23rem)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start";
+export const ADMIN_OVERVIEW_MAIN =
+  "flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-span-2 lg:row-start-1";
+
+// Columns by the strip's own width, chosen so every row is full: where a count
+// does not divide, the first cell spans two.
+const STRIP: Record<number, { columns?: string; first?: string }> = {
+  1: { first: "col-span-2" },
+  3: { columns: "@md:grid-cols-3", first: "col-span-2 @md:col-span-1" },
+  4: { columns: "@2xl:grid-cols-4" },
+  5: { columns: "@md:grid-cols-3 @2xl:grid-cols-5", first: "col-span-2 @2xl:col-span-1" },
+  6: { columns: "@md:grid-cols-3 @4xl:grid-cols-6" },
+  7: { columns: "@2xl:grid-cols-4 @4xl:grid-cols-7", first: "col-span-2 @4xl:col-span-1" },
+  8: { columns: "@2xl:grid-cols-4 @5xl:grid-cols-8" },
+};
+
+/**
+ * One joined card of cells. Every cell draws its top and left edge and the grid
+ * is pulled out by that pixel, so the outer edges are clipped away and the
+ * dividers stay single however the cells wrap.
+ */
+export function AdminStrip({ label, cells }: { label: string; cells: React.ReactNode[] }) {
+  const { columns, first } = STRIP[cells.length] ?? {};
+  return (
+    <div className={cn(GROUP, "@container overflow-hidden")}>
+      <ul aria-label={label} className={cn("-mt-px -ml-px grid auto-rows-fr grid-cols-2", columns)}>
+        {cells.map((cell, index) => (
+          <li
+            key={index}
+            className={cn("flex min-w-0 flex-col border-t border-l border-border", index === 0 && first)}
+          >
+            {cell}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 /** The status word every kit shows. A missing or unknown status is said in words. */
 export function AdminVendorStatus({ status }: { status?: VendorActivityStatus | null }) {
@@ -51,15 +97,18 @@ export function hasContent(node: React.ReactNode): boolean {
 export function AdminSectionBlock({
   title,
   aside,
+  className,
   children,
 }: {
   title: string;
   aside?: React.ReactNode;
+  /** Replaces the top margin where a grid or flex gap spaces the blocks. */
+  className?: string;
   children: React.ReactNode;
 }) {
   // No `useId`: a hook would get this chunk marked "use client".
   return (
-    <section aria-label={title} className="mt-8 space-y-3">
+    <section aria-label={title} className={cn("mt-8 space-y-3", className)}>
       <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
         <h2 className={BLOCK_TITLE}>
           {title}

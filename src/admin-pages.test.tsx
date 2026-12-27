@@ -6,7 +6,12 @@ import userEvent from "@testing-library/user-event";
 import { AdminActivityPage } from "./admin-activity-page";
 import { parseAdminActivityParams, parseAdminVendorListParams, sliceAdminPage } from "./admin-list-params";
 import { defineAdmin } from "./admin-manifest";
-import { AdminActivityPageSkeleton, AdminVendorListSkeleton, AdminVendorPageSkeleton } from "./admin-page-skeletons";
+import {
+  AdminActivityPageSkeleton,
+  AdminOverviewSkeleton,
+  AdminVendorListSkeleton,
+  AdminVendorPageSkeleton,
+} from "./admin-page-skeletons";
 import { AdminVendorList, type AdminVendorListProps, type AdminVendorRow } from "./admin-vendor-list";
 import { AdminVendorPage, type AdminVendorDetail } from "./admin-vendor-page";
 
@@ -295,8 +300,56 @@ describe("AdminActivityPage", () => {
   });
 });
 
+describe("admin templates on a wide page", () => {
+  const facts = (count: number) =>
+    Array.from({ length: count }, (_, index) => ({ label: `Fact ${index + 1}`, value: index }));
+  const page = (props: { facts?: number; panels?: { title: string; content: React.ReactNode }[] }) =>
+    render(
+      <AdminVendorPage
+        manifest={none}
+        vendor={{ name: "Kopi Stall", attention: [], activity: [], facts: facts(props.facts ?? 0) }}
+        panels={props.panels}
+      />,
+    );
+
+  it("puts kit panels beside attention and activity from lg, keeping the DOM order", () => {
+    page({ panels: [{ title: "Booths", content: "two" }] });
+    const attention = screen.getByRole("region", { name: "Needs attention" });
+    expect(attention.parentElement).toHaveClass("lg:grid", "lg:grid-cols-2", "lg:grid-rows-[auto_1fr]");
+    expect(screen.getByRole("region", { name: "Booths" }).parentElement).toHaveClass("lg:col-start-2", "lg:row-span-2");
+    expect(attention).toHaveClass("min-w-0");
+    expect(screen.getByRole("region", { name: "Recent activity" })).toHaveClass("min-w-0");
+  });
+
+  it.each([undefined, [{ title: "Booths", content: null }]])("leaves no blank half without panels %#", (panels) => {
+    page({ panels });
+    expect(screen.getByRole("region", { name: "Needs attention" }).parentElement!.className).not.toContain("lg:grid");
+  });
+
+  it.each([
+    [1, "grid-cols-1", ""],
+    [2, "grid-cols-2", ""],
+    [3, "grid-cols-2 sm:grid-cols-3", "col-span-2 sm:col-span-1"],
+    [4, "grid-cols-2 lg:grid-cols-4", ""],
+    [5, "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5", "col-span-2 lg:col-span-1"],
+    [6, "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6", ""],
+  ])("lays out %i facts with no lone cell", (count, columns, first) => {
+    page({ facts: count });
+    const list = screen.getByText("Fact 1").closest("dl")!;
+    expect(list).toHaveClass(...columns.split(" "));
+    const spans = list.firstElementChild!.className.split(" ").filter((c) => c.includes("col-span"));
+    expect(spans.join(" ")).toBe(first);
+  });
+
+  it("lets search and filters share a row", () => {
+    list();
+    expect(screen.getByRole("search")).toHaveClass("w-full", "sm:w-[28rem]");
+    expect(screen.getByRole("search").parentElement).toHaveClass("flex-wrap", "justify-between");
+  });
+});
+
 describe("admin page skeletons", () => {
-  it.each([AdminVendorListSkeleton, AdminVendorPageSkeleton, AdminActivityPageSkeleton])("announces loading", (Loading) => {
+  it.each([AdminOverviewSkeleton, AdminVendorListSkeleton, AdminVendorPageSkeleton, AdminActivityPageSkeleton])("announces loading", (Loading) => {
     render(<Loading />);
     expect(screen.getAllByText(/^Loading/).length).toBeGreaterThan(0);
   });

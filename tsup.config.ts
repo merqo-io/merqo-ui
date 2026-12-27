@@ -43,6 +43,7 @@ const ENTRIES = {
   "admin-vendor-list": "src/admin-vendor-list.tsx",
   "admin-vendor-page": "src/admin-vendor-page.tsx",
   "admin-activity-page": "src/admin-activity-page.tsx",
+  "admin-overview": "src/admin-overview.tsx",
   "admin-page-skeletons": "src/admin-page-skeletons.tsx",
   "auth-shell": "src/auth-shell.tsx",
   "auth-confirm-form": "src/auth-confirm-form.tsx",

@@ -395,10 +395,19 @@ export type {
   AdminVendorDetail,
   AdminVendorPageProps,
 } from "./admin-vendor-page";
+export { AdminOverview } from "./admin-overview";
+export type {
+  AdminOverviewAttentionItem,
+  AdminOverviewMetric,
+  AdminOverviewProps,
+  AdminOverviewShortcut,
+  AdminOverviewShortcutGroup,
+} from "./admin-overview";
 export { AdminActivityPage } from "./admin-activity-page";
 export type { AdminActivityPageProps } from "./admin-activity-page";
 export {
   AdminActivityPageSkeleton,
+  AdminOverviewSkeleton,
   AdminVendorListSkeleton,
   AdminVendorPageSkeleton,
 } from "./admin-page-skeletons";

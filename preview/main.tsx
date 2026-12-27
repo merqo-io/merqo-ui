@@ -47,6 +47,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "../src/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../src/ui/dropdown-menu";
 import { formatMoney } from "../src/money";
 import { CrowdedShells, UnevenAudit } from "./admin-layout";
+import { AdminDensity } from "./admin-density";
 import { AdminPages } from "./admin-pages";
 import { FestiveGallery } from "./festive-gallery";
 import { FestiveScene, sceneFromUrl } from "./festive-scenes";
@@ -530,4 +531,9 @@ function RevealDemo() {
 }
 
 const scene = sceneFromUrl();
-createRoot(document.getElementById("root")!).render(scene ? <FestiveScene scene={scene} /> : <Preview />);
+function page() {
+  if (window.location.search.startsWith("?admin=")) return <AdminDensity />;
+  return scene ? <FestiveScene scene={scene} /> : <Preview />;
+}
+
+createRoot(document.getElementById("root")!).render(page());

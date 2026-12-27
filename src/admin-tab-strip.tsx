@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ADMIN_WIDTH } from "./admin-width";
 import { cn } from "./lib/utils";
 
 // The width of a cue (`w-10`, `scroll-px-10`): an active tab clears it.
@@ -99,7 +100,7 @@ export function AdminTabStrip({
   };
 
   return (
-    <div className="relative mx-auto max-w-5xl">
+    <div className={cn("relative", ADMIN_WIDTH)}>
       <nav
         ref={ref}
         aria-label="Admin sections"

@@ -103,12 +103,13 @@ type FilterProps = {
 
 function Filters({ state, path, filters, statuses, LinkComponent, FormComponent }: FilterProps) {
   return (
-    <div className="space-y-3">
+    // Search and filters share a row where both fit, and wrap where they do not.
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
       <FormComponent
         key={adminVendorListHref(path, state, {})}
         action={path}
         role="search"
-        className="flex gap-2"
+        className="flex w-full gap-2 sm:w-[28rem]"
       >
         <SearchField
           name="q"
@@ -117,7 +118,7 @@ function Filters({ state, path, filters, statuses, LinkComponent, FormComponent 
           placeholder="Search vendors"
           defaultValue={state.q}
           maxLength={ADMIN_QUERY_MAX}
-          wrapperClassName="min-w-0 flex-1 sm:max-w-sm"
+          wrapperClassName="min-w-0 flex-1"
         />
         {state.status && <input type="hidden" name="status" value={state.status} />}
         {Object.entries(state.filters).map(([name, value]) => (
@@ -127,33 +128,37 @@ function Filters({ state, path, filters, statuses, LinkComponent, FormComponent 
           Search
         </Button>
       </FormComponent>
-      {statuses.length > 0 && (
-        <FilterRow
-          label="Status"
-          options={statuses.map((value) => ({ value, label: ADMIN_VENDOR_STATUSES[value].label }))}
-          current={state.status ?? ""}
-          hrefFor={(value) =>
-            adminVendorListHref(path, state, {
-              status: statuses.find((known) => known === value) ?? null,
-            })
-          }
-          LinkComponent={LinkComponent}
-        />
+      {(statuses.length > 0 || filters.length > 0) && (
+        <div className="flex max-w-full min-w-0 flex-col gap-3">
+          {statuses.length > 0 && (
+            <FilterRow
+              label="Status"
+              options={statuses.map((value) => ({ value, label: ADMIN_VENDOR_STATUSES[value].label }))}
+              current={state.status ?? ""}
+              hrefFor={(value) =>
+                adminVendorListHref(path, state, {
+                  status: statuses.find((known) => known === value) ?? null,
+                })
+              }
+              LinkComponent={LinkComponent}
+            />
+          )}
+          {filters.map((filter) => (
+            <FilterRow
+              key={filter.name}
+              label={filter.label}
+              options={filter.options}
+              current={state.filters[filter.name] ?? ""}
+              hrefFor={(value) =>
+                adminVendorListHref(path, state, {
+                  filters: { ...state.filters, [filter.name]: value },
+                })
+              }
+              LinkComponent={LinkComponent}
+            />
+          ))}
+        </div>
       )}
-      {filters.map((filter) => (
-        <FilterRow
-          key={filter.name}
-          label={filter.label}
-          options={filter.options}
-          current={state.filters[filter.name] ?? ""}
-          hrefFor={(value) =>
-            adminVendorListHref(path, state, {
-              filters: { ...state.filters, [filter.name]: value },
-            })
-          }
-          LinkComponent={LinkComponent}
-        />
-      ))}
     </div>
   );
 }

@@ -1447,7 +1447,9 @@ Security duties that stay with the kit:
   a leading back link (StockKit). Pass `next/link`'s `Link` as
   `LinkComponent`. It needs no client boundary, so a server layout can render
   it. It does not render `DashboardNav`, which needs an account menu the admin
-  header does not have; put sign-out and the like in `actions`.
+  header does not have; put sign-out and the like in `actions`. The header row,
+  the tabs and the page templates share one 96rem cap and the same side
+  padding, so their left edges line up.
   `tabs` takes `adminTabs(manifest)` as it is. `hubHref` adds a link to the
   Merqo staff portal (`hubLabel`, default "Merqo admin"; a plain `<a>`, since it
   usually leaves the app). `account` is always last in the header, after
@@ -2466,9 +2468,9 @@ disable the rule on that line with the reason.
 
 ### Admin page templates
 
-The vendor list, vendor page and Activity page of the staff portal. A kit
-supplies data; the order, wording, filters, paging and states come with the
-template. All three work in a Server Component with no router: filters are
+The overview, vendor list, vendor page and Activity page of the staff portal. A
+kit supplies data; the order, wording, filters, paging and states come with the
+template. All four work in a Server Component with no router: filters are
 links and a GET form, and each renders its own `<main>` and page header. The
 first column of the vendor list is painted `bg-card`.
 
@@ -2516,11 +2518,48 @@ vendor without one reads "No status". "Expiring" is qkit's: pass the same
 
 `LinkComponent` takes `next/link`'s `Link` and `FormComponent` takes
 `next/form`'s `Form`. For `loading.tsx` use `AdminVendorListSkeleton`,
-`AdminVendorPageSkeleton` or `AdminActivityPageSkeleton`. A `loading.tsx` at or
+`AdminOverviewSkeleton`, `AdminVendorPageSkeleton` or
+`AdminActivityPageSkeleton`. A `loading.tsx` at or
 above a page starts the response before the page runs, so its `notFound()`
 answers with status 200.
 
-Vendor list. `columns` adds `DataTable` columns after Vendor and Status, and
+Overview. The order is fixed: heading, needs attention, key numbers, recent
+activity, shortcuts, then `children`. That is also the reading, tab and phone
+order; from `lg`, attention and shortcuts form a narrow left column beside the
+numbers and activity.
+
+- `attention` is a list of `{ id, title, detail?, href?, status? }`. `status`
+  is a vendor status, an element of your own, or left out. `[]` reads "Nothing
+  needs attention."; `null` says it failed to load.
+- `metrics` is a list of `{ label, value, detail?, href? }` joined into one
+  card. One to eight fill every row at any width. `href` makes the whole cell a
+  link. `null` says it failed to load; `[]` drops the section.
+- `activity` is `{ title?, content, action? }`. `content` is your own table or
+  list and brings its own card, as `AuditLogTable` does.
+- `shortcuts` is a list of `{ title, items: [{ label, value, href? }] }` blocks,
+  such as counts by status. `href` makes the whole row a link.
+- `title` (default "Overview"), `description`, `actions`, `retryHref` and
+  `LinkComponent` work as elsewhere. `children` renders below at full width,
+  with your own headings and spacing.
+
+```tsx
+// app/admin/page.tsx
+export default async function Page() {
+  await requireAdmin();
+  const data = await loadOverview().catch(loadFailed);
+  return (
+    <AdminOverview
+      attention={data?.attention ?? null}
+      metrics={data ? [{ label: "Vendors", value: data.vendors, href: "/admin/vendors" }] : null}
+      activity={data ? { content: <RecentPayments rows={data.payments} /> } : undefined}
+      shortcuts={data ? [{ title: "Vendors by status", items: data.statuses }] : []}
+      LinkComponent={Link}
+    />
+  );
+}
+```
+
+Vendor list. Search and the filters share a row where both fit. `columns` adds `DataTable` columns after Vendor and Status, and
 `filters` adds rows of filter links. Column `cell` functions are fine here
 because the page and template are both on the server. A kit with no vendor
 status passes `statuses={[]}` to the parser and the template, which drops the
@@ -2571,7 +2610,9 @@ your `panels`, recent activity. Plans and billing change only in the hub, so
 give the plan as a fact, with an `href` to the hub if wanted. Leave `actions`
 out when there are none; a section with nothing to render is dropped, but a
 component that itself returns null cannot be detected. Call `notFound()` for an
-unknown vendor; `null` means it failed to load.
+unknown vendor; `null` means it failed to load. From `lg` your `panels` sit in
+a right column beside needs attention and recent activity; on a phone they come
+between the two.
 
 ```tsx
 // app/admin/vendors/[id]/page.tsx

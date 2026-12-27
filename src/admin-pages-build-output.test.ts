@@ -9,6 +9,7 @@ describe("admin page templates build output", () => {
     "admin-vendor-list",
     "admin-vendor-page",
     "admin-activity-page",
+    "admin-overview",
     "admin-page-skeletons",
     "admin-list-params",
     "admin-audit-entry",
@@ -18,7 +19,13 @@ describe("admin page templates build output", () => {
 
   // A shared chunk marked "use client" would turn a template's own helpers,
   // which take functions, into client references and crash the server render.
-  it.each(["admin-vendor-list", "admin-vendor-page", "admin-activity-page", "admin-page-skeletons"])(
+  it.each([
+    "admin-vendor-list",
+    "admin-vendor-page",
+    "admin-activity-page",
+    "admin-overview",
+    "admin-page-skeletons",
+  ])(
     "reaches client code from %s only through named client modules",
     (entry) => {
       const seen = new Set<string>();

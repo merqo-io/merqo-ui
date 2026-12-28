@@ -168,7 +168,9 @@ describe("AdminVendorPage", () => {
       />,
     );
     expect(headings()).toEqual(["Teh Stall", "Needs attention", "Recent activity"]);
-    expect(screen.getByText("No status")).toBeInTheDocument();
+    expect(screen.queryByText("No status")).toBeNull();
+    // Nothing under the name, so no empty line holds its place.
+    expect(screen.getByRole("heading", { level: 1 }).nextElementSibling).toBeNull();
     expect(screen.getByText("Nothing needs attention.")).toBeInTheDocument();
     expect(screen.getByText("No activity recorded yet.")).toBeInTheDocument();
     expect(container.querySelector("dl")).toBeNull();
@@ -519,5 +521,38 @@ describe("admin template additions", () => {
   it("adds no wrapper for an empty kit section", () => {
     const bare = list().container.innerHTML;
     expect(list({ children: false }).container.innerHTML).toBe(bare);
+  });
+});
+
+describe("admin fixes from the kits", () => {
+  const page = (vendor: Partial<AdminVendorDetail>) =>
+    render(
+      <AdminVendorPage
+        manifest={none}
+        vendor={{ name: "Teh Stall", attention: [], activity: [], ...vendor }}
+      />,
+    );
+
+  it("keeps a status badge on one line in the vendor list", () => {
+    list();
+    const cell = within(screen.getByRole("table")).getByText("Needs attention").closest("td");
+    expect(cell).toHaveClass("whitespace-nowrap");
+  });
+
+  it("says No status for a vendor whose status is null", () => {
+    page({ status: null });
+    expect(screen.getByText("No status")).toBeInTheDocument();
+  });
+
+  it("shows no status where the kit passes none", () => {
+    page({ email: "teh@example.com" });
+    expect(screen.queryByText("No status")).toBeNull();
+    expect(screen.getByText("teh@example.com").parentElement!.children).toHaveLength(1);
+  });
+
+  it("lines a linked key fact up with a plain one and keeps its touch size", () => {
+    page({ facts: [{ label: "Plan", value: "Free", href: "/plans" }] });
+    // The padding makes the 44px target; the equal negative margin takes it back out of the line.
+    expect(screen.getByRole("link", { name: "Free" })).toHaveClass("inline-block", "py-3", "-my-3", "min-h-11", "min-w-11");
   });
 });

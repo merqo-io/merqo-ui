@@ -1,5 +1,6 @@
 // Whole staff pages at full width, one per URL, for checking the layout:
-// ?admin=overview|vendor|vendors, with &metrics=1..8, &attention=none and &panels=none.
+// ?admin=overview|vendor|vendors, with &metrics=1..8, &attention=none, &panels=none
+// and &status=none for a kit with no vendor status.
 import * as React from "react";
 import {
   AdminOverview,
@@ -33,7 +34,10 @@ const ACTIVITY = ["Recorded refund", "Recorded refund", "Provisioned vendor"].ma
   adminAuditEntry({
     id: String(index),
     admin_id: "u1",
-    actor: "ahsengtraditionalcharcoalteh.operations@hawkercentre.example.com",
+    // One ordinary staff address and two with a very long local part.
+    actor: index === 1
+      ? "firstname.lastname@merqo.example.com"
+      : "ahsengtraditionalcharcoalteh.operations@hawkercentre.example.com",
     action,
     target_id: "1",
     target: "Lumen Bakes",
@@ -63,7 +67,7 @@ function Payments() {
   );
 }
 
-function VendorView({ panels }: { panels: boolean }) {
+function VendorView({ panels, status }: { panels: boolean; status: boolean }) {
   return (
     <AdminVendorPage
       manifest={{ capabilities: {} }}
@@ -71,7 +75,7 @@ function VendorView({ panels }: { panels: boolean }) {
       vendor={{
         name: "Lumen Bakes",
         email: "lumen.bakes.accounts.department@hawkercentre.example.com",
-        status: "attention",
+        status: status ? "attention" : undefined,
         facts: [
           { label: "Payment method", value: "PayNow, Lumen Bakes Pte Ltd" },
           { label: "Plan", value: "Free", href: "#hub" },
@@ -139,7 +143,11 @@ const SHORTCUTS = [
 ];
 
 function Page({ view, query }: { view: string; query: URLSearchParams }) {
-  if (view === "vendor") return <VendorView panels={query.get("panels") !== "none"} />;
+  if (view === "vendor") {
+    return (
+      <VendorView panels={query.get("panels") !== "none"} status={query.get("status") !== "none"} />
+    );
+  }
   if (view === "vendors") return <VendorsView />;
   return (
     <AdminOverview

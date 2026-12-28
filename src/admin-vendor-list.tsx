@@ -190,7 +190,8 @@ function vendorColumns<T extends AdminVendorRow>(
       ? [
           {
             header: "Status",
-            // The badge may wrap, so a two-column list fits a phone without scrolling.
+            // A two-word status split in two reads as two; a narrow table scrolls instead.
+            className: "whitespace-nowrap",
             cell: (row: T) => <AdminVendorStatus status={row.status} />,
           },
         ]

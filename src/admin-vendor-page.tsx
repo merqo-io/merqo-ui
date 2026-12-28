@@ -43,6 +43,7 @@ export type AdminAttentionItem = {
 export type AdminVendorDetail = {
   name: string;
   email?: string | null;
+  /** Leave out for a kit with no vendor status. `null` reads "No status". */
   status?: VendorActivityStatus | null;
   /** The first six are shown. */
   facts?: readonly AdminKeyFact[];
@@ -86,6 +87,11 @@ const FACTS: Record<number, { columns: string; first?: string }> = {
   6: { columns: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6" },
 };
 
+// The padding gives a linked value its 44px target and the equal negative margin
+// takes it back out of the line, so it sits level with the plain values.
+const FACT_LINK =
+  "-my-3 inline-block min-h-11 min-w-11 py-3 underline decoration-border underline-offset-4 hover:decoration-foreground";
+
 function KeyFacts({
   facts,
   LinkComponent,
@@ -108,7 +114,7 @@ function KeyFacts({
           <dt className="text-xs text-muted-foreground">{fact.label}</dt>
           <dd className="mt-0.5 text-sm font-medium wrap-anywhere tabular-nums">
             {fact.href ? (
-              <LinkComponent href={fact.href} className={ADMIN_VALUE_LINK}>
+              <LinkComponent href={fact.href} className={FACT_LINK}>
                 {fact.value}
               </LinkComponent>
             ) : (
@@ -152,6 +158,18 @@ function Attention({
   );
 }
 
+// The line under the name. `undefined` is a kit with no vendor status; `null`
+// is a vendor that lacks one. Nothing at all leaves no empty line behind.
+function summary({ status, email }: AdminVendorDetail) {
+  if (status === undefined && !email) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      {status !== undefined && <AdminVendorStatus status={status} />}
+      {email ? <span className="min-w-0 wrap-anywhere">{email}</span> : null}
+    </div>
+  );
+}
+
 export function AdminVendorPage({
   manifest,
   legacyActions = [],
@@ -188,10 +206,7 @@ export function AdminVendorPage({
   return (
     <main className={ADMIN_MAIN}>
       <PageHeader back={back} title={vendor.name} className="mb-5">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <AdminVendorStatus status={vendor.status} />
-          {vendor.email ? <span className="min-w-0 wrap-anywhere">{vendor.email}</span> : null}
-        </div>
+        {summary(vendor)}
       </PageHeader>
       <KeyFacts facts={vendor.facts ?? []} LinkComponent={LinkComponent} />
       {hasContent(actions) && (

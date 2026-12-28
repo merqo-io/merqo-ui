@@ -246,7 +246,7 @@ describe("AuditLogTable columns", () => {
       );
       // Without subgrid a line still needs its own four columns, or its cells stack.
       expect(line).not.toHaveClass("sm:grid-cols-subgrid");
-      expect(line).toHaveClass("sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]");
+      expect(line).toHaveClass("sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)_auto]");
     }
   });
 });
@@ -284,5 +284,35 @@ describe("AuditLogTable linked targets", () => {
     expect(screen.getByText("Booth 7")).toBeInTheDocument();
     rerender(<AuditLogTable entries={[{ ...entry, target: null, targetHref: "/admin/booths/7" }]} />);
     expect(screen.queryByRole("link")).toBeNull();
+  });
+});
+
+describe("AuditLogTable long addresses", () => {
+  const email = "firstname.lastname@hawker.example.com";
+  const entry = { id: "e1", action: "x", createdAt: "2026-12-01T00:00:00Z" };
+  const pieces = (element: Element) => element.innerHTML.split("<wbr>");
+
+  it("offers breaks after @ and dots in an actor and a target", () => {
+    render(<AuditLogTable entries={[{ ...entry, actor: email, target: email }]} />);
+    const [actor, target] = screen.getAllByText(email);
+    for (const element of [actor, target]) {
+      expect(pieces(element).slice(-3)).toEqual(["hawker.", "example.", "com"]);
+      expect(element.textContent).toContain(email);
+      expect(element.querySelectorAll("wbr")).toHaveLength(4);
+    }
+  });
+
+  it("keeps a linked address in one run of text inside its flex link", () => {
+    render(<AuditLogTable entries={[{ ...entry, actor: "staff", target: email, targetHref: "/v/1" }]} />);
+    const link = screen.getByRole("link", { name: email });
+    expect(link.children).toHaveLength(1);
+    expect(link.firstElementChild!.querySelectorAll("wbr")).toHaveLength(4);
+  });
+
+  it("still lets an unbroken string wrap, and adds no breaks to other text", () => {
+    const long = "a".repeat(80);
+    render(<AuditLogTable entries={[{ ...entry, actor: long, target: "Stall No. 5" }]} />);
+    expect(screen.getByText(long)).toHaveClass("wrap-anywhere");
+    expect(document.querySelector("wbr")).toBeNull();
   });
 });

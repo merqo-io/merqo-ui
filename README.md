@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.85.1"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.86.0"
 }
 ```
 
@@ -598,7 +598,9 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   row list: action (with `detail` as a secondary line when present),
   actor, target (an empty cell, announced as "No target" to screen readers, when omitted), and a right-aligned
   timestamp. From `sm` up the header and rows share one set of
-  columns, so they line up whatever the rows hold. `actor` is expected to already be a resolved display
+  columns, so they line up whatever the rows hold; the actor column is the
+  widest, and an email address too long for it breaks after "@" or "." first.
+  `actor` is expected to already be a resolved display
   string (an email, a name) — this package has no auth/DB dependency,
   so resolving an `admin_id` to a human-readable actor is the caller's
   job, same as `ImageUploader`'s injected `onUpload`. Optional
@@ -2511,7 +2513,9 @@ export function loadFailed(error: unknown): null {
 ```
 
 Statuses read "Needs attention", "Stuck", "Quiet", "New" and "Healthy"; a
-vendor without one reads "No status". "Expiring" is qkit's: pass the same
+vendor without one (`status: null`) reads "No status". On `AdminVendorPage`, a
+kit with no vendor status at all leaves `status` out (`undefined`) and nothing
+is shown in its place; for the list, pass `statuses={[]}`. "Expiring" is qkit's: pass the same
 `statuses` list to the parser and the template to offer it as a filter.
 `AdminVendorStatus` renders the word elsewhere. The badges use `destructive`,
 `warning`, `success`, `primary` and `muted`.
@@ -2522,6 +2526,12 @@ vendor without one reads "No status". "Expiring" is qkit's: pass the same
 `AdminActivityPageSkeleton`. A `loading.tsx` at or
 above a page starts the response before the page runs, so its `notFound()`
 answers with status 200.
+
+A kit's own staff page can use the templates' pieces, all from the root and
+usable in a Server Component: `ADMIN_MAIN` is the class string for its `<main>`,
+`<AdminLoadError what="this vendor" retryHref="?" />` is the failed state with
+"Try again", and `adminActionLabel(admin, legacyActions, name)` names an audit
+action the way the templates do, old actions included.
 
 Overview. The order is fixed: heading, needs attention, key numbers, recent
 activity, shortcuts, then `children`. That is also the reading, tab and phone

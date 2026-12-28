@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { cn } from "./lib/utils";
 import { LABEL } from "./recipes";
 import { AdminTabStrip } from "./admin-tab-strip";
+import { ADMIN_WIDTH } from "./admin-width";
 
 export type AdminShellLinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string;
@@ -95,10 +96,11 @@ export function AdminShell({
 
   return (
     <div className={cn("min-h-screen", className)}>
-      <header className="border-border bg-background/85 sticky top-0 z-20 border-b px-5 py-3.5 backdrop-blur-md">
+      <header className="border-border bg-background/85 sticky top-0 z-20 border-b py-3.5 backdrop-blur-md">
         <div
           className={cn(
-            "mx-auto flex max-w-5xl items-center justify-between gap-3",
+            ADMIN_WIDTH,
+            "flex items-center justify-between gap-3 px-5",
             wraps && "flex-wrap gap-y-1",
           )}
         >

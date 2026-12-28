@@ -44,6 +44,17 @@ function humaniseAction(action: string) {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
+// A long address breaks after "@" or "." before it breaks inside a word.
+function breakable(text: string) {
+  if (!text.includes("@")) return text;
+  return text.split(/(?<=[@.])/).map((part, index) => (
+    <React.Fragment key={index}>
+      {index > 0 && <wbr />}
+      {part}
+    </React.Fragment>
+  ));
+}
+
 // Words first, so the state never rests on colour.
 const OUTCOMES = { started: "Started", completed: "Completed", failed: "Failed" } as const;
 
@@ -63,13 +74,14 @@ function Outcome({ value }: { value: AuditLogEntry["outcome"] }) {
   );
 }
 
+// The actor column is the wider one, because it holds email addresses.
 // The frame alone sizes the columns and each line is a subgrid of it, so the
 // header and every row share the same column starts whatever they hold. A
 // browser without subgrid keeps each line's own four columns.
-const COLUMNS = "sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:gap-x-4";
+const COLUMNS = "sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)_auto] sm:gap-x-4";
 // The gap is repeated because a row's own `gap-1` would replace the inherited one.
 const LINE =
-  "sm:col-span-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:supports-[grid-template-columns:subgrid]:grid-cols-subgrid sm:gap-x-4";
+  "sm:col-span-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)_auto] sm:supports-[grid-template-columns:subgrid]:grid-cols-subgrid sm:gap-x-4";
 
 function formatTimestamp(value: string | Date, dateFormatter?: (date: Date) => string) {
   const date = typeof value === "string" ? new Date(value) : value;
@@ -113,7 +125,7 @@ export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter
           </span>
           <span className="min-w-0 wrap-anywhere text-muted-foreground">
             <span className="mr-1 text-xs font-medium sm:hidden">Actor</span>
-            {entry.actor}
+            {breakable(entry.actor)}
           </span>
           <span className="min-w-0 wrap-anywhere text-muted-foreground">
             {entry.target ? (
@@ -124,10 +136,11 @@ export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter
                     href={entry.targetHref}
                     className="inline-flex min-h-11 min-w-11 max-w-full items-center font-medium underline decoration-border underline-offset-4 hover:decoration-foreground"
                   >
-                    {entry.target}
+                    {/* One flex item, or each piece of an address would be its own. */}
+                    <span className="min-w-0">{breakable(entry.target)}</span>
                   </LinkComponent>
                 ) : (
-                  entry.target
+                  breakable(entry.target)
                 )}
               </>
             ) : (

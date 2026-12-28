@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const built = (name: string) => readFileSync(path.resolve("dist", `${name}.js`), "utf8");
@@ -9,6 +10,7 @@ describe("admin page templates build output", () => {
     "admin-vendor-list",
     "admin-vendor-page",
     "admin-activity-page",
+    "admin-overview",
     "admin-page-skeletons",
     "admin-list-params",
     "admin-audit-entry",
@@ -18,7 +20,13 @@ describe("admin page templates build output", () => {
 
   // A shared chunk marked "use client" would turn a template's own helpers,
   // which take functions, into client references and crash the server render.
-  it.each(["admin-vendor-list", "admin-vendor-page", "admin-activity-page", "admin-page-skeletons"])(
+  it.each([
+    "admin-vendor-list",
+    "admin-vendor-page",
+    "admin-activity-page",
+    "admin-overview",
+    "admin-page-skeletons",
+  ])(
     "reaches client code from %s only through named client modules",
     (entry) => {
       const seen = new Set<string>();
@@ -48,5 +56,20 @@ describe("linked audit targets build output", () => {
   // `LinkComponent` is a function, which only a server module can be handed.
   it("keeps the audit table usable from a Server Component", () => {
     expect(built("audit-log-table")).not.toMatch(/^["']use client["']/);
+  });
+});
+
+describe("admin helpers exported for the kits", () => {
+  // Followed from the package root, as a kit imports them.
+  it.each(["admin-page-parts", "admin-list-params"])("keeps %s usable from a Server Component", (name) => {
+    expect(built(name)).not.toMatch(/^["']use client["']/);
+  });
+
+  it("hands the root's exports over as real values", async () => {
+    const root = await import(pathToFileURL(path.resolve("dist", "index.js")).href);
+    expect(typeof root.ADMIN_MAIN).toBe("string");
+    expect(typeof root.AdminLoadError).toBe("function");
+    expect(typeof root.adminActionLabel).toBe("function");
+    expect(built("index")).not.toMatch(/AdminSectionBlock|AdminLinkButton|AdminListBody|ADMIN_VALUE_LINK/);
   });
 });

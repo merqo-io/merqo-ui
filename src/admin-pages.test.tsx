@@ -6,7 +6,12 @@ import userEvent from "@testing-library/user-event";
 import { AdminActivityPage } from "./admin-activity-page";
 import { parseAdminActivityParams, parseAdminVendorListParams, sliceAdminPage } from "./admin-list-params";
 import { defineAdmin } from "./admin-manifest";
-import { AdminActivityPageSkeleton, AdminVendorListSkeleton, AdminVendorPageSkeleton } from "./admin-page-skeletons";
+import {
+  AdminActivityPageSkeleton,
+  AdminOverviewSkeleton,
+  AdminVendorListSkeleton,
+  AdminVendorPageSkeleton,
+} from "./admin-page-skeletons";
 import { AdminVendorList, type AdminVendorListProps, type AdminVendorRow } from "./admin-vendor-list";
 import { AdminVendorPage, type AdminVendorDetail } from "./admin-vendor-page";
 
@@ -163,7 +168,9 @@ describe("AdminVendorPage", () => {
       />,
     );
     expect(headings()).toEqual(["Teh Stall", "Needs attention", "Recent activity"]);
-    expect(screen.getByText("No status")).toBeInTheDocument();
+    expect(screen.queryByText("No status")).toBeNull();
+    // Nothing under the name, so no empty line holds its place.
+    expect(screen.getByRole("heading", { level: 1 }).nextElementSibling).toBeNull();
     expect(screen.getByText("Nothing needs attention.")).toBeInTheDocument();
     expect(screen.getByText("No activity recorded yet.")).toBeInTheDocument();
     expect(container.querySelector("dl")).toBeNull();
@@ -295,8 +302,64 @@ describe("AdminActivityPage", () => {
   });
 });
 
+describe("admin templates on a wide page", () => {
+  const facts = (count: number) =>
+    Array.from({ length: count }, (_, index) => ({ label: `Fact ${index + 1}`, value: index }));
+  const page = (props: { facts?: number; panels?: { title: string; content: React.ReactNode }[] }) =>
+    render(
+      <AdminVendorPage
+        manifest={none}
+        vendor={{ name: "Kopi Stall", attention: [], activity: [], facts: facts(props.facts ?? 0) }}
+        panels={props.panels}
+      />,
+    );
+
+  it("puts kit panels beside attention and activity from xl, keeping the DOM order", () => {
+    page({ panels: [{ title: "Booths", content: "two" }] });
+    const attention = screen.getByRole("region", { name: "Needs attention" });
+    expect(attention.parentElement).toHaveClass("xl:grid", "xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]", "xl:grid-rows-[auto_1fr]");
+    expect(screen.getByRole("region", { name: "Booths" }).parentElement).toHaveClass("xl:col-start-2", "xl:row-span-2");
+    expect(attention).toHaveClass("min-w-0");
+    expect(screen.getByRole("region", { name: "Recent activity" })).toHaveClass("min-w-0");
+  });
+
+  it.each([undefined, [{ title: "Booths", content: null }]])("leaves no blank half without panels %#", (panels) => {
+    page({ panels });
+    expect(screen.getByRole("region", { name: "Needs attention" }).parentElement!.className).not.toContain("xl:grid");
+  });
+
+  it("loads in the same columns, the panels beside two blocks", () => {
+    render(<AdminVendorPageSkeleton />);
+    const grid = screen.getByRole("main").querySelector(".xl\\:grid")!;
+    expect(grid).toHaveClass("xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]", "xl:grid-rows-[auto_1fr]");
+    expect(grid.children).toHaveLength(3);
+    expect(grid.children[1]).toHaveClass("xl:col-start-2", "xl:row-span-2");
+  });
+
+  it.each([
+    [1, "grid-cols-1", ""],
+    [2, "grid-cols-2", ""],
+    [3, "grid-cols-2 sm:grid-cols-3", "col-span-2 sm:col-span-1"],
+    [4, "grid-cols-2 lg:grid-cols-4", ""],
+    [5, "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5", "col-span-2 lg:col-span-1"],
+    [6, "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6", ""],
+  ])("lays out %i facts with no lone cell", (count, columns, first) => {
+    page({ facts: count });
+    const list = screen.getByText("Fact 1").closest("dl")!;
+    expect(list).toHaveClass(...columns.split(" "));
+    const spans = list.firstElementChild!.className.split(" ").filter((c) => c.includes("col-span"));
+    expect(spans.join(" ")).toBe(first);
+  });
+
+  it("lets search and filters share a row", () => {
+    list();
+    expect(screen.getByRole("search")).toHaveClass("w-full", "sm:w-[28rem]");
+    expect(screen.getByRole("search").parentElement).toHaveClass("flex-wrap", "justify-between");
+  });
+});
+
 describe("admin page skeletons", () => {
-  it.each([AdminVendorListSkeleton, AdminVendorPageSkeleton, AdminActivityPageSkeleton])("announces loading", (Loading) => {
+  it.each([AdminOverviewSkeleton, AdminVendorListSkeleton, AdminVendorPageSkeleton, AdminActivityPageSkeleton])("announces loading", (Loading) => {
     render(<Loading />);
     expect(screen.getAllByText(/^Loading/).length).toBeGreaterThan(0);
   });
@@ -458,5 +521,38 @@ describe("admin template additions", () => {
   it("adds no wrapper for an empty kit section", () => {
     const bare = list().container.innerHTML;
     expect(list({ children: false }).container.innerHTML).toBe(bare);
+  });
+});
+
+describe("admin fixes from the kits", () => {
+  const page = (vendor: Partial<AdminVendorDetail>) =>
+    render(
+      <AdminVendorPage
+        manifest={none}
+        vendor={{ name: "Teh Stall", attention: [], activity: [], ...vendor }}
+      />,
+    );
+
+  it("keeps a status badge on one line in the vendor list", () => {
+    list();
+    const cell = within(screen.getByRole("table")).getByText("Needs attention").closest("td");
+    expect(cell).toHaveClass("whitespace-nowrap");
+  });
+
+  it("says No status for a vendor whose status is null", () => {
+    page({ status: null });
+    expect(screen.getByText("No status")).toBeInTheDocument();
+  });
+
+  it("shows no status where the kit passes none", () => {
+    page({ email: "teh@example.com" });
+    expect(screen.queryByText("No status")).toBeNull();
+    expect(screen.getByText("teh@example.com").parentElement!.children).toHaveLength(1);
+  });
+
+  it("lines a linked key fact up with a plain one and keeps its touch size", () => {
+    page({ facts: [{ label: "Plan", value: "Free", href: "/plans" }] });
+    // The padding makes the 44px target; the equal negative margin takes it back out of the line.
+    expect(screen.getByRole("link", { name: "Free" })).toHaveClass("inline-block", "py-3", "-my-3", "min-h-11", "min-w-11");
   });
 });

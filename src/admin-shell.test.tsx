@@ -126,7 +126,7 @@ describe("AdminShell", () => {
     setup("/admin", { actions: <button>Out</button> });
     expect(screen.queryByRole("link", { name: "Merqo admin" })).toBeNull();
     const row = screen.getByRole("banner").firstElementChild!;
-    expect(row.className).toBe("mx-auto flex max-w-5xl items-center justify-between gap-3");
+    expect(row.className).toBe("mx-auto w-full max-w-screen-2xl flex items-center justify-between gap-3 px-5");
   });
 
   it("links to the hub with a 44px target, labelled Merqo admin unless told otherwise", async () => {

@@ -368,6 +368,7 @@ export {
   ADMIN_UNRECOGNISED_VENDOR,
   ADMIN_VENDOR_FILTER_STATUSES,
   ADMIN_VENDOR_STATUSES,
+  adminActionLabel,
   adminActivityHref,
   adminActivityRange,
   adminVendorListHref,
@@ -384,7 +385,7 @@ export type {
 } from "./admin-list-params";
 export { adminAuditEntry } from "./admin-audit-entry";
 export type { AdminAuditRow } from "./admin-audit-entry";
-export { AdminVendorStatus } from "./admin-page-parts";
+export { ADMIN_MAIN, AdminLoadError, AdminVendorStatus } from "./admin-page-parts";
 export type { AdminFormComponent, AdminFormProps, AdminLinkComponent } from "./admin-page-parts";
 export { AdminVendorList } from "./admin-vendor-list";
 export type { AdminVendorListProps, AdminVendorRow } from "./admin-vendor-list";
@@ -395,10 +396,19 @@ export type {
   AdminVendorDetail,
   AdminVendorPageProps,
 } from "./admin-vendor-page";
+export { AdminOverview } from "./admin-overview";
+export type {
+  AdminOverviewAttentionItem,
+  AdminOverviewMetric,
+  AdminOverviewProps,
+  AdminOverviewShortcut,
+  AdminOverviewShortcutGroup,
+} from "./admin-overview";
 export { AdminActivityPage } from "./admin-activity-page";
 export type { AdminActivityPageProps } from "./admin-activity-page";
 export {
   AdminActivityPageSkeleton,
+  AdminOverviewSkeleton,
   AdminVendorListSkeleton,
   AdminVendorPageSkeleton,
 } from "./admin-page-skeletons";

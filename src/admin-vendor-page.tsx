@@ -5,6 +5,9 @@ import { ArrowLeft, TriangleAlert } from "lucide-react";
 
 import {
   ADMIN_MAIN,
+  ADMIN_VALUE_LINK,
+  ADMIN_VENDOR_GRID,
+  ADMIN_VENDOR_PANELS,
   AdminLinkButton,
   AdminLoadError,
   AdminSectionBlock,
@@ -40,6 +43,7 @@ export type AdminAttentionItem = {
 export type AdminVendorDetail = {
   name: string;
   email?: string | null;
+  /** Leave out for a kit with no vendor status. `null` reads "No status". */
   status?: VendorActivityStatus | null;
   /** The first six are shown. */
   facts?: readonly AdminKeyFact[];
@@ -72,8 +76,21 @@ export type AdminVendorPageProps = {
   LinkComponent?: AdminLinkComponent;
 };
 
-const VALUE_LINK =
-  "inline-flex min-h-11 min-w-11 items-center underline decoration-border underline-offset-4 hover:decoration-foreground";
+// One row from `lg` whatever the count, and no cell left alone on a row below
+// it: where a count does not divide, the first fact spans two.
+const FACTS: Record<number, { columns: string; first?: string }> = {
+  1: { columns: "grid-cols-1" },
+  2: { columns: "grid-cols-2" },
+  3: { columns: "grid-cols-2 sm:grid-cols-3", first: "col-span-2 sm:col-span-1" },
+  4: { columns: "grid-cols-2 lg:grid-cols-4" },
+  5: { columns: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5", first: "col-span-2 lg:col-span-1" },
+  6: { columns: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6" },
+};
+
+// The padding gives a linked value its 44px target and the equal negative margin
+// takes it back out of the line, so it sits level with the plain values.
+const FACT_LINK =
+  "-my-3 inline-block min-h-11 min-w-11 py-3 underline decoration-border underline-offset-4 hover:decoration-foreground";
 
 function KeyFacts({
   facts,
@@ -88,14 +105,16 @@ function KeyFacts({
       `AdminVendorPage shows ${ADMIN_KEY_FACTS_MAX} key facts; ${facts.length} were given.`,
     );
   }
+  const shown = facts.slice(0, ADMIN_KEY_FACTS_MAX);
+  const { columns, first } = FACTS[shown.length];
   return (
-    <dl className={cn(GROUP, "grid grid-cols-2 gap-x-4 gap-y-4 px-5 py-4 sm:grid-cols-3")}>
-      {facts.slice(0, ADMIN_KEY_FACTS_MAX).map((fact) => (
-        <div key={fact.label} className="min-w-0">
+    <dl className={cn(GROUP, "grid gap-x-4 gap-y-4 px-5 py-4", columns)}>
+      {shown.map((fact, index) => (
+        <div key={fact.label} className={cn("min-w-0", index === 0 && first)}>
           <dt className="text-xs text-muted-foreground">{fact.label}</dt>
           <dd className="mt-0.5 text-sm font-medium wrap-anywhere tabular-nums">
             {fact.href ? (
-              <LinkComponent href={fact.href} className={VALUE_LINK}>
+              <LinkComponent href={fact.href} className={FACT_LINK}>
                 {fact.value}
               </LinkComponent>
             ) : (
@@ -125,7 +144,7 @@ function Attention({
           <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-destructive" />
           <div className="min-w-0 wrap-anywhere">
             {item.href ? (
-              <LinkComponent href={item.href} className={cn(VALUE_LINK, "font-medium")}>
+              <LinkComponent href={item.href} className={cn(ADMIN_VALUE_LINK, "font-medium")}>
                 {item.title}
               </LinkComponent>
             ) : (
@@ -136,6 +155,18 @@ function Attention({
         </li>
       ))}
     </ul>
+  );
+}
+
+// The line under the name. `undefined` is a kit with no vendor status; `null`
+// is a vendor that lacks one. Nothing at all leaves no empty line behind.
+function summary({ status, email }: AdminVendorDetail) {
+  if (status === undefined && !email) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      {status !== undefined && <AdminVendorStatus status={status} />}
+      {email ? <span className="min-w-0 wrap-anywhere">{email}</span> : null}
+    </div>
   );
 }
 
@@ -170,13 +201,12 @@ export function AdminVendorPage({
     );
   }
 
+  const kit = panels.filter((panel) => hasContent(panel.content));
+
   return (
     <main className={ADMIN_MAIN}>
       <PageHeader back={back} title={vendor.name} className="mb-5">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <AdminVendorStatus status={vendor.status} />
-          {vendor.email ? <span className="min-w-0 wrap-anywhere">{vendor.email}</span> : null}
-        </div>
+        {summary(vendor)}
       </PageHeader>
       <KeyFacts facts={vendor.facts ?? []} LinkComponent={LinkComponent} />
       {hasContent(actions) && (
@@ -184,31 +214,41 @@ export function AdminVendorPage({
           <div className="flex flex-wrap items-start gap-2">{actions}</div>
         </AdminSectionBlock>
       )}
-      <AdminSectionBlock title="Needs attention">
-        <Attention items={vendor.attention} LinkComponent={LinkComponent} />
-      </AdminSectionBlock>
-      {panels.filter((panel) => hasContent(panel.content)).map((panel) => (
-        <AdminSectionBlock key={panel.title} title={panel.title}>
-          {panel.content}
-        </AdminSectionBlock>
-      ))}
-      <AdminSectionBlock
-        title="Recent activity"
-        aside={
-          activityHref ? (
-            <AdminLinkButton href={activityHref} LinkComponent={LinkComponent} variant="ghost">
-              All activity
-            </AdminLinkButton>
-          ) : null
-        }
+      {/* The DOM order is the phone order; from `xl` the kit's panels sit beside the rest. */}
+      <div
+        className={cn("mt-8 flex flex-col gap-8", kit.length > 0 && ADMIN_VENDOR_GRID)}
       >
-        <AuditLogTable
-          entries={vendor.activity}
-          targetLabel="Vendor"
-          LinkComponent={LinkComponent}
-          formatAction={(name) => adminActionLabel(manifest, legacyActions, name)}
-        />
-      </AdminSectionBlock>
+        <AdminSectionBlock title="Needs attention" className="mt-0 min-w-0">
+          <Attention items={vendor.attention} LinkComponent={LinkComponent} />
+        </AdminSectionBlock>
+        {kit.length > 0 && (
+          <div className={ADMIN_VENDOR_PANELS}>
+            {kit.map((panel) => (
+              <AdminSectionBlock key={panel.title} title={panel.title} className="mt-0">
+                {panel.content}
+              </AdminSectionBlock>
+            ))}
+          </div>
+        )}
+        <AdminSectionBlock
+          title="Recent activity"
+          className="mt-0 min-w-0"
+          aside={
+            activityHref ? (
+              <AdminLinkButton href={activityHref} LinkComponent={LinkComponent} variant="ghost">
+                All activity
+              </AdminLinkButton>
+            ) : null
+          }
+        >
+          <AuditLogTable
+            entries={vendor.activity}
+            targetLabel="Vendor"
+            LinkComponent={LinkComponent}
+            formatAction={(name) => adminActionLabel(manifest, legacyActions, name)}
+          />
+        </AdminSectionBlock>
+      </div>
     </main>
   );
 }

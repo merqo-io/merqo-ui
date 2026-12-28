@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+## [0.86.0] - 2026-12-28
+
+### Added
+
+- `ADMIN_MAIN`, `AdminLoadError` and `adminActionLabel` are exported from the root, for a kit's own staff pages. All three work in a Server Component.
+- `AdminOverview`: the staff overview template (needs attention, key numbers as one joined strip, recent activity, shortcut blocks and the kit's own sections), with `AdminOverviewSkeleton`.
+
+### Changed
+
+- `AdminShell` and the admin page templates use one 96rem cap instead of 1024px, and the header, tabs and content share a left edge.
+- `AdminVendorPage` shows up to six key facts in one row from `lg`, and puts kit `panels` in a narrower column beside needs attention and recent activity from `xl`.
+- `AdminVendorList` puts search and the filters on one row where they fit.
+- The admin loading skeletons follow the new layouts.
+- `AuditLogTable` gives the actor column, which holds email addresses, more width than the action and target columns.
+- `AdminVendorPage` shows no status when `vendor.status` is left out (`undefined`); `null` still reads "No status". A kit with no vendor status only needs the new pin.
+
+### Fixed
+
+- The status badge in `AdminVendorList` stays on one line; on a narrow phone the table scrolls inside its own frame.
+- `AuditLogTable` breaks a long email address after "@" or "." instead of in the middle of a word.
+- A linked key fact on `AdminVendorPage` sits level with the plain ones and keeps its 44px touch target.
+
 ## [0.85.1] - 2026-12-27
 
 ### Fixed

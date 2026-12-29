@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.89.0] - 2026-12-30
+
+### Added
+
+- `VendorTelegramSection` takes `onCheckConnection` and `checking` (a "Check connection" button once a link is made, with a "Not connected yet" status), `description`, and `children` for the app's own alert settings in the same card.
+- `VendorTelegramSection` accepts `connected="unknown"` when the app could not read the connection.
+
+### Changed
+
+- `VendorTelegramSection` is one compact card without the "Stay in the loop" eyebrow: the action sits beside the title and stacks on narrow cards, the QR code is larger with short steps, and an "Open Telegram" button replaces the raw link. The connected state shows a status badge. Focus moves to the link panel when it opens and to the card heading once connected.
+
 ## [0.88.0] - 2026-12-30
 
 ### Added

@@ -51,6 +51,7 @@ import { AdminDensity } from "./admin-density";
 import { AdminPages } from "./admin-pages";
 import { FestiveGallery } from "./festive-gallery";
 import { FestiveScene, sceneFromUrl } from "./festive-scenes";
+import { TelegramGallery } from "./telegram-gallery";
 import { TrendGallery } from "./trend-gallery";
 import "./theme.css";
 
@@ -437,6 +438,10 @@ function Preview() {
       </Group>
 
       <SegmentedGroup />
+
+      <Group name="VendorTelegramSection">
+        <TelegramGallery />
+      </Group>
 
       <Group name="DataTable and DataTablePager">
         <DataTable

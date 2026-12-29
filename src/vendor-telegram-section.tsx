@@ -3,23 +3,32 @@
 import * as React from "react";
 
 import { ConfirmDialog } from "./confirm-dialog";
-import { Section } from "./section";
-import { isTelegramLink } from "./telegram-link";
+import { GROUP, BLOCK_TITLE } from "./recipes";
 import { isRedirectError } from "./redirect-error";
+import { StatusBadge } from "./status-badge";
+import { isTelegramLink } from "./telegram-link";
 import { useAsyncAction } from "./use-async-action";
-import { cn } from "./lib/utils";
+import { Button } from "./ui/button";
 import { Spinner } from "./ui/spinner";
 
+interface TelegramLink {
+  deepLink: string;
+  qrSvgMarkup: string;
+}
+
 interface VendorTelegramSectionCommon {
-  /** Forwarded to `Section`'s own `wrapper` prop. */
+  /** Replaces the default card shell; receives the card's whole content. */
   sectionWrapper?: (content: React.ReactNode) => React.ReactNode;
-  /** Optional hook for a consuming app's own toast/notification on failure. */
   onError?: (error: unknown) => void;
-  /**
-   * Replaces the disconnect dialog's sentence about what stops, for an app
-   * whose alerts are not about customer orders.
-   */
+  /** Replaces the disconnect dialog's sentence about what stops. */
   disconnectConsequence?: string;
+  description?: string;
+  /** Re-reads the connection, for example with `router.refresh()`. */
+  onCheckConnection?: () => void | Promise<void>;
+  /** A transition's pending state, when `onCheckConnection` returns at once. */
+  checking?: boolean;
+  /** The app's own alert settings, shown in the same card below a divider. */
+  children?: React.ReactNode;
 }
 
 export type VendorTelegramSectionProps = VendorTelegramSectionCommon &
@@ -27,158 +36,248 @@ export type VendorTelegramSectionProps = VendorTelegramSectionCommon &
     | { connected: true; onDisconnect: () => Promise<void> }
     | {
         connected: false;
-        /**
-         * Mints a fresh connect token on demand (a server action in the
-         * consuming app — merqo mints it directly, same app as the
-         * endpoint; a kit calls merqo's `vendor-connect-token` route)
-         * rather than a token being pre-minted on every page load.
-         */
-        onConnect: () => Promise<{ deepLink: string; qrSvgMarkup: string }>;
+        /** Mints a fresh connect token on demand, never on page load. */
+        onConnect: () => Promise<TelegramLink>;
       }
+    | { connected: "unknown" }
   );
 
-function DisconnectButton({
+const CONNECTED_STATUS = {
+  connected: {
+    label: "Connected",
+    className: "border-success/40 bg-success/12 text-foreground",
+  },
+};
+
+function PendingSpinner() {
+  return <Spinner role={undefined} aria-label={undefined} aria-hidden="true" />;
+}
+
+function DisconnectAction({
   onDisconnect,
-  onError,
+  report,
   consequence = "Customers stop getting order updates on Telegram. You can connect again later.",
 }: {
   onDisconnect: () => Promise<void>;
-  onError?: (error: unknown) => void;
+  report: (error: unknown) => void;
   consequence?: string;
 }) {
   return (
-    <ConfirmDialog
-      variant="destructive"
-      title="Disconnect Telegram?"
-      description="This removes the Telegram connection for your shop."
-      consequence={consequence}
-      confirmLabel="Disconnect"
-      pendingLabel="Disconnecting…"
-      onConfirm={async () => {
-        try {
-          await onDisconnect();
-        } catch (err) {
-          if (!isRedirectError(err)) onError?.(err);
-          throw err;
+    <>
+      <StatusBadge status="connected" config={CONNECTED_STATUS} />
+      <ConfirmDialog
+        variant="destructive"
+        title="Disconnect Telegram?"
+        description="This removes the Telegram connection for your shop."
+        consequence={consequence}
+        confirmLabel="Disconnect"
+        pendingLabel="Disconnecting…"
+        onConfirm={async () => {
+          try {
+            await onDisconnect();
+          } catch (err) {
+            report(err);
+            throw err;
+          }
+        }}
+        trigger={
+          <Button type="button" variant="ghost" className="text-muted-foreground">
+            Disconnect
+          </Button>
         }
-      }}
-      trigger={
-        <button
-          type="button"
-          className={cn(
-            "inline-flex h-9 w-fit items-center justify-center gap-1.5 rounded-md border px-4 text-sm font-medium",
-            "hover:bg-accent",
-          )}
-        >
-          Disconnect
-        </button>
-      }
-    />
+      />
+    </>
   );
 }
 
-function ConnectPanel({
-  onConnect,
-  onError,
+function PendingButton({
+  pending,
+  pendingLabel,
+  label,
+  ...props
 }: {
-  onConnect: () => Promise<{ deepLink: string; qrSvgMarkup: string }>;
-  onError?: (error: unknown) => void;
+  pending: boolean;
+  pendingLabel: string;
+  label: string;
+  variant?: "default" | "outline";
+  onClick: () => void;
 }) {
-  const [link, setLink] = React.useState<{
-    deepLink: string;
-    qrSvgMarkup: string;
-  } | null>(null);
+  return (
+    <Button type="button" disabled={pending} aria-busy={pending} {...props}>
+      {pending ? <PendingSpinner /> : null}
+      {pending ? pendingLabel : label}
+    </Button>
+  );
+}
+
+function LinkPanel({
+  link,
+  canCheck,
+  checkButton,
+  notConnected,
+}: {
+  link: TelegramLink;
+  canCheck: boolean;
+  checkButton: React.ReactNode;
+  notConnected: boolean;
+}) {
+  return (
+    <div className="flex flex-col items-center gap-4 rounded-lg border bg-muted/40 p-4 @md:flex-row">
+      {/* Literal white on purpose: a QR code needs a light quiet zone to scan, including in dark mode. */}
+      <div className="shrink-0 rounded-lg border bg-white p-2">
+        {/* An <img> never executes script or handlers inside SVG, unlike injected markup. */}
+        <img
+          src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(link.qrSvgMarkup)}`}
+          alt="Telegram connect QR code"
+          className="aspect-square size-36"
+        />
+      </div>
+      <div className="flex w-full min-w-0 flex-col gap-3">
+        <ol className="list-decimal space-y-1 pl-5 text-sm">
+          <li>Scan the code with your phone, or open Telegram on this device.</li>
+          <li>Press Start in Telegram.</li>
+          <li>
+            {canCheck
+              ? "Come back here and check the connection."
+              : "Come back and reload this page to see the connection."}
+          </li>
+        </ol>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild>
+            <a href={link.deepLink} target="_blank" rel="noreferrer">
+              Open Telegram
+            </a>
+          </Button>
+          {checkButton}
+        </div>
+        {/* Mounted before its text so screen readers announce it. */}
+        {canCheck ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            {notConnected ? "Not connected yet. Press Start in Telegram, then check again." : null}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function useTelegramConnection(props: VendorTelegramSectionProps) {
+  const [link, setLink] = React.useState<TelegramLink | null>(null);
+  const [checked, setChecked] = React.useState(false);
+
+  // A connection makes the link spent. "unknown" keeps it for a retry.
+  if (props.connected === true && (link || checked)) {
+    setLink(null);
+    setChecked(false);
+  }
+
+  const report = (err: unknown) => {
+    if (!isRedirectError(err)) props.onError?.(err);
+  };
+
   const connectAction = useAsyncAction(async () => {
-    const minted = await onConnect();
+    if (props.connected !== false) return;
+    const minted = await props.onConnect();
     if (!isTelegramLink(minted.deepLink)) {
       throw new Error("Unexpected Telegram link");
     }
     setLink(minted);
   });
 
-  if (link) {
+  const checkAction = useAsyncAction(async () => {
+    setChecked(false);
+    await props.onCheckConnection?.();
+    setChecked(true);
+  });
+  const checking = checkAction.pending || Boolean(props.checking);
+
+  return {
+    link,
+    report,
+    connecting: connectAction.pending,
+    connect: () => void connectAction.run().catch(report),
+    checking,
+    check: () => void checkAction.run().catch(report),
+    notConnected: checked && !checking,
+  };
+}
+
+function headerAction(
+  props: VendorTelegramSectionProps,
+  state: ReturnType<typeof useTelegramConnection>,
+  checkButton: (label: string) => React.ReactNode,
+): React.ReactNode {
+  if (props.connected === true) {
     return (
-      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-        {/* Literal white on purpose: a QR code needs a light quiet zone to scan, including in dark mode. */}
-        <div className="shrink-0 rounded-xl border bg-white p-2">
-          {/* An <img> never executes script or handlers inside SVG, unlike injected markup. */}
-          <img
-            src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(link.qrSvgMarkup)}`}
-            alt="Telegram connect QR code"
-            className="aspect-square size-20"
-          />
-        </div>
-        <div className="w-full min-w-0 flex-1 space-y-2">
-          <p className="text-sm text-muted-foreground">
-            Scan with Telegram, or tap the link below.
-          </p>
-          <a
-            href={link.deepLink}
-            target="_blank"
-            rel="noreferrer"
-            className="block wrap-anywhere rounded-lg bg-muted px-3 py-2 font-mono text-xs"
-          >
-            {link.deepLink}
-          </a>
-        </div>
-      </div>
+      <DisconnectAction
+        onDisconnect={props.onDisconnect}
+        report={state.report}
+        consequence={props.disconnectConsequence}
+      />
     );
   }
-
+  if (props.connected === "unknown") return checkButton("Check again");
+  if (state.link) return null;
   return (
-    <button
-      type="button"
-      disabled={connectAction.pending}
-      aria-busy={connectAction.pending}
-      onClick={() => {
-        connectAction.run().catch((err) => {
-          if (!isRedirectError(err)) onError?.(err);
-        });
-      }}
-      className={cn(
-        "bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 w-fit items-center justify-center gap-1.5 rounded-md px-4 text-sm font-medium",
-        "disabled:pointer-events-none disabled:opacity-50",
-      )}
-    >
-      {connectAction.pending ? (
-        <Spinner role={undefined} aria-label={undefined} aria-hidden="true" />
-      ) : null}
-      {connectAction.pending ? "Connecting…" : "Connect Telegram"}
-    </button>
+    <PendingButton
+      pending={state.connecting}
+      pendingLabel="Connecting…"
+      label="Connect Telegram"
+      onClick={state.connect}
+    />
   );
 }
 
 /**
- * Vendor-facing Telegram connect settings block (Phase A2 of the cross-kit
- * Telegram integration design) — the shared replacement for each kit's own
- * now-retired per-kit vendor-alert bot's settings UI. Deliberately named
- * apart from qkit's own customer-facing `TelegramConnect` component: this
- * one is vendor-scoped, standing (never single-use), and lives here rather
- * than kit-local, even though (for now) merqo's own profile page is its
- * only consumer. Single-column shaped (a narrow settings block, not a
- * `TwoColumnSections` layout) — the consuming page decides where to slot
- * it.
+ * The vendor's standing Telegram alerts connection, as one card. Not the
+ * customer-facing, single-use `CustomerTelegramConnect`.
  */
 export function VendorTelegramSection(props: VendorTelegramSectionProps) {
-  return (
-    <Section
-      eyebrow="Stay in the loop"
-      title="Telegram alerts"
-      description="Get a Telegram message here whenever there's new activity for your shop."
-      wrapper={props.sectionWrapper}
-    >
-      {props.connected ? (
-        <div className="flex flex-col gap-3">
-          <p className="text-sm font-medium">Telegram connected</p>
-          <DisconnectButton
-            onDisconnect={props.onDisconnect}
-            onError={props.onError}
-            consequence={props.disconnectConsequence}
-          />
-        </div>
-      ) : (
-        <ConnectPanel onConnect={props.onConnect} onError={props.onError} />
-      )}
-    </Section>
+  const state = useTelegramConnection(props);
+  const canCheck = Boolean(props.onCheckConnection);
+  const checkButton = (label: string) =>
+    canCheck ? (
+      <PendingButton
+        variant="outline"
+        pending={state.checking}
+        pendingLabel="Checking…"
+        label={label}
+        onClick={state.check}
+      />
+    ) : null;
+  const action = headerAction(props, state, checkButton);
+
+  const content = (
+    <div className="@container flex flex-col gap-4">
+      <div className="flex flex-col items-start gap-3 @md:flex-row @md:items-center @md:justify-between">
+        <header className="flex min-w-0 flex-col gap-1">
+          <h3 className={BLOCK_TITLE}>Telegram alerts</h3>
+          <p className="text-sm text-muted-foreground">
+            {props.description ?? "Get a Telegram message whenever there's new activity for your shop."}
+          </p>
+          {props.connected === "unknown" ? (
+            <p className="text-sm">Could not check whether Telegram is connected.</p>
+          ) : null}
+        </header>
+        {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
+      </div>
+
+      {props.connected === false && state.link ? (
+        <LinkPanel
+          link={state.link}
+          canCheck={canCheck}
+          checkButton={checkButton("Check connection")}
+          notConnected={state.notConnected}
+        />
+      ) : null}
+
+      {React.Children.toArray(props.children).length > 0 ? (
+        <div className="flex flex-col gap-4 border-t pt-4">{props.children}</div>
+      ) : null}
+    </div>
   );
+
+  if (props.sectionWrapper) return <>{props.sectionWrapper(content)}</>;
+
+  return <section className={`${GROUP} p-6`}>{content}</section>;
 }

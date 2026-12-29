@@ -77,7 +77,7 @@ difference, recorded so the next audit does not re-litigate it.
 | `DeltaPill`                | 1    | —      | —        | —       | —     | qkit only                                                           |
 | `SOCIAL_LINK_FIELDS`       | 1    | —      | —        | —       | —     | qkit only; the 2026-09-18 RSC crash site                            |
 | `AccountMenu` (direct)     | —    | —      | —        | —       | 1     | the four kits get it composed inside `DashboardNav`                 |
-| `VendorTelegramSection`    | —    | —      | —        | —       | 1     | merqo owns the shared bot; kits link through it                     |
+| `VendorTelegramSection`    | —    | —      | 1        | —       | 1     | merqo and StockKit link vendors to the shared bot through it        |
 | `qrSvg`                    | —    | 1      | —        | 4       | 1     | not a `react-qr-code` replacement — see below                       |
 
 ### Things that look like duplicates and are not

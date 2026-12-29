@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.88.0"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.89.0"
 }
 ```
 
@@ -510,24 +510,28 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   cross-page-replay mechanism stays available for kits that only need one
   tour but isn't exercised here. `DashboardTour` itself is unchanged and
   still exported directly for that single-tour case.
-- `VendorTelegramSection` — vendor-facing Telegram connect settings block
-  (Phase A2 of the cross-kit Telegram integration design), the shared
-  replacement for each kit's own now-retired per-kit vendor-alert bot's
-  settings UI. `connected: false` renders a "Connect Telegram" action that
-  calls the injected `onConnect` (mints a fresh deep-link token on demand,
-  e.g. via a server action — no token is pre-minted on page load) and then
-  shows the returned `deepLink` + `qrSvgMarkup` (the QR renders as an `<img>`
-  data URI, never injected markup). `deepLink` must be an `https://t.me/...`
-  URL without userinfo or a port; any other value is reported through
-  `onError` and no link or QR is shown. `connected: true` shows a
-  connected status and a "Disconnect" action that opens a destructive
-  `ConfirmDialog` ("Customers stop getting order updates on Telegram. You can
-  connect again later.", or your `disconnectConsequence`) and calls the injected `onDisconnect` only on
-  confirm; if it throws, the dialog stays open showing the error. Optional `onError?: (error: unknown) => void` and
-  `sectionWrapper?` (forwarded to its internal `Section`) match the rest of
-  the package's own conventions. Named apart from any kit's own
-  customer-facing Telegram-connect component — this one is vendor-scoped
-  and standing, never single-use.
+- `VendorTelegramSection` — the vendor's Telegram alerts connection as one
+  card: title and description with the single action beside them (stacked on
+  narrow cards). `connected: false` renders "Connect Telegram", which calls
+  `onConnect` (mints a fresh deep-link token on demand, never on page load) and
+  opens a panel with the QR code (an `<img>` data URI, never injected markup),
+  short steps and an "Open Telegram" link. `deepLink` must be an
+  `https://t.me/...` URL without userinfo or a port; any other value is
+  reported through `onError` and no link or QR is shown. `onCheckConnection?`
+  adds "Check connection" to that panel, followed by "Not connected yet" if
+  `connected` is still `false` afterwards. If it returns before the new state
+  arrives (`router.refresh()`), wrap it in a transition and pass its pending
+  state as `checking`. `connected: true` shows a "Connected" badge and a
+  "Disconnect" button that opens a destructive `ConfirmDialog` ("Customers stop
+  getting order updates on Telegram. You can connect again later.", or your
+  `disconnectConsequence`) and calls `onDisconnect` only on confirm; if it
+  throws, the dialog stays open showing the error. `connected: "unknown"` says
+  the state could not be checked and offers only "Check again" (with
+  `onCheckConnection`). `description?` replaces the default text, and
+  `children` (the app's own alert settings) sit in the same card below a
+  divider. `onError?` and `sectionWrapper?` (replaces the card shell) are
+  optional. It is vendor-scoped and standing, unlike the customer-facing,
+  single-use `CustomerTelegramConnect`.
 - `fetchPlanCatalog(baseUrl, init?)` (since v0.39.0) — fetches merqo's public
   `GET {baseUrl}/api/plans` and returns a validated `PlanCatalog`
   (`{ plans: CatalogPlan[], event_pass: EventPass }`, types exported;
@@ -844,7 +848,7 @@ routine, irreversible and high-stakes actions.
   is a square `size-8` with a `bg-muted` placeholder, the `ImageUploader`
   preview box is sized by variant with a `bg-muted` fill, and the `MfaForm`
   and `VendorTelegramSection` QR images are fixed squares (`size-44`,
-  `size-20`), so nothing shifts when the image arrives.
+  `size-36`), so nothing shifts when the image arrives.
 - `Faq({items, id?, eyebrow?, title?, className?})` — accordion FAQ on
   native `<details>`, so it works by touch, keyboard and screen reader.
   `items` is `{question, answer}[]` (nodes allowed); the content stays in

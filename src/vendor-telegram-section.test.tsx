@@ -39,7 +39,7 @@ describe("VendorTelegramSection", () => {
     });
     expect(await screen.findByAltText(/telegram connect qr/i)).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /t\.me\/MerqoNotifyBot/ }),
+      screen.getByRole("link", { name: "Open Telegram" }),
     ).toHaveAttribute("href", "https://t.me/MerqoNotifyBot?start=abc123");
   });
 
@@ -233,7 +233,7 @@ describe("VendorTelegramSection", () => {
     expect(img.getAttribute("src")).toBe(
       `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`,
     );
-    expect(img).toHaveClass("size-20", "aspect-square");
+    expect(img).toHaveClass("size-36", "aspect-square");
     expect(img.parentElement).toHaveClass("bg-white");
     expect(container.querySelector("script")).toBeNull();
     expect(container.querySelector("rect")).toBeNull();
@@ -308,17 +308,135 @@ describe("VendorTelegramSection heading", () => {
   });
 });
 
-describe("VendorTelegramSection deep link", () => {
-  it("wraps the link instead of truncating so the vendor can read all of it", async () => {
-    const deepLink = "https://t.me/MerqoNotifyBot?start=abcdefghijklmnopqrstuvwxyz0123456789";
-    const onConnect = vi.fn().mockResolvedValue({ deepLink, qrSvgMarkup: "<svg/>" });
-    render(<VendorTelegramSection connected={false} onConnect={onConnect} />);
-    await userEvent.setup().pointer({
-      keys: "[TouchA]",
-      target: screen.getByRole("button", { name: /connect telegram/i }),
-    });
-    const link = await screen.findByRole("link");
-    expect(link).toHaveClass("wrap-anywhere");
-    expect(link).not.toHaveClass("truncate");
+describe("VendorTelegramSection connection states", () => {
+  const link = {
+    deepLink: "https://t.me/MerqoNotifyBot?start=abc123",
+    qrSvgMarkup: "<svg />",
+  };
+  const NOT_YET = /not connected yet\. press start/i;
+
+  async function makeLink() {
+    fireEvent.click(screen.getByRole("button", { name: /connect telegram/i }));
+    return screen.findByRole("link", { name: "Open Telegram" });
+  }
+
+  it("link made: opens Telegram safely and drops the Connect button", async () => {
+    render(
+      <VendorTelegramSection connected={false} onConnect={vi.fn().mockResolvedValue(link)} />,
+    );
+    const open = await makeLink();
+    expect(open).toHaveAttribute("target", "_blank");
+    expect(open).toHaveAttribute("rel", "noreferrer");
+    expect(screen.queryByRole("button", { name: /connect telegram/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /check/i })).not.toBeInTheDocument();
+  });
+
+  it("offers Check connection only once a link exists, then says when still not connected", async () => {
+    const onCheckConnection = vi.fn();
+    render(
+      <VendorTelegramSection
+        connected={false}
+        onConnect={vi.fn().mockResolvedValue(link)}
+        onCheckConnection={onCheckConnection}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: /check/i })).not.toBeInTheDocument();
+    await makeLink();
+    expect(screen.queryByText(NOT_YET)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Check connection" }));
+    expect(await screen.findByText(NOT_YET)).toHaveAttribute("role", "status");
+    expect(onCheckConnection).toHaveBeenCalledTimes(1);
+  });
+
+  it("holds the not connected status until checking finishes", async () => {
+    const props = {
+      connected: false as const,
+      onConnect: vi.fn().mockResolvedValue(link),
+      onCheckConnection: vi.fn(),
+    };
+    const { rerender } = render(<VendorTelegramSection {...props} />);
+    await makeLink();
+    fireEvent.click(screen.getByRole("button", { name: "Check connection" }));
+    rerender(<VendorTelegramSection {...props} checking />);
+    const button = screen.getByRole("button", { name: "Checking…" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("aria-busy", "true");
+    await waitFor(() => expect(screen.queryByText(NOT_YET)).not.toBeInTheDocument());
+    rerender(<VendorTelegramSection {...props} checking={false} />);
+    expect(await screen.findByText(NOT_YET)).toBeInTheDocument();
+  });
+
+  it("reports a failed check and claims nothing about the connection", async () => {
+    const onError = vi.fn();
+    render(
+      <VendorTelegramSection
+        connected={false}
+        onConnect={vi.fn().mockResolvedValue(link)}
+        onCheckConnection={vi.fn().mockRejectedValue(new Error("offline"))}
+        onError={onError}
+      />,
+    );
+    await makeLink();
+    fireEvent.click(screen.getByRole("button", { name: "Check connection" }));
+    await waitFor(() => expect(onError).toHaveBeenCalled());
+    expect(screen.queryByText(NOT_YET)).not.toBeInTheDocument();
+  });
+
+  it("removes the link panel once connected, and it stays gone", async () => {
+    const onConnect = vi.fn().mockResolvedValue(link);
+    const { rerender } = render(
+      <VendorTelegramSection connected={false} onConnect={onConnect} />,
+    );
+    await makeLink();
+    rerender(<VendorTelegramSection connected onDisconnect={vi.fn()} />);
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    rerender(<VendorTelegramSection connected={false} onConnect={onConnect} />);
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /connect telegram/i })).toBeInTheDocument();
+  });
+
+  it("unknown: says so and offers only Check again", () => {
+    const onCheckConnection = vi.fn();
+    render(
+      <VendorTelegramSection connected="unknown" onCheckConnection={onCheckConnection} />,
+    );
+    expect(
+      screen.getByText("Could not check whether Telegram is connected."),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Check again" }));
+    expect(onCheckConnection).toHaveBeenCalledTimes(1);
+  });
+
+  it("unknown without a check callback: no actions", () => {
+    render(<VendorTelegramSection connected="unknown" />);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("renders children below a divider, and no divider without them", () => {
+    const { container, rerender } = render(
+      <VendorTelegramSection connected="unknown">
+        <p>Own settings</p>
+      </VendorTelegramSection>,
+    );
+    expect(screen.getByText("Own settings").parentElement).toHaveClass("border-t");
+    rerender(
+      <VendorTelegramSection connected="unknown">{false}{null}</VendorTelegramSection>,
+    );
+    expect(container.querySelector(".border-t")).toBeNull();
+  });
+
+  it("takes a description override and a section wrapper", () => {
+    render(
+      <VendorTelegramSection
+        connected="unknown"
+        description="Low stock messages."
+        sectionWrapper={(content) => <div data-testid="shell">{content}</div>}
+      />,
+    );
+    expect(
+      within(screen.getByTestId("shell")).getByText("Low stock messages."),
+    ).toBeInTheDocument();
   });
 });

@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.86.0"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.87.0"
 }
 ```
 
@@ -2636,6 +2636,10 @@ height, so opening something inside a panel cannot move it, or its neighbours,
 to the other column. The columns therefore do not balance themselves: pick the
 number that suits your panels' usual heights. If either column would be empty,
 the panels take the full width. The DOM, reading and tab order do not change.
+
+Keep every panel in the array and pass `content: null` for an empty one rather
+than leaving it out: the default split counts the array, so a shorter one can
+move the split.
 
 When only the activity query fails, pass `activity: null`: the section keeps its
 title and "All activity" link and shows an alert with "Try again" (`retryHref`).

@@ -255,6 +255,55 @@ describe("AdminActionDialog: disabled while open", () => {
   });
 });
 
+describe("AdminActionDialog: disabled while closed", () => {
+  it.each([MEDIUM, HIGH])("only disables the trigger ($risk)", async (capability) => {
+    const user = userEvent.setup();
+    const onAction = ok();
+    const view = render(<AdminActionDialog capability={capability} onAction={onAction} />);
+    view.rerender(<AdminActionDialog capability={capability} onAction={onAction} disabled />);
+    expect(button(capability.label)).toBeDisabled();
+    await touch(user, button(capability.label));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.queryByText("This action is no longer available.")).toBeNull();
+  });
+});
+
+describe("AdminActionDialog: trigger accessible name", () => {
+  const NAME = "Resend invite to Mei";
+
+  it.each([LOW, MEDIUM])("names the trigger without changing its text ($risk)", (capability) => {
+    render(
+      <AdminActionDialog
+        capability={capability}
+        onAction={ok()}
+        triggerLabel="Resend invite"
+        triggerAriaLabel={NAME}
+      />,
+    );
+    expect(button(NAME)).toHaveTextContent(/^Resend invite$/);
+  });
+
+  it.each([LOW, MEDIUM])("sets no aria-label when omitted ($risk)", (capability) => {
+    render(<AdminActionDialog capability={capability} onAction={ok()} />);
+    expect(button(capability.label)).not.toHaveAttribute("aria-label");
+  });
+
+  it("keeps the name while a low-risk action is pending", async () => {
+    const user = userEvent.setup();
+    const onAction = vi.fn(() => new Promise<void>(() => {}));
+    render(
+      <AdminActionDialog
+        capability={LOW}
+        onAction={onAction}
+        pendingLabel="Sending"
+        triggerAriaLabel={NAME}
+      />,
+    );
+    await touch(user, button(NAME));
+    expect(button(NAME)).toHaveTextContent("Sending");
+  });
+});
+
 describe("AdminActionDialog: risk policy", () => {
   it.each(Object.keys(ADMIN_RISK_POLICY) as AdminRisk[])(
     "takes the gates for %s from ADMIN_RISK_POLICY",

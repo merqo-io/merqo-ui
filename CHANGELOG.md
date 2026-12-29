@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `AdminActionDialog` takes `triggerAriaLabel`: the trigger's accessible name, for lists where identical buttons ("Remove") need to say which row each is for. It should contain the visible text. Without it no `aria-label` is set.
+
 ## [0.87.0] - 2026-12-29
 
 ### Added

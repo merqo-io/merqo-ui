@@ -50,6 +50,12 @@ export type AdminActionDialogProps<R extends AdminRisk = AdminRisk> = {
   /** Trigger text. Defaults to the capability label. */
   triggerLabel?: string;
   triggerVariant?: React.ComponentProps<typeof Button>["variant"];
+  /**
+   * The trigger's accessible name, for when its visible text alone does not say
+   * what it acts on ("Remove Mei from the team"). It should contain the visible
+   * text, so voice control still finds the button (WCAG 2.5.3).
+   */
+  triggerAriaLabel?: string;
   /** Dialog title. Defaults to the capability label. */
   title?: React.ReactNode;
   description?: React.ReactNode;
@@ -95,6 +101,7 @@ function ImmediateAction({
   capability,
   onAction,
   triggerLabel,
+  triggerAriaLabel,
   triggerVariant = "outline",
   pendingLabel = "Working...",
   undo,
@@ -138,6 +145,7 @@ function ImmediateAction({
         variant={triggerVariant}
         disabled={disabled}
         aria-disabled={pending || undefined}
+        aria-label={triggerAriaLabel}
         className={cn("aria-disabled:opacity-50", className)}
         onClick={() => void run()}
       >
@@ -230,6 +238,7 @@ function ConfirmedAction({
   confirmPhrase,
   onAction,
   triggerLabel,
+  triggerAriaLabel,
   triggerVariant,
   title,
   description,
@@ -280,6 +289,7 @@ function ConfirmedAction({
           variant={triggerVariant ?? (policy.typedPhrase ? "destructive" : "outline")}
           disabled={disabled}
           className={className}
+          aria-label={triggerAriaLabel}
         >
           {triggerLabel ?? capability.label}
         </Button>

@@ -4,7 +4,7 @@
 
 ### Added
 
-- `AdminVendorPage` takes `panelsLayout="wide"`: from `xl`, needs attention, the kit's panels in two height-balanced columns and recent activity each use the full page width. `AdminVendorPageSkeleton` takes the same prop. The default, `"side"`, is unchanged.
+- `AdminVendorPage` takes `panelsLayout="wide"`: from `xl`, needs attention, the kit's panels in two columns and recent activity each use the full page width. `firstColumnPanels` sets how many panels go in the first column (default half, rounded up); a panel never changes column when its height changes. `AdminVendorPageSkeleton` takes `panelsLayout` too. The default, `"side"`, is unchanged.
 - `AdminVendorDetail.activity` may be `null` when only recent activity failed to load: that section shows an alert with "Try again" and the rest of the page stays usable.
 
 ## [0.86.0] - 2026-12-28

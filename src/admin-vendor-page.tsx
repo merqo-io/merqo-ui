@@ -8,7 +8,7 @@ import {
   ADMIN_VALUE_LINK,
   ADMIN_VENDOR_GRID,
   ADMIN_VENDOR_PANELS,
-  ADMIN_VENDOR_WIDE_CELL,
+  ADMIN_VENDOR_WIDE_COLUMN,
   ADMIN_VENDOR_WIDE_COLUMNS,
   ADMIN_VENDOR_WIDE_PANELS,
   AdminLinkButton,
@@ -78,6 +78,11 @@ export type AdminVendorPageProps = {
    * in two columns. Give `AdminVendorPageSkeleton` the same value.
    */
   panelsLayout?: "side" | "wide";
+  /**
+   * With `"wide"`, how many of `panels`, counted as passed, go in the first
+   * column from `xl`; the rest go in the second. Defaults to half, rounded up.
+   */
+  firstColumnPanels?: number;
   backHref?: string;
   /** Where "All activity" goes. */
   activityHref?: string;
@@ -168,32 +173,43 @@ function Attention({
   );
 }
 
+type Panels = NonNullable<AdminVendorPageProps["panels"]>;
+
+const shownPanels = (panels: Panels) => panels.filter((panel) => hasContent(panel.content));
+
+const panelSections = (panels: Panels) =>
+  panels.map((panel) => (
+    <AdminSectionBlock key={panel.title} title={panel.title} className="mt-0">
+      {panel.content}
+    </AdminSectionBlock>
+  ));
+
 function KitPanels({
   panels,
   wide,
+  firstCount = Math.ceil(panels.length / 2),
 }: {
-  panels: NonNullable<AdminVendorPageProps["panels"]>;
+  panels: Panels;
   wide: boolean;
+  firstCount?: number;
 }) {
-  if (panels.length === 0) return null;
-  // A lone panel in two columns would leave the second one blank.
-  const columns = wide && panels.length > 1;
+  const shown = shownPanels(panels);
+  if (shown.length === 0) return null;
+  if (!wide) return <div className={ADMIN_VENDOR_PANELS}>{panelSections(shown)}</div>;
+
+  // Split before dropping empty panels, so one that gains or loses content
+  // never sends another to the other column.
+  const cut = Math.max(0, firstCount);
+  const columns = [panels.slice(0, cut), panels.slice(cut)].map(shownPanels);
+  // An empty column would leave half the page blank. Both wrappers stay in the
+  // DOM either way, so panels are not remounted when a column empties.
+  const split = columns.every((column) => column.length > 0);
   return (
-    <div
-      className={
-        wide
-          ? cn(ADMIN_VENDOR_WIDE_PANELS, columns && ADMIN_VENDOR_WIDE_COLUMNS)
-          : ADMIN_VENDOR_PANELS
-      }
-    >
-      {panels.map((panel) => (
-        <AdminSectionBlock
-          key={panel.title}
-          title={panel.title}
-          className={cn("mt-0", columns && ADMIN_VENDOR_WIDE_CELL)}
-        >
-          {panel.content}
-        </AdminSectionBlock>
+    <div className={cn(ADMIN_VENDOR_WIDE_PANELS, split && ADMIN_VENDOR_WIDE_COLUMNS)}>
+      {columns.map((column, index) => (
+        <div key={index} className={cn("contents", split && ADMIN_VENDOR_WIDE_COLUMN)}>
+          {panelSections(column)}
+        </div>
       ))}
     </div>
   );
@@ -218,6 +234,7 @@ export function AdminVendorPage({
   actions,
   panels = [],
   panelsLayout = "side",
+  firstColumnPanels,
   backHref = "/admin/vendors",
   activityHref,
   // "?" is the current path; React drops an empty href.
@@ -243,7 +260,7 @@ export function AdminVendorPage({
     );
   }
 
-  const kit = panels.filter((panel) => hasContent(panel.content));
+  const hasPanels = shownPanels(panels).length > 0;
   const wide = panelsLayout === "wide";
 
   return (
@@ -259,12 +276,12 @@ export function AdminVendorPage({
       )}
       {/* The DOM order is the phone order; `panelsLayout` only places it from `xl`. */}
       <div
-        className={cn("mt-8 flex flex-col gap-8", !wide && kit.length > 0 && ADMIN_VENDOR_GRID)}
+        className={cn("mt-8 flex flex-col gap-8", !wide && hasPanels && ADMIN_VENDOR_GRID)}
       >
         <AdminSectionBlock title="Needs attention" className="mt-0 min-w-0">
           <Attention items={vendor.attention} LinkComponent={LinkComponent} />
         </AdminSectionBlock>
-        <KitPanels panels={kit} wide={wide} />
+        <KitPanels panels={panels} wide={wide} firstCount={firstColumnPanels} />
         <AdminSectionBlock
           title="Recent activity"
           className="mt-0 min-w-0"

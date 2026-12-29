@@ -7,7 +7,7 @@ import {
   ADMIN_OVERVIEW_MAIN,
   ADMIN_VENDOR_GRID,
   ADMIN_VENDOR_PANELS,
-  ADMIN_VENDOR_WIDE_CELL,
+  ADMIN_VENDOR_WIDE_COLUMN,
   ADMIN_VENDOR_WIDE_COLUMNS,
   ADMIN_VENDOR_WIDE_PANELS,
   AdminStrip,
@@ -87,7 +87,7 @@ export function AdminVendorPageSkeleton({
         {wide ? (
           <div className={cn(ADMIN_VENDOR_WIDE_PANELS, ADMIN_VENDOR_WIDE_COLUMNS)}>
             {[0, 1].map((index) => (
-              <div key={index} className={ADMIN_VENDOR_WIDE_CELL}>
+              <div key={index} className={cn("contents", ADMIN_VENDOR_WIDE_COLUMN)}>
                 <ListSkeleton rows={5} />
               </div>
             ))}

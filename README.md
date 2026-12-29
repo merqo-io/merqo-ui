@@ -2626,10 +2626,16 @@ between the two.
 
 Panels much taller than the other two sections leave the left column blank. Set
 `panelsLayout="wide"` to stack needs attention, the panels and recent activity
-at full width from `xl`, with the panels in two height-balanced columns (one
-panel takes the full width). The DOM, reading and tab order do not change, and a
-panel is never split between columns. Pass the same value to
+at full width from `xl`, with the panels in two columns. Pass the same value to
 `AdminVendorPageSkeleton`.
+
+`firstColumnPanels` says how many of `panels` go in the first column; the rest
+go in the second. It counts `panels` as you pass them, before empty ones are
+dropped, and defaults to half, rounded up. A panel's column never depends on its
+height, so opening something inside a panel cannot move it, or its neighbours,
+to the other column. The columns therefore do not balance themselves: pick the
+number that suits your panels' usual heights. If either column would be empty,
+the panels take the full width. The DOM, reading and tab order do not change.
 
 When only the activity query fails, pass `activity: null`: the section keeps its
 title and "All activity" link and shows an alert with "Try again" (`retryHref`).

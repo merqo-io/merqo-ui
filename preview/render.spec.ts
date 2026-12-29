@@ -468,6 +468,8 @@ test("each admin action level works end to end", async ({ page }, testInfo) => {
   await expect(group.getByRole("alert")).toContainText("The device is offline");
 
   await press(trigger("Pause booth"), touch);
+  await dialog.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  await expectTapTargets(dialog, "Pause booth", touch);
   await press(confirm("Pause booth"), touch);
   await expect(dialog).toBeHidden();
   await expect(log).toContainText("Booth paused");

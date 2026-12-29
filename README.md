@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.87.0"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.88.0"
 }
 ```
 
@@ -1458,7 +1458,7 @@ Security duties that stay with the kit:
   `actions`; give your control a 44px touch target. With either of these the
   header wraps to a second line on a narrow phone instead of overflowing.
 - `AdminActionDialog({capability, onAction, confirmPhrase?, triggerLabel?,
-  triggerVariant?, title?, description?, consequence?, confirmLabel?,
+  triggerAriaLabel?, triggerVariant?, title?, description?, consequence?, confirmLabel?,
   cancelLabel?, pendingLabel?, undo?, errorMessage?, disabled?, className?})` -
   the button for one staff action. `capability` is a manifest entry
   (`{label, risk}`); `ADMIN_RISK_POLICY` picks the gates:
@@ -1482,8 +1482,11 @@ Security duties that stay with the kit:
   is reported with `toast.error`, so the kit needs a sonner `Toaster`. No
   success toast is shown otherwise. `disabled` blocks the trigger and, if the
   dialog is already open, Confirm, with a line saying the action is no longer
-  available. It is a client component; give it a server
-  action from your own client component:
+  available. On a closed dialog it only disables the trigger, so say why beside
+  it. Pass `triggerAriaLabel` when the trigger text alone does not say what it
+  acts on, such as one "Remove" button per row. It should contain the visible
+  text ("Remove Mei from the team"), so voice control still works. It is a
+  client component; give it a server action from your own client component:
 
   ```tsx
   "use client";

@@ -11,7 +11,7 @@
 
 ### Changed
 
-- `VendorTelegramSection` is one compact card without the "Stay in the loop" eyebrow: the action sits beside the title and stacks on narrow cards, the QR code is larger with short steps, and an "Open Telegram" button replaces the raw link. The connected state shows a status badge.
+- `VendorTelegramSection` is one compact card without the "Stay in the loop" eyebrow: the action sits beside the title and stacks on narrow cards, the QR code is larger with short steps, and an "Open Telegram" button replaces the raw link. The connected state shows a status badge. Focus moves to the link panel when it opens and to the card heading once connected.
 
 ## [0.88.0] - 2026-12-30
 

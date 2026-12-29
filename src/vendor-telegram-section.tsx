@@ -111,18 +111,26 @@ function PendingButton({
 }
 
 function LinkPanel({
+  panelRef,
   link,
   canCheck,
   checkButton,
   notConnected,
 }: {
+  panelRef: React.Ref<HTMLDivElement>;
   link: TelegramLink;
   canCheck: boolean;
   checkButton: React.ReactNode;
   notConnected: boolean;
 }) {
   return (
-    <div className="flex flex-col items-center gap-4 rounded-lg border bg-muted/40 p-4 @md:flex-row">
+    <div
+      ref={panelRef}
+      tabIndex={-1}
+      role="group"
+      aria-label="Connect with Telegram"
+      className="flex flex-col items-center gap-4 rounded-lg border bg-muted/40 p-4 outline-none @md:flex-row"
+    >
       {/* Literal white on purpose: a QR code needs a light quiet zone to scan, including in dark mode. */}
       <div className="shrink-0 rounded-lg border bg-white p-2">
         {/* An <img> never executes script or handlers inside SVG, unlike injected markup. */}
@@ -152,7 +160,7 @@ function LinkPanel({
         </div>
         {/* Mounted before its text so screen readers announce it. */}
         {canCheck ? (
-          <p role="status" className="text-sm text-muted-foreground">
+          <p role="status" className="text-sm text-muted-foreground empty:sr-only">
             {notConnected ? "Not connected yet. Press Start in Telegram, then check again." : null}
           </p>
         ) : null}
@@ -182,6 +190,7 @@ function useTelegramConnection(props: VendorTelegramSectionProps) {
       throw new Error("Unexpected Telegram link");
     }
     setLink(minted);
+    setChecked(false);
   });
 
   const checkAction = useAsyncAction(async () => {
@@ -200,6 +209,27 @@ function useTelegramConnection(props: VendorTelegramSectionProps) {
     check: () => void checkAction.run().catch(report),
     notConnected: checked && !checking,
   };
+}
+
+// The focused button unmounts when the panel opens or closes, which would drop focus to the page.
+function useCardFocus(connected: boolean | "unknown", link: TelegramLink | null) {
+  const headingRef = React.useRef<HTMLHeadingElement>(null);
+  const panelRef = React.useRef<HTMLDivElement>(null);
+  const panelOpened = React.useRef(false);
+
+  React.useEffect(() => {
+    if (!link || !panelRef.current) return;
+    panelRef.current.focus();
+    panelOpened.current = true;
+  }, [link]);
+
+  React.useEffect(() => {
+    if (connected !== true || !panelOpened.current) return;
+    panelOpened.current = false;
+    headingRef.current?.focus();
+  }, [connected]);
+
+  return { headingRef, panelRef };
 }
 
 function headerAction(
@@ -234,6 +264,7 @@ function headerAction(
  */
 export function VendorTelegramSection(props: VendorTelegramSectionProps) {
   const state = useTelegramConnection(props);
+  const { headingRef, panelRef } = useCardFocus(props.connected, state.link);
   const canCheck = Boolean(props.onCheckConnection);
   const checkButton = (label: string) =>
     canCheck ? (
@@ -251,7 +282,9 @@ export function VendorTelegramSection(props: VendorTelegramSectionProps) {
     <div className="@container flex flex-col gap-4">
       <div className="flex flex-col items-start gap-3 @md:flex-row @md:items-center @md:justify-between">
         <header className="flex min-w-0 flex-col gap-1">
-          <h3 className={BLOCK_TITLE}>Telegram alerts</h3>
+          <h3 ref={headingRef} tabIndex={-1} className={`${BLOCK_TITLE} outline-none`}>
+            Telegram alerts
+          </h3>
           <p className="text-sm text-muted-foreground">
             {props.description ?? "Get a Telegram message whenever there's new activity for your shop."}
           </p>
@@ -264,6 +297,7 @@ export function VendorTelegramSection(props: VendorTelegramSectionProps) {
 
       {props.connected === false && state.link ? (
         <LinkPanel
+          panelRef={panelRef}
           link={state.link}
           canCheck={canCheck}
           checkButton={checkButton("Check connection")}

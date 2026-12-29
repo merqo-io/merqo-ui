@@ -1,5 +1,6 @@
+import * as React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
+import { act, render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { VendorTelegramSection } from "./vendor-telegram-section";
 
@@ -348,22 +349,88 @@ describe("VendorTelegramSection connection states", () => {
     expect(onCheckConnection).toHaveBeenCalledTimes(1);
   });
 
-  it("holds the not connected status until checking finishes", async () => {
-    const props = {
-      connected: false as const,
-      onConnect: vi.fn().mockResolvedValue(link),
-      onCheckConnection: vi.fn(),
-    };
-    const { rerender } = render(<VendorTelegramSection {...props} />);
+  it("holds the not connected status until a transition's refresh finishes", async () => {
+    let finish = () => {};
+    const refresh = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const onConnect = vi.fn().mockResolvedValue(link);
+    function Kit() {
+      const [checking, startTransition] = React.useTransition();
+      return (
+        <VendorTelegramSection
+          connected={false}
+          onConnect={onConnect}
+          onCheckConnection={() => startTransition(() => refresh)}
+          checking={checking}
+        />
+      );
+    }
+    render(<Kit />);
     await makeLink();
-    fireEvent.click(screen.getByRole("button", { name: "Check connection" }));
-    rerender(<VendorTelegramSection {...props} checking />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Check connection" }));
+    });
     const button = screen.getByRole("button", { name: "Checking…" });
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute("aria-busy", "true");
-    await waitFor(() => expect(screen.queryByText(NOT_YET)).not.toBeInTheDocument());
-    rerender(<VendorTelegramSection {...props} checking={false} />);
-    expect(await screen.findByText(NOT_YET)).toBeInTheDocument();
+    expect(screen.queryByText(NOT_YET)).not.toBeInTheDocument();
+    await act(async () => finish());
+    expect(screen.getByText(NOT_YET)).toBeInTheDocument();
+  });
+
+  it("does not carry a check from the unknown state into a new link", async () => {
+    const onCheckConnection = vi.fn();
+    const { rerender } = render(
+      <VendorTelegramSection connected="unknown" onCheckConnection={onCheckConnection} />,
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Check again" }));
+    });
+    rerender(
+      <VendorTelegramSection
+        connected={false}
+        onConnect={vi.fn().mockResolvedValue(link)}
+        onCheckConnection={onCheckConnection}
+      />,
+    );
+    await makeLink();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("keeps the empty status mounted without taking space", async () => {
+    render(
+      <VendorTelegramSection
+        connected={false}
+        onConnect={vi.fn().mockResolvedValue(link)}
+        onCheckConnection={vi.fn()}
+      />,
+    );
+    await makeLink();
+    expect(screen.getByRole("status")).toHaveClass("empty:sr-only");
+  });
+
+  it("moves focus to the link panel, then to the heading once connected", async () => {
+    const onConnect = vi.fn().mockResolvedValue(link);
+    const { rerender } = render(
+      <VendorTelegramSection connected={false} onConnect={onConnect} />,
+    );
+    expect(document.body).toHaveFocus();
+    await makeLink();
+    expect(screen.getByRole("group", { name: "Connect with Telegram" })).toHaveFocus();
+    rerender(<VendorTelegramSection connected onDisconnect={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: "Telegram alerts" })).toHaveFocus();
+  });
+
+  it("leaves focus alone when it loads already connected or becomes connected unprompted", () => {
+    const { unmount } = render(
+      <VendorTelegramSection connected onDisconnect={vi.fn()} />,
+    );
+    expect(document.body).toHaveFocus();
+    unmount();
+    const { rerender } = render(<VendorTelegramSection connected={false} onConnect={vi.fn()} />);
+    rerender(<VendorTelegramSection connected onDisconnect={vi.fn()} />);
+    expect(document.body).toHaveFocus();
   });
 
   it("reports a failed check and claims nothing about the connection", async () => {

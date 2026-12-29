@@ -128,14 +128,14 @@ describe("AdminVendorList", () => {
   });
 });
 
-const VENDOR: AdminVendorDetail = {
+const VENDOR = {
   name: "Kopi Stall",
   email: "kopi@example.com",
   status: "stuck",
   facts: [{ label: "Plan", value: "Pro", href: "https://hub.example/plans" }],
   attention: [{ id: "a", title: "Payment stuck", detail: "Since Monday", href: "/admin/payments/a" }],
   activity: [{ id: "1", actor: "staff", action: "loopkit.card.remove", createdAt: "2026-12-01T00:00:00Z" }],
-};
+} satisfies AdminVendorDetail;
 
 const headings = () => screen.getAllByRole("heading").map((h) => h.textContent);
 
@@ -554,5 +554,82 @@ describe("admin fixes from the kits", () => {
     page({ facts: [{ label: "Plan", value: "Free", href: "/plans" }] });
     // The padding makes the 44px target; the equal negative margin takes it back out of the line.
     expect(screen.getByRole("link", { name: "Free" })).toHaveClass("inline-block", "py-3", "-my-3", "min-h-11", "min-w-11");
+  });
+});
+
+describe("AdminVendorPage wide panels", () => {
+  const panels = [
+    { title: "Kits", content: "one" },
+    { title: "Dropped", content: null },
+    { title: "Payments", content: "two" },
+  ];
+  const view = (props: Partial<React.ComponentProps<typeof AdminVendorPage>> = {}) =>
+    render(<AdminVendorPage manifest={none} vendor={VENDOR} panels={panels} {...props} />);
+  const region = (name: string) => screen.getByRole("region", { name });
+
+  it("leaves the markup as it was unless a kit opts in", () => {
+    const first = view();
+    const markup = first.container.innerHTML;
+    first.unmount();
+    expect(view({ panelsLayout: "side" }).container.innerHTML).toBe(markup);
+    expect(markup).not.toContain("columns-2");
+    expect(markup).not.toContain("break-inside");
+  });
+
+  it("runs attention, the panels in two columns, then activity across the page from xl", () => {
+    view({ panelsLayout: "wide" });
+    const wrapper = region("Kits").parentElement!;
+    expect(wrapper.parentElement!.className).not.toContain("xl:grid");
+    expect(wrapper).toHaveClass("flex", "flex-col", "gap-8", "xl:block", "xl:columns-2", "xl:gap-x-6", "xl:-mb-8");
+    expect(wrapper.className).not.toContain("col-start");
+    for (const name of ["Kits", "Payments"]) {
+      expect(region(name)).toHaveClass("mt-0", "xl:pb-8", "xl:break-inside-avoid");
+    }
+  });
+
+  it.each(["side", "wide"] as const)("keeps the order and drops empty panels, %s", (panelsLayout) => {
+    view({ panelsLayout });
+    expect(headings()).toEqual(["Kopi Stall", "Needs attention", "Kits", "Payments", "Recent activity"]);
+  });
+
+  it("gives a single panel the full width", () => {
+    view({ panelsLayout: "wide", panels: [panels[0], panels[1]] });
+    expect(region("Kits").parentElement!.className).not.toContain("columns");
+    expect(region("Kits").className).not.toContain("break-inside");
+    expect(region("Kits").parentElement!.parentElement!.className).not.toContain("xl:grid");
+  });
+
+  it("says when only recent activity failed to load", () => {
+    view({
+      vendor: { ...VENDOR, activity: null },
+      actions: <button>Remove card</button>,
+      activityHref: "/admin/activity",
+      retryHref: "/admin/vendors/1",
+    });
+    const activity = region("Recent activity");
+    expect(within(activity).getByRole("alert")).toHaveTextContent("Could not load recent activity.");
+    expect(within(activity).getByRole("link", { name: "Try again" })).toHaveAttribute("href", "/admin/vendors/1");
+    expect(within(activity).getByRole("link", { name: "All activity" })).toHaveAttribute("href", "/admin/activity");
+    expect(screen.queryByText("No activity recorded yet.")).toBeNull();
+    expect(screen.getByText("Plan")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remove card" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Payment stuck" })).toBeInTheDocument();
+    expect(region("Kits")).toHaveTextContent("one");
+  });
+
+  it("keeps the empty state for no activity", () => {
+    view({ vendor: { ...VENDOR, activity: [] } });
+    expect(screen.getByText("No activity recorded yet.")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("loads in the wide layout when asked", () => {
+    render(<AdminVendorPageSkeleton panelsLayout="wide" />);
+    const main = screen.getByRole("main");
+    expect(main.querySelector(".xl\\:grid")).toBeNull();
+    const columns = main.querySelector(".xl\\:columns-2")!;
+    expect(columns.children).toHaveLength(2);
+    for (const block of columns.children) expect(block).toHaveClass("xl:break-inside-avoid", "xl:pb-8");
+    expect(columns.parentElement!.children).toHaveLength(3);
   });
 });

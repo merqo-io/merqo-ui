@@ -2624,6 +2624,17 @@ unknown vendor; `null` means it failed to load. From `xl` your `panels` sit in
 a narrower right column beside needs attention and recent activity; on a phone they come
 between the two.
 
+Panels much taller than the other two sections leave the left column blank. Set
+`panelsLayout="wide"` to stack needs attention, the panels and recent activity
+at full width from `xl`, with the panels in two height-balanced columns (one
+panel takes the full width). The DOM, reading and tab order do not change, and a
+panel is never split between columns. Pass the same value to
+`AdminVendorPageSkeleton`.
+
+When only the activity query fails, pass `activity: null`: the section keeps its
+title and "All activity" link and shows an alert with "Try again" (`retryHref`).
+An empty array still reads as nothing recorded.
+
 ```tsx
 // app/admin/vendors/[id]/page.tsx
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {

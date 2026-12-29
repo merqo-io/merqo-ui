@@ -60,6 +60,13 @@ export const ADMIN_VENDOR_GRID =
 export const ADMIN_VENDOR_PANELS =
   "flex min-w-0 flex-col gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1";
 
+// The wide vendor page. Each panel's column is fixed, so one that grows when
+// something in it is opened never moves a panel across, away from the finger
+// using it. Below `xl` a column is `contents`: the panels stack as one list.
+export const ADMIN_VENDOR_WIDE_PANELS = "flex min-w-0 flex-col gap-8";
+export const ADMIN_VENDOR_WIDE_COLUMNS = "xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-6";
+export const ADMIN_VENDOR_WIDE_COLUMN = "xl:flex xl:min-w-0 xl:flex-col xl:gap-8";
+
 /**
  * One joined card of cells. Every cell draws its top and left edge and the grid
  * is pulled out by that pixel, so the outer edges are clipped away and the

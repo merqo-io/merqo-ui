@@ -128,14 +128,14 @@ describe("AdminVendorList", () => {
   });
 });
 
-const VENDOR: AdminVendorDetail = {
+const VENDOR = {
   name: "Kopi Stall",
   email: "kopi@example.com",
   status: "stuck",
   facts: [{ label: "Plan", value: "Pro", href: "https://hub.example/plans" }],
   attention: [{ id: "a", title: "Payment stuck", detail: "Since Monday", href: "/admin/payments/a" }],
   activity: [{ id: "1", actor: "staff", action: "loopkit.card.remove", createdAt: "2026-12-01T00:00:00Z" }],
-};
+} satisfies AdminVendorDetail;
 
 const headings = () => screen.getAllByRole("heading").map((h) => h.textContent);
 
@@ -554,5 +554,121 @@ describe("admin fixes from the kits", () => {
     page({ facts: [{ label: "Plan", value: "Free", href: "/plans" }] });
     // The padding makes the 44px target; the equal negative margin takes it back out of the line.
     expect(screen.getByRole("link", { name: "Free" })).toHaveClass("inline-block", "py-3", "-my-3", "min-h-11", "min-w-11");
+  });
+});
+
+describe("AdminVendorPage wide panels", () => {
+  const panels = [
+    { title: "Kits", content: "one" },
+    { title: "Dropped", content: null },
+    { title: "Payments", content: "two" },
+  ];
+  const view = (props: Partial<React.ComponentProps<typeof AdminVendorPage>> = {}) =>
+    render(<AdminVendorPage manifest={none} vendor={VENDOR} panels={panels} {...props} />);
+  const region = (name: string) => screen.getByRole("region", { name });
+
+  it("leaves the markup as it was unless a kit opts in", () => {
+    const first = view();
+    const markup = first.container.innerHTML;
+    first.unmount();
+    expect(view({ panelsLayout: "side" }).container.innerHTML).toBe(markup);
+    expect(markup).not.toContain("contents");
+    expect(view({ firstColumnPanels: 1 }).container.innerHTML).toBe(markup);
+  });
+
+  const many = ["One", "Two", "Three", "Four", "Five"].map((title) => ({ title, content: title }));
+  const wrapper = (name: string) => region(name).parentElement!.parentElement!;
+  const columnsOf = () =>
+    [...wrapper("One").children].map((column) =>
+      [...column.children].map((section) => section.getAttribute("aria-label")),
+    );
+
+  it("runs attention, two columns of panels, then activity across the page from xl", () => {
+    view({ panelsLayout: "wide", panels: many });
+    expect(wrapper("One").parentElement!.className).not.toContain("xl:grid");
+    expect(wrapper("One")).toHaveClass(
+      "flex",
+      "flex-col",
+      "gap-8",
+      "xl:grid",
+      "xl:grid-cols-2",
+      "xl:items-start",
+      "xl:gap-x-6",
+    );
+    // `contents` below xl, so the panels stack as if the columns were not there.
+    for (const column of wrapper("One").children) {
+      expect(column).toHaveClass("contents", "xl:flex", "xl:flex-col", "xl:gap-8", "xl:min-w-0");
+    }
+    for (const { title } of many) expect(region(title)).toHaveClass("mt-0");
+  });
+
+  it("puts the first half, rounded up, in the first column", () => {
+    view({ panelsLayout: "wide", panels: many });
+    expect(columnsOf()).toEqual([["One", "Two", "Three"], ["Four", "Five"]]);
+  });
+
+  it("splits where firstColumnPanels says", () => {
+    view({ panelsLayout: "wide", panels: many, firstColumnPanels: 1 });
+    expect(columnsOf()).toEqual([["One"], ["Two", "Three", "Four", "Five"]]);
+  });
+
+  it("counts the split before empty panels are dropped", () => {
+    const gaps = many.map((panel) => (panel.title === "Two" ? { ...panel, content: null } : panel));
+    view({ panelsLayout: "wide", panels: gaps });
+    expect(columnsOf()).toEqual([["One", "Three"], ["Four", "Five"]]);
+  });
+
+  it.each(["side", "wide"] as const)("keeps the order and drops empty panels, %s", (panelsLayout) => {
+    view({ panelsLayout });
+    expect(headings()).toEqual(["Kopi Stall", "Needs attention", "Kits", "Payments", "Recent activity"]);
+  });
+
+  it.each([
+    ["there is one panel", [panels[0]], undefined],
+    ["the second column is empty", [panels[0], panels[2], panels[1]], 2],
+    ["the first column is empty", [panels[1], panels[0], panels[2]], 1],
+    ["nothing goes in the first column", [panels[0], panels[2]], 0],
+  ])("gives the panels the full width when %s", (_, given, firstColumnPanels) => {
+    view({ panelsLayout: "wide", panels: given, firstColumnPanels });
+    expect(wrapper("Kits").className).not.toContain("xl:");
+    for (const column of wrapper("Kits").children) expect(column.className).toBe("contents");
+    expect(wrapper("Kits").parentElement!.className).not.toContain("xl:grid");
+  });
+
+  it("says when only recent activity failed to load", () => {
+    view({
+      vendor: { ...VENDOR, activity: null },
+      actions: <button>Remove card</button>,
+      activityHref: "/admin/activity",
+      retryHref: "/admin/vendors/1",
+    });
+    const activity = region("Recent activity");
+    expect(within(activity).getByRole("alert")).toHaveTextContent("Could not load recent activity.");
+    expect(within(activity).getByRole("link", { name: "Try again" })).toHaveAttribute("href", "/admin/vendors/1");
+    expect(within(activity).getByRole("link", { name: "All activity" })).toHaveAttribute("href", "/admin/activity");
+    expect(screen.queryByText("No activity recorded yet.")).toBeNull();
+    expect(screen.getByText("Plan")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remove card" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Payment stuck" })).toBeInTheDocument();
+    expect(region("Kits")).toHaveTextContent("one");
+  });
+
+  it("keeps the empty state for no activity", () => {
+    view({ vendor: { ...VENDOR, activity: [] } });
+    expect(screen.getByText("No activity recorded yet.")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("loads in the wide layout when asked", () => {
+    render(<AdminVendorPageSkeleton panelsLayout="wide" />);
+    const main = screen.getByRole("main");
+    const wrapper = main.querySelector(".xl\\:grid-cols-2")!;
+    expect(wrapper).toHaveClass("flex", "flex-col", "gap-8", "xl:grid");
+    expect(wrapper.children).toHaveLength(2);
+    for (const column of wrapper.children) {
+      expect(column).toHaveClass("contents", "xl:flex", "xl:flex-col");
+      expect(column.children).toHaveLength(1);
+    }
+    expect(wrapper.parentElement!.children).toHaveLength(3);
   });
 });

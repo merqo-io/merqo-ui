@@ -8,6 +8,9 @@ import {
   ADMIN_VALUE_LINK,
   ADMIN_VENDOR_GRID,
   ADMIN_VENDOR_PANELS,
+  ADMIN_VENDOR_WIDE_COLUMN,
+  ADMIN_VENDOR_WIDE_COLUMNS,
+  ADMIN_VENDOR_WIDE_PANELS,
   AdminLinkButton,
   AdminLoadError,
   AdminSectionBlock,
@@ -48,7 +51,8 @@ export type AdminVendorDetail = {
   /** The first six are shown. */
   facts?: readonly AdminKeyFact[];
   attention: readonly AdminAttentionItem[];
-  activity: AuditLogEntry[];
+  /** `null` when this part alone failed to load; the rest of the page shows. */
+  activity: AuditLogEntry[] | null;
 };
 
 export type AdminVendorPageProps = {
@@ -68,6 +72,17 @@ export type AdminVendorPageProps = {
    * One with nothing to render is dropped, on the same rule as `actions`.
    */
   panels?: readonly { title: string; content: React.ReactNode }[];
+  /**
+   * From `xl`: `"side"` puts the panels in a column beside needs attention and
+   * recent activity; `"wide"` stacks the three at full width, with the panels
+   * in two columns. Give `AdminVendorPageSkeleton` the same value.
+   */
+  panelsLayout?: "side" | "wide";
+  /**
+   * With `"wide"`, how many of `panels`, counted as passed, go in the first
+   * column from `xl`; the rest go in the second. Defaults to half, rounded up.
+   */
+  firstColumnPanels?: number;
   backHref?: string;
   /** Where "All activity" goes. */
   activityHref?: string;
@@ -158,6 +173,48 @@ function Attention({
   );
 }
 
+type Panels = NonNullable<AdminVendorPageProps["panels"]>;
+
+const shownPanels = (panels: Panels) => panels.filter((panel) => hasContent(panel.content));
+
+const panelSections = (panels: Panels) =>
+  panels.map((panel) => (
+    <AdminSectionBlock key={panel.title} title={panel.title} className="mt-0">
+      {panel.content}
+    </AdminSectionBlock>
+  ));
+
+function KitPanels({
+  panels,
+  wide,
+  firstCount = Math.ceil(panels.length / 2),
+}: {
+  panels: Panels;
+  wide: boolean;
+  firstCount?: number;
+}) {
+  const shown = shownPanels(panels);
+  if (shown.length === 0) return null;
+  if (!wide) return <div className={ADMIN_VENDOR_PANELS}>{panelSections(shown)}</div>;
+
+  // Split before dropping empty panels, so one that gains or loses content
+  // never sends another to the other column.
+  const cut = Math.max(0, firstCount);
+  const columns = [panels.slice(0, cut), panels.slice(cut)].map(shownPanels);
+  // An empty column would leave half the page blank. Both wrappers stay in the
+  // DOM either way, so panels are not remounted when a column empties.
+  const split = columns.every((column) => column.length > 0);
+  return (
+    <div className={cn(ADMIN_VENDOR_WIDE_PANELS, split && ADMIN_VENDOR_WIDE_COLUMNS)}>
+      {columns.map((column, index) => (
+        <div key={index} className={cn("contents", split && ADMIN_VENDOR_WIDE_COLUMN)}>
+          {panelSections(column)}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // The line under the name. `undefined` is a kit with no vendor status; `null`
 // is a vendor that lacks one. Nothing at all leaves no empty line behind.
 function summary({ status, email }: AdminVendorDetail) {
@@ -176,6 +233,8 @@ export function AdminVendorPage({
   vendor,
   actions,
   panels = [],
+  panelsLayout = "side",
+  firstColumnPanels,
   backHref = "/admin/vendors",
   activityHref,
   // "?" is the current path; React drops an empty href.
@@ -201,7 +260,8 @@ export function AdminVendorPage({
     );
   }
 
-  const kit = panels.filter((panel) => hasContent(panel.content));
+  const hasPanels = shownPanels(panels).length > 0;
+  const wide = panelsLayout === "wide";
 
   return (
     <main className={ADMIN_MAIN}>
@@ -214,22 +274,14 @@ export function AdminVendorPage({
           <div className="flex flex-wrap items-start gap-2">{actions}</div>
         </AdminSectionBlock>
       )}
-      {/* The DOM order is the phone order; from `xl` the kit's panels sit beside the rest. */}
+      {/* The DOM order is the phone order; `panelsLayout` only places it from `xl`. */}
       <div
-        className={cn("mt-8 flex flex-col gap-8", kit.length > 0 && ADMIN_VENDOR_GRID)}
+        className={cn("mt-8 flex flex-col gap-8", !wide && hasPanels && ADMIN_VENDOR_GRID)}
       >
         <AdminSectionBlock title="Needs attention" className="mt-0 min-w-0">
           <Attention items={vendor.attention} LinkComponent={LinkComponent} />
         </AdminSectionBlock>
-        {kit.length > 0 && (
-          <div className={ADMIN_VENDOR_PANELS}>
-            {kit.map((panel) => (
-              <AdminSectionBlock key={panel.title} title={panel.title} className="mt-0">
-                {panel.content}
-              </AdminSectionBlock>
-            ))}
-          </div>
-        )}
+        <KitPanels panels={panels} wide={wide} firstCount={firstColumnPanels} />
         <AdminSectionBlock
           title="Recent activity"
           className="mt-0 min-w-0"
@@ -241,12 +293,16 @@ export function AdminVendorPage({
             ) : null
           }
         >
-          <AuditLogTable
-            entries={vendor.activity}
-            targetLabel="Vendor"
-            LinkComponent={LinkComponent}
-            formatAction={(name) => adminActionLabel(manifest, legacyActions, name)}
-          />
+          {vendor.activity === null ? (
+            <AdminLoadError what="recent activity" retryHref={retryHref} />
+          ) : (
+            <AuditLogTable
+              entries={vendor.activity}
+              targetLabel="Vendor"
+              LinkComponent={LinkComponent}
+              formatAction={(name) => adminActionLabel(manifest, legacyActions, name)}
+            />
+          )}
         </AdminSectionBlock>
       </div>
     </main>

@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.86.0"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.87.0"
 }
 ```
 
@@ -2623,6 +2623,27 @@ component that itself returns null cannot be detected. Call `notFound()` for an
 unknown vendor; `null` means it failed to load. From `xl` your `panels` sit in
 a narrower right column beside needs attention and recent activity; on a phone they come
 between the two.
+
+Panels much taller than the other two sections leave the left column blank. Set
+`panelsLayout="wide"` to stack needs attention, the panels and recent activity
+at full width from `xl`, with the panels in two columns. Pass the same value to
+`AdminVendorPageSkeleton`.
+
+`firstColumnPanels` says how many of `panels` go in the first column; the rest
+go in the second. It counts `panels` as you pass them, before empty ones are
+dropped, and defaults to half, rounded up. A panel's column never depends on its
+height, so opening something inside a panel cannot move it, or its neighbours,
+to the other column. The columns therefore do not balance themselves: pick the
+number that suits your panels' usual heights. If either column would be empty,
+the panels take the full width. The DOM, reading and tab order do not change.
+
+Keep every panel in the array and pass `content: null` for an empty one rather
+than leaving it out: the default split counts the array, so a shorter one can
+move the split.
+
+When only the activity query fails, pass `activity: null`: the section keeps its
+title and "All activity" link and shows an alert with "Try again" (`retryHref`).
+An empty array still reads as nothing recorded.
 
 ```tsx
 // app/admin/vendors/[id]/page.tsx

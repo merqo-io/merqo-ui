@@ -7,8 +7,12 @@ import {
   ADMIN_OVERVIEW_MAIN,
   ADMIN_VENDOR_GRID,
   ADMIN_VENDOR_PANELS,
+  ADMIN_VENDOR_WIDE_COLUMN,
+  ADMIN_VENDOR_WIDE_COLUMNS,
+  ADMIN_VENDOR_WIDE_PANELS,
   AdminStrip,
 } from "./admin-page-parts";
+import type { AdminVendorPageProps } from "./admin-vendor-page";
 import { cn } from "./lib/utils";
 import { PageHeader } from "./page-header";
 import { GROUP } from "./recipes";
@@ -67,7 +71,10 @@ export function AdminVendorListSkeleton(): React.ReactElement {
   );
 }
 
-export function AdminVendorPageSkeleton(): React.ReactElement {
+export function AdminVendorPageSkeleton({
+  panelsLayout = "side",
+}: Pick<AdminVendorPageProps, "panelsLayout"> = {}): React.ReactElement {
+  const wide = panelsLayout === "wide";
   return (
     <Frame title={<Skeleton className="block h-7 w-48" />}>
       <div className={cn(GROUP, "grid grid-cols-2 gap-4 px-5 py-4 sm:grid-cols-3 lg:grid-cols-6")}>
@@ -75,11 +82,21 @@ export function AdminVendorPageSkeleton(): React.ReactElement {
           <StatTileSkeleton key={index} card={false} />
         ))}
       </div>
-      <div className={cn("flex flex-col gap-8 pt-4", ADMIN_VENDOR_GRID)}>
+      <div className={cn("flex flex-col gap-8 pt-4", !wide && ADMIN_VENDOR_GRID)}>
         <ListSkeleton rows={1} />
-        <div className={ADMIN_VENDOR_PANELS}>
-          <ListSkeleton rows={5} />
-        </div>
+        {wide ? (
+          <div className={cn(ADMIN_VENDOR_WIDE_PANELS, ADMIN_VENDOR_WIDE_COLUMNS)}>
+            {[0, 1].map((index) => (
+              <div key={index} className={cn("contents", ADMIN_VENDOR_WIDE_COLUMN)}>
+                <ListSkeleton rows={5} />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className={ADMIN_VENDOR_PANELS}>
+            <ListSkeleton rows={5} />
+          </div>
+        )}
         <ListSkeleton />
       </div>
     </Frame>

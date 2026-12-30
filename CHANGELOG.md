@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- `VendorTelegramSection` takes `linkLifetimeMinutes` (default 30). An expired code is removed and "Get a new code" mints another in place.
+
+### Changed
+
+- `VendorTelegramSection` shows the QR step in a pop-up dialog instead of a panel inside the card, and keeps the "Connect Telegram" button on the card. With `onCheckConnection`, the connection is also checked on return to the page while the dialog is open, and once when it is closed. stockkit and merqo get the new look when they move their pin, with no code change.
+
 ## [0.89.0] - 2026-12-30
 
 ### Added

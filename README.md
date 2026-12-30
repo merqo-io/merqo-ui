@@ -513,15 +513,22 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
 - `VendorTelegramSection` — the vendor's Telegram alerts connection as one
   card: title and description with the single action beside them (stacked on
   narrow cards). `connected: false` renders "Connect Telegram", which calls
-  `onConnect` (mints a fresh deep-link token on demand, never on page load) and
-  opens a panel with the QR code (an `<img>` data URI, never injected markup),
-  short steps and an "Open Telegram" link. `deepLink` must be an
-  `https://t.me/...` URL without userinfo or a port; any other value is
-  reported through `onError` and no link or QR is shown. `onCheckConnection?`
-  adds "Check connection" to that panel, followed by "Not connected yet" if
-  `connected` is still `false` afterwards. If it returns before the new state
-  arrives (`router.refresh()`), wrap it in a transition and pass its pending
-  state as `checking`. `connected: true` shows a "Connected" badge and a
+  `onConnect` (mints a fresh deep-link token on demand, never on page load) and,
+  once the link arrives, opens a "Connect Telegram" dialog with the QR code (an
+  `<img>` data URI, never injected markup), short steps and an "Open Telegram"
+  link. `deepLink` must be an `https://t.me/...` URL without userinfo or a
+  port; any other value is reported through `onError` and no dialog opens.
+  `linkLifetimeMinutes?` (default `30`, only with `connected: false`) is how
+  long your token stays valid, counted from when the link arrives. After that
+  the code and link are removed and "Get a new code" calls `onConnect` again in
+  place. Tapping outside does not close the dialog; the X and Escape do, and
+  the next open mints a new link. `onCheckConnection?` adds "Check connection"
+  to the dialog, followed by "Not connected yet" if `connected` is still
+  `false` afterwards. It also runs when the user returns to the page with the
+  dialog open, and once, silently, when they close it. If it returns before the
+  new state arrives (`router.refresh()`), wrap it in a transition and pass its
+  pending state as `checking`. The dialog closes itself once `connected` is
+  `true`. `connected: true` shows a "Connected" badge and a
   "Disconnect" button that opens a destructive `ConfirmDialog` ("Customers stop
   getting order updates on Telegram. You can connect again later.", or your
   `disconnectConsequence`) and calls `onDisconnect` only on confirm; if it

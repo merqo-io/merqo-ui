@@ -194,6 +194,11 @@ function ConnectActions({
   );
 }
 
+function dialogDescription({ minutes }: ConnectCode, expired: boolean) {
+  if (expired) return "Get a new code to connect.";
+  return `This code works once, for ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;
+}
+
 // An expired code must not be offered for Start again.
 function notConnectedText(expired: boolean) {
   return expired
@@ -233,7 +238,8 @@ function ConnectDialog({
       {code ? (
         <DialogContent
           ref={contentRef}
-          className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+          data-telegram-dialog=""
+          className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden"
           // Vendors switch apps midway, and toasts sit outside the dialog.
           onInteractOutside={(event) => event.preventDefault()}
           onOpenAutoFocus={(event) => {
@@ -248,29 +254,32 @@ function ConnectDialog({
           <DialogHeader className="px-6 sm:text-center">
             <DialogTitle>Connect Telegram</DialogTitle>
             <DialogDescription>
-              {`This code works once, for ${code.minutes} ${code.minutes === 1 ? "minute" : "minutes"}.`}
+              {dialogDescription(code, expired)}
             </DialogDescription>
           </DialogHeader>
-          {/* Mounted before its text so screen readers announce it. */}
-          <p role="status" className="text-center text-sm font-medium empty:sr-only">
-            {expired ? "This code has expired." : null}
-          </p>
-          {expired ? null : (
-            <div className="flex flex-col items-center gap-4 sm:flex-row">
-              <ConnectSteps code={code} canCheck={canCheck} />
-            </div>
-          )}
-          {state.renewFailed ? (
-            <p role="alert" className="text-center text-sm text-destructive">
-              Could not get a new code. Try again.
+          {/* Only this scrolls, so the title and X stay put; the padding leaves room for focus rings. */}
+          <div className="relative -mx-6 -mt-1 -mb-6 flex min-h-0 flex-col gap-4 overflow-y-auto px-6 pt-1 pb-6">
+            {/* Mounted before its text so screen readers announce it. */}
+            <p role="status" className="text-center text-sm font-medium empty:sr-only">
+              {expired ? "This code has expired." : null}
             </p>
-          ) : null}
-          <ConnectActions code={code} state={state} canCheck={canCheck} />
-          {canCheck ? (
-            <p role="status" className="text-center text-sm text-muted-foreground empty:sr-only">
-              {state.notConnected ? notConnectedText(expired) : null}
-            </p>
-          ) : null}
+            {expired ? null : (
+              <div className="flex flex-col items-center gap-4 sm:flex-row">
+                <ConnectSteps code={code} canCheck={canCheck} />
+              </div>
+            )}
+            {state.renewFailed ? (
+              <p role="alert" className="text-center text-sm text-destructive">
+                Could not get a new code. Try again.
+              </p>
+            ) : null}
+            <ConnectActions code={code} state={state} canCheck={canCheck} />
+            {canCheck ? (
+              <p role="status" className="text-center text-sm text-muted-foreground empty:sr-only">
+                {state.notConnected ? notConnectedText(expired) : null}
+              </p>
+            ) : null}
+          </div>
         </DialogContent>
       ) : null}
     </Dialog>
@@ -286,17 +295,22 @@ function useTelegramConnection(props: VendorTelegramSectionProps) {
   // Bumped whenever the dialog is dismissed, so late results are dropped.
   const session = React.useRef(0);
   const checkInFlight = React.useRef(false);
+  // A check already running at close began before Start may have been pressed.
+  const closeCheckOwed = React.useRef(false);
   // "unknown" carries no `onConnect`, but an open dialog can still need a new code.
   const mintRef = React.useRef<{ run: () => Promise<TelegramLink>; minutes: number } | null>(null);
 
   // A connection makes the link spent. "unknown" keeps it for a retry.
-  if (props.connected === true && (open || checked)) {
+  if (props.connected === true && (open || checked || renewFailed)) {
     setOpen(false);
     setChecked(false);
+    setRenewFailed(false);
   }
 
   React.useEffect(() => {
-    if (props.connected === true) session.current += 1;
+    if (props.connected !== true) return;
+    session.current += 1;
+    closeCheckOwed.current = false;
   }, [props.connected]);
   React.useEffect(
     () => () => {
@@ -326,6 +340,7 @@ function useTelegramConnection(props: VendorTelegramSectionProps) {
       setOpen(true);
       setExpired(false);
       setChecked(false);
+      setRenewFailed(false);
     } catch (err) {
       if (started !== session.current) return;
       throw err;
@@ -359,8 +374,13 @@ function useTelegramConnection(props: VendorTelegramSectionProps) {
   const runCheck = (silent: boolean) => {
     if (!props.onCheckConnection || checkInFlight.current || props.checking) return;
     checkInFlight.current = true;
+    closeCheckOwed.current = false;
     void checkAction.run(silent).catch(report);
   };
+
+  React.useEffect(() => {
+    if (closeCheckOwed.current && !checking) runCheck(true);
+  });
 
   React.useEffect(() => {
     if (!open || !code) return;
@@ -396,6 +416,7 @@ function useTelegramConnection(props: VendorTelegramSectionProps) {
       setChecked(false);
       setRenewFailed(false);
       // Start may have been pressed just before closing.
+      closeCheckOwed.current = true;
       runCheck(true);
     },
     checking,
@@ -417,7 +438,13 @@ function useCardFocus(connected: boolean | "unknown", open: boolean) {
   React.useEffect(() => {
     if (connected !== true || !dialogOpened.current) return;
     dialogOpened.current = false;
-    headingRef.current?.focus();
+    // The vendor may have moved on to a field elsewhere on the page.
+    const active = document.activeElement;
+    const ours =
+      active === document.body ||
+      cardRef.current?.contains(active) ||
+      active?.closest("[data-telegram-dialog]");
+    if (ours) headingRef.current?.focus();
   }, [connected]);
 
   const restoreFocus = () => {

@@ -595,9 +595,133 @@ describe("VendorTelegramSection connect dialog", () => {
     expect(onError).toHaveBeenCalledTimes(1);
   });
 
-  it("scrolls inside the dialog on short screens", async () => {
+  it("scrolls only the body on short screens, keeping the title and X in place", async () => {
     await open();
-    expect(screen.getByRole("dialog")).toHaveClass("overflow-y-auto", "max-h-[calc(100dvh-2rem)]");
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveClass("flex", "flex-col", "overflow-hidden", "max-h-[calc(100dvh-2rem)]");
+    const body = screen.getByRole("link").closest(".overflow-y-auto")!;
+    expect(body).not.toBe(dialog);
+    expect(body).toHaveClass("min-h-0", "px-6", "pb-6");
+    expect(body).toContainElement(screen.getByRole("img"));
+    expect(body).not.toContainElement(screen.getByRole("button", { name: "Close" }));
+    expect(body).not.toContainElement(screen.getByText("Connect Telegram", { selector: "h2" }));
+  });
+
+  it("stops describing a lifetime once the code has expired", async () => {
+    await open();
+    await tick(30 * MINUTE);
+    expect(screen.getByRole("dialog")).toHaveAccessibleDescription("Get a new code to connect.");
+    expect(screen.queryByText(/works once/i)).not.toBeInTheDocument();
+    expect(screen.getAllByText(EXPIRED)).toHaveLength(1);
+    await press("Get a new code");
+    expect(screen.getByRole("dialog")).toHaveAccessibleDescription(
+      "This code works once, for 30 minutes.",
+    );
+  });
+
+  it("forgets a failed renewal once connected, so a later code is clean", async () => {
+    const onConnect = vi
+      .fn()
+      .mockResolvedValueOnce(first)
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValue(second);
+    const { rerender } = await open({ onConnect });
+    await tick(30 * MINUTE);
+    await press("Get a new code");
+    expect(screen.getByRole("alert")).toHaveTextContent(FAILED);
+    rerender(<VendorTelegramSection connected onDisconnect={vi.fn()} />);
+    await tick(10);
+    rerender(<VendorTelegramSection connected={false} onConnect={onConnect} />);
+    await press("Connect Telegram");
+    expect(screen.getByRole("link", { name: "Open Telegram" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("keeps focus in an outside field when the connection arrives after a close", async () => {
+    vi.useFakeTimers();
+    const onConnect = vi.fn().mockResolvedValue(first);
+    const Page = ({ connected }: { connected: boolean }) => (
+      <>
+        <input aria-label="Shop name" />
+        {connected ? (
+          <VendorTelegramSection connected onDisconnect={vi.fn()} />
+        ) : (
+          <VendorTelegramSection connected={false} onConnect={onConnect} />
+        )}
+      </>
+    );
+    const { rerender } = render(<Page connected={false} />);
+    await press("Connect Telegram");
+    await escape();
+    screen.getByRole("textbox", { name: "Shop name" }).focus();
+    rerender(<Page connected />);
+    await tick(10);
+    expect(screen.getByRole("textbox", { name: "Shop name" })).toHaveFocus();
+  });
+
+  async function closeDuringCheck(extra: { onError?: (error: unknown) => void } = {}) {
+    const running = deferred<void>();
+    const onCheckConnection = vi.fn<() => Promise<void>>().mockReturnValueOnce(running.promise);
+    onCheckConnection.mockRejectedValue(new Error("offline"));
+    const view = await open({ onCheckConnection, ...extra });
+    await press("Check connection");
+    await escape();
+    expect(onCheckConnection).toHaveBeenCalledTimes(1);
+    return { ...view, running, onCheckConnection };
+  }
+
+  it("runs the close-time check once, silently, after the one in flight settles", async () => {
+    const onError = vi.fn();
+    const { running, onCheckConnection } = await closeDuringCheck({ onError });
+    await act(async () => running.resolve());
+    await tick(10);
+    expect(onCheckConnection).toHaveBeenCalledTimes(2);
+    expect(onError).not.toHaveBeenCalled();
+    await press("Connect Telegram");
+    expect(screen.queryByText(/not connected/i)).not.toBeInTheDocument();
+    expect(onCheckConnection).toHaveBeenCalledTimes(2);
+  });
+
+  it("runs the close-time check after a pending transition finishes", async () => {
+    const onCheckConnection = vi.fn();
+    const onConnect = vi.fn().mockResolvedValue(first);
+    const { rerender } = await open({ onCheckConnection, onConnect, checking: true });
+    await escape();
+    expect(onCheckConnection).not.toHaveBeenCalled();
+    rerender(
+      <VendorTelegramSection
+        connected={false}
+        onConnect={onConnect}
+        onCheckConnection={onCheckConnection}
+        checking={false}
+      />,
+    );
+    await tick(10);
+    expect(onCheckConnection).toHaveBeenCalledTimes(1);
+  });
+
+  it("drops the owed check once connected", async () => {
+    const { running, onCheckConnection, rerender } = await closeDuringCheck();
+    rerender(<VendorTelegramSection connected onDisconnect={vi.fn()} />);
+    await act(async () => running.resolve());
+    await tick(10);
+    rerender(
+      <VendorTelegramSection
+        connected={false}
+        onConnect={vi.fn()}
+        onCheckConnection={onCheckConnection}
+      />,
+    );
+    await tick(10);
+    expect(onCheckConnection).toHaveBeenCalledTimes(1);
+  });
+
+  it("drops the owed check after unmount", async () => {
+    const { running, onCheckConnection, unmount } = await closeDuringCheck();
+    unmount();
+    await act(async () => running.resolve());
+    await tick(10);
+    expect(onCheckConnection).toHaveBeenCalledTimes(1);
   });
 
   it("drops the code once its lifetime has passed since it arrived", async () => {

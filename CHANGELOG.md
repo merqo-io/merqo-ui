@@ -8,7 +8,7 @@
 
 ### Changed
 
-- `VendorTelegramSection` shows the QR step in a pop-up dialog instead of a panel inside the card, and keeps the "Connect Telegram" button on the card. With `onCheckConnection`, the connection is also checked on return to the page while the dialog is open, and once when it is closed. stockkit and merqo get the new look when they move their pin, with no code change.
+- `VendorTelegramSection` shows the QR step in a pop-up dialog instead of a panel inside the card, and keeps the "Connect Telegram" button on the card. With `onCheckConnection`, the connection is also checked on return to the page while the dialog is open, and once when it is closed. The title and close button stay in place while the rest of the dialog scrolls, and focus moves to the card heading on connecting only if it has not moved elsewhere on the page. stockkit and merqo get the new look when they move their pin, with no code change.
 
 ## [0.89.0] - 2026-12-30
 

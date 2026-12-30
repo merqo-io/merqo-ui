@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.90.0] - 2026-12-30
+
 ### Added
 
 - `VendorTelegramSection` takes `linkLifetimeMinutes` (default 30). An expired code is removed and "Get a new code" mints another in place.

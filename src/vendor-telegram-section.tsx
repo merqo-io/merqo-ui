@@ -9,11 +9,24 @@ import { StatusBadge } from "./status-badge";
 import { isTelegramLink } from "./telegram-link";
 import { useAsyncAction } from "./use-async-action";
 import { Button } from "./ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "./ui/dialog";
 import { Spinner } from "./ui/spinner";
 
 interface TelegramLink {
   deepLink: string;
   qrSvgMarkup: string;
+}
+
+/** A minted link with the lifetime it was minted under. */
+interface ConnectCode extends TelegramLink {
+  minutes: number;
+  expiresAt: number;
 }
 
 interface VendorTelegramSectionCommon {
@@ -38,6 +51,8 @@ export type VendorTelegramSectionProps = VendorTelegramSectionCommon &
         connected: false;
         /** Mints a fresh connect token on demand, never on page load. */
         onConnect: () => Promise<TelegramLink>;
+        /** How long a minted link stays valid, counted from when it arrives. Default 30. */
+        linkLifetimeMinutes?: number;
       }
     | { connected: "unknown" }
   );
@@ -99,7 +114,8 @@ function PendingButton({
   pending: boolean;
   pendingLabel: string;
   label: string;
-  variant?: "default" | "outline";
+  variant?: "default" | "outline" | "secondary";
+  className?: string;
   onClick: () => void;
 }) {
   return (
@@ -110,131 +126,341 @@ function PendingButton({
   );
 }
 
-function LinkPanel({
-  panelRef,
-  link,
-  canCheck,
-  checkButton,
-  notConnected,
-}: {
-  panelRef: React.Ref<HTMLDivElement>;
-  link: TelegramLink;
-  canCheck: boolean;
-  checkButton: React.ReactNode;
-  notConnected: boolean;
-}) {
+function ConnectSteps({ code, canCheck }: { code: ConnectCode; canCheck: boolean }) {
   return (
-    <div
-      ref={panelRef}
-      tabIndex={-1}
-      role="group"
-      aria-label="Connect with Telegram"
-      className="flex flex-col items-center gap-4 rounded-lg border bg-muted/40 p-4 outline-none @md:flex-row"
-    >
+    <>
       {/* Literal white on purpose: a QR code needs a light quiet zone to scan, including in dark mode. */}
       <div className="shrink-0 rounded-lg border bg-white p-2">
         {/* An <img> never executes script or handlers inside SVG, unlike injected markup. */}
         <img
-          src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(link.qrSvgMarkup)}`}
+          src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(code.qrSvgMarkup)}`}
           alt="Telegram connect QR code"
           className="aspect-square size-36"
         />
       </div>
-      <div className="flex w-full min-w-0 flex-col gap-3">
-        <ol className="list-decimal space-y-1 pl-5 text-sm">
-          <li>Scan the code with your phone, or open Telegram on this device.</li>
-          <li>Press Start in Telegram.</li>
-          <li>
-            {canCheck
-              ? "Come back here and check the connection."
-              : "Come back and reload this page to see the connection."}
-          </li>
-        </ol>
-        <div className="flex flex-wrap gap-2">
-          <Button asChild>
-            <a href={link.deepLink} target="_blank" rel="noreferrer">
-              Open Telegram
-            </a>
-          </Button>
-          {checkButton}
-        </div>
-        {/* Mounted before its text so screen readers announce it. */}
-        {canCheck ? (
-          <p role="status" className="text-sm text-muted-foreground empty:sr-only">
-            {notConnected ? "Not connected yet. Press Start in Telegram, then check again." : null}
-          </p>
-        ) : null}
-      </div>
+      <ol className="list-decimal space-y-1 pl-5 text-sm">
+        <li>Scan the code with your phone, or open Telegram on this device.</li>
+        <li>Press Start in Telegram.</li>
+        <li>
+          {canCheck
+            ? "Come back here and check the connection."
+            : "Come back and reload this page to see the connection."}
+        </li>
+      </ol>
+    </>
+  );
+}
+
+type Connection = ReturnType<typeof useTelegramConnection>;
+
+function ConnectActions({
+  code,
+  state,
+  canCheck,
+}: {
+  code: ConnectCode;
+  state: Connection;
+  canCheck: boolean;
+}) {
+  const checkButton = canCheck ? (
+    <PendingButton
+      variant={state.expired ? "secondary" : "outline"}
+      pending={state.checking}
+      pendingLabel="Checking…"
+      label="Check connection"
+      onClick={state.check}
+    />
+  ) : null;
+
+  return (
+    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-center">
+      {state.expired ? (
+        <PendingButton
+          data-renew=""
+          pending={state.renewing}
+          pendingLabel="Getting a new code…"
+          label="Get a new code"
+          onClick={state.renew}
+        />
+      ) : (
+        <Button asChild>
+          <a href={code.deepLink} target="_blank" rel="noreferrer">
+            Open Telegram
+          </a>
+        </Button>
+      )}
+      {checkButton}
     </div>
   );
 }
 
+function dialogDescription({ minutes }: ConnectCode, expired: boolean) {
+  if (expired) return "Get a new code to connect.";
+  return `This code works once, for ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;
+}
+
+// An expired code must not be offered for Start again.
+function notConnectedText(expired: boolean) {
+  return expired
+    ? "Not connected yet. Get a new code to try again."
+    : "Not connected yet. Press Start in Telegram, then check again.";
+}
+
+function ConnectDialog({
+  state,
+  canCheck,
+  onCloseFocus,
+}: {
+  state: Connection;
+  canCheck: boolean;
+  onCloseFocus: () => void;
+}) {
+  const contentRef = React.useRef<HTMLDivElement>(null);
+  const { code, expired, renewing } = state;
+
+  // Expiry and renewal remove or disable the focused control, which would drop focus to the page.
+  React.useEffect(() => {
+    const content = contentRef.current;
+    if (!content) return;
+    const active = document.activeElement;
+    const renew = expired && !renewing ? content.querySelector<HTMLElement>("[data-renew]") : null;
+    if (active === document.body) (renew ?? content).focus();
+    else if (active === content) renew?.focus();
+  }, [code, expired, renewing]);
+
+  return (
+    <Dialog
+      open={state.open}
+      onOpenChange={(next) => {
+        if (!next) state.close();
+      }}
+    >
+      {code ? (
+        <DialogContent
+          ref={contentRef}
+          data-telegram-dialog=""
+          className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden"
+          // Vendors switch apps midway, and toasts sit outside the dialog.
+          onInteractOutside={(event) => event.preventDefault()}
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            contentRef.current?.focus();
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            onCloseFocus();
+          }}
+        >
+          <DialogHeader className="px-6 sm:text-center">
+            <DialogTitle>Connect Telegram</DialogTitle>
+            <DialogDescription>
+              {dialogDescription(code, expired)}
+            </DialogDescription>
+          </DialogHeader>
+          {/* Only this scrolls, so the title and X stay put; the padding leaves room for focus rings. */}
+          <div className="relative -mx-6 -mt-1 -mb-6 flex min-h-0 flex-col gap-4 overflow-y-auto px-6 pt-1 pb-6">
+            {/* Mounted before its text so screen readers announce it. */}
+            <p role="status" className="text-center text-sm font-medium empty:sr-only">
+              {expired ? "This code has expired." : null}
+            </p>
+            {expired ? null : (
+              <div className="flex flex-col items-center gap-4 sm:flex-row">
+                <ConnectSteps code={code} canCheck={canCheck} />
+              </div>
+            )}
+            {state.renewFailed ? (
+              <p role="alert" className="text-center text-sm text-destructive">
+                Could not get a new code. Try again.
+              </p>
+            ) : null}
+            <ConnectActions code={code} state={state} canCheck={canCheck} />
+            {canCheck ? (
+              <p role="status" className="text-center text-sm text-muted-foreground empty:sr-only">
+                {state.notConnected ? notConnectedText(expired) : null}
+              </p>
+            ) : null}
+          </div>
+        </DialogContent>
+      ) : null}
+    </Dialog>
+  );
+}
+
 function useTelegramConnection(props: VendorTelegramSectionProps) {
-  const [link, setLink] = React.useState<TelegramLink | null>(null);
+  const [code, setCode] = React.useState<ConnectCode | null>(null);
+  const [open, setOpen] = React.useState(false);
+  const [expired, setExpired] = React.useState(false);
   const [checked, setChecked] = React.useState(false);
+  const [renewFailed, setRenewFailed] = React.useState(false);
+  // Bumped whenever the dialog is dismissed, so late results are dropped.
+  const session = React.useRef(0);
+  const checkInFlight = React.useRef(false);
+  // A check already running at close began before Start may have been pressed.
+  const closeCheckOwed = React.useRef(false);
+  // "unknown" carries no `onConnect`, but an open dialog can still need a new code.
+  const mintRef = React.useRef<{ run: () => Promise<TelegramLink>; minutes: number } | null>(null);
 
   // A connection makes the link spent. "unknown" keeps it for a retry.
-  if (props.connected === true && (link || checked)) {
-    setLink(null);
+  if (props.connected === true && (open || checked || renewFailed)) {
+    setOpen(false);
     setChecked(false);
+    setRenewFailed(false);
   }
+
+  React.useEffect(() => {
+    if (props.connected !== true) return;
+    session.current += 1;
+    closeCheckOwed.current = false;
+  }, [props.connected]);
+  React.useEffect(
+    () => () => {
+      session.current += 1;
+    },
+    [],
+  );
 
   const report = (err: unknown) => {
     if (!isRedirectError(err)) props.onError?.(err);
   };
 
-  const connectAction = useAsyncAction(async () => {
-    if (props.connected !== false) return;
-    const minted = await props.onConnect();
-    if (!isTelegramLink(minted.deepLink)) {
-      throw new Error("Unexpected Telegram link");
+  const mint = async () => {
+    if (props.connected === false) {
+      mintRef.current = { run: props.onConnect, minutes: props.linkLifetimeMinutes ?? 30 };
     }
-    setLink(minted);
-    setChecked(false);
+    if (!mintRef.current) return;
+    const { run, minutes } = mintRef.current;
+    const started = session.current;
+    try {
+      const minted = await run();
+      if (!isTelegramLink(minted.deepLink)) {
+        throw new Error("Unexpected Telegram link");
+      }
+      if (started !== session.current) return;
+      setCode({ ...minted, minutes, expiresAt: Date.now() + minutes * 60_000 });
+      setOpen(true);
+      setExpired(false);
+      setChecked(false);
+      setRenewFailed(false);
+    } catch (err) {
+      if (started !== session.current) return;
+      throw err;
+    }
+  };
+  const connectAction = useAsyncAction(mint);
+  const renewAction = useAsyncAction(async () => {
+    const started = session.current;
+    setRenewFailed(false);
+    try {
+      await mint();
+    } catch (err) {
+      if (started === session.current && !isRedirectError(err)) setRenewFailed(true);
+      throw err;
+    }
   });
 
-  const checkAction = useAsyncAction(async () => {
-    setChecked(false);
-    await props.onCheckConnection?.();
-    setChecked(true);
+  const checkAction = useAsyncAction(async (silent: boolean) => {
+    const started = session.current;
+    if (!silent) setChecked(false);
+    try {
+      await props.onCheckConnection?.();
+      if (!silent && started === session.current) setChecked(true);
+    } catch (err) {
+      if (!silent && started === session.current) throw err;
+    } finally {
+      checkInFlight.current = false;
+    }
   });
   const checking = checkAction.pending || Boolean(props.checking);
+  const runCheck = (silent: boolean) => {
+    if (!props.onCheckConnection || checkInFlight.current || props.checking) return;
+    checkInFlight.current = true;
+    closeCheckOwed.current = false;
+    void checkAction.run(silent).catch(report);
+  };
+
+  React.useEffect(() => {
+    if (closeCheckOwed.current && !checking) runCheck(true);
+  });
+
+  React.useEffect(() => {
+    if (!open || !code) return;
+    const timer = setTimeout(() => setExpired(true), code.expiresAt - Date.now());
+    return () => clearTimeout(timer);
+  }, [open, code]);
+
+  // Background tabs throttle or suspend timers, so the clock is read again on return.
+  React.useEffect(() => {
+    if (!open || !code) return;
+    const onReturn = () => {
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() >= code.expiresAt) setExpired(true);
+      runCheck(false);
+    };
+    document.addEventListener("visibilitychange", onReturn);
+    return () => document.removeEventListener("visibilitychange", onReturn);
+  });
 
   return {
-    link,
+    code,
+    open,
+    expired,
+    renewFailed,
     report,
     connecting: connectAction.pending,
     connect: () => void connectAction.run().catch(report),
+    renewing: renewAction.pending,
+    renew: () => void renewAction.run().catch(report),
+    close: () => {
+      session.current += 1;
+      setOpen(false);
+      setChecked(false);
+      setRenewFailed(false);
+      // Start may have been pressed just before closing.
+      closeCheckOwed.current = true;
+      runCheck(true);
+    },
     checking,
-    check: () => void checkAction.run().catch(report),
-    notConnected: checked && !checking,
+    check: () => runCheck(false),
+    notConnected: props.connected === false && checked && !checking,
   };
 }
 
-// The focused button unmounts when the panel opens or closes, which would drop focus to the page.
-function useCardFocus(connected: boolean | "unknown", link: TelegramLink | null) {
+// The Connect button and the dialog both unmount once connected, which would drop focus to the page.
+function useCardFocus(connected: boolean | "unknown", open: boolean) {
+  const cardRef = React.useRef<HTMLDivElement>(null);
   const headingRef = React.useRef<HTMLHeadingElement>(null);
-  const panelRef = React.useRef<HTMLDivElement>(null);
-  const panelOpened = React.useRef(false);
+  const dialogOpened = React.useRef(false);
 
   React.useEffect(() => {
-    if (!link || !panelRef.current) return;
-    panelRef.current.focus();
-    panelOpened.current = true;
-  }, [link]);
+    if (open) dialogOpened.current = true;
+  }, [open]);
 
   React.useEffect(() => {
-    if (connected !== true || !panelOpened.current) return;
-    panelOpened.current = false;
-    headingRef.current?.focus();
+    if (connected !== true || !dialogOpened.current) return;
+    dialogOpened.current = false;
+    // The vendor may have moved on to a field elsewhere on the page.
+    const active = document.activeElement;
+    const ours =
+      active === document.body ||
+      cardRef.current?.contains(active) ||
+      active?.closest("[data-telegram-dialog]");
+    if (ours) headingRef.current?.focus();
   }, [connected]);
 
-  return { headingRef, panelRef };
+  const restoreFocus = () => {
+    const connect =
+      connected === true
+        ? null
+        : cardRef.current?.querySelector<HTMLElement>("[data-connect]");
+    (connect ?? headingRef.current)?.focus();
+  };
+
+  return { cardRef, headingRef, restoreFocus };
 }
 
 function headerAction(
   props: VendorTelegramSectionProps,
-  state: ReturnType<typeof useTelegramConnection>,
+  state: Connection,
   checkButton: (label: string) => React.ReactNode,
 ): React.ReactNode {
   if (props.connected === true) {
@@ -247,9 +473,9 @@ function headerAction(
     );
   }
   if (props.connected === "unknown") return checkButton("Check again");
-  if (state.link) return null;
   return (
     <PendingButton
+      data-connect=""
       pending={state.connecting}
       pendingLabel="Connecting…"
       label="Connect Telegram"
@@ -264,7 +490,7 @@ function headerAction(
  */
 export function VendorTelegramSection(props: VendorTelegramSectionProps) {
   const state = useTelegramConnection(props);
-  const { headingRef, panelRef } = useCardFocus(props.connected, state.link);
+  const { cardRef, headingRef, restoreFocus } = useCardFocus(props.connected, state.open);
   const canCheck = Boolean(props.onCheckConnection);
   const checkButton = (label: string) =>
     canCheck ? (
@@ -279,7 +505,7 @@ export function VendorTelegramSection(props: VendorTelegramSectionProps) {
   const action = headerAction(props, state, checkButton);
 
   const content = (
-    <div className="@container flex flex-col gap-4">
+    <div ref={cardRef} className="@container flex flex-col gap-4">
       <div className="flex flex-col items-start gap-3 @md:flex-row @md:items-center @md:justify-between">
         <header className="flex min-w-0 flex-col gap-1">
           <h3 ref={headingRef} tabIndex={-1} className={`${BLOCK_TITLE} outline-none`}>
@@ -295,19 +521,11 @@ export function VendorTelegramSection(props: VendorTelegramSectionProps) {
         {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
       </div>
 
-      {props.connected === false && state.link ? (
-        <LinkPanel
-          panelRef={panelRef}
-          link={state.link}
-          canCheck={canCheck}
-          checkButton={checkButton("Check connection")}
-          notConnected={state.notConnected}
-        />
-      ) : null}
-
       {React.Children.toArray(props.children).length > 0 ? (
         <div className="flex flex-col gap-4 border-t pt-4">{props.children}</div>
       ) : null}
+
+      <ConnectDialog state={state} canCheck={canCheck} onCloseFocus={restoreFocus} />
     </div>
   );
 

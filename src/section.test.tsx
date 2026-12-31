@@ -353,3 +353,36 @@ describe("Section headingRef", () => {
     expect(heading.className).toBe(BLOCK_TITLE);
   });
 });
+
+describe("Section headerAside", () => {
+  it("sits at the right of the header's title row, with a tooltip and a wrapper", () => {
+    render(
+      <Section
+        title="Alerts"
+        tooltip="Help"
+        headerAside={<span>Aside</span>}
+        wrapper={(content) => <div data-testid="shell">{content}</div>}
+      >
+        <p>body</p>
+      </Section>,
+    );
+    const header = screen.getByRole("heading", { name: "Alerts" }).closest("header")!;
+    const slot = screen.getByText("Aside").parentElement!;
+    expect(header).toContainElement(slot);
+    expect(slot).toHaveClass("ml-auto", "shrink-0");
+    expect(slot.parentElement).toHaveClass("items-center");
+    expect(slot.previousElementSibling).toHaveClass("min-w-0");
+    expect(screen.getByTestId("shell")).toContainElement(slot);
+  });
+
+  it("changes nothing in the header when omitted", () => {
+    const { container } = render(
+      <Section icon={<Info />} title="Alerts">
+        <p>body</p>
+      </Section>,
+    );
+    const row = container.querySelector("header > div")!;
+    expect(row.children).toHaveLength(2);
+    expect(row.lastElementChild!.className).toBe("flex flex-col");
+  });
+});

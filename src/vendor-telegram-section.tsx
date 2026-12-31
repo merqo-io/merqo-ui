@@ -36,6 +36,7 @@ interface VendorTelegramSectionCommon {
   onError?: (error: unknown) => void;
   /** Replaces the disconnect dialog's sentence about what stops. */
   disconnectConsequence?: string;
+  /** Replaces the default sentence under the title; `""` shows none. */
   description?: string;
   /** Re-reads the connection, for example with `router.refresh()`. */
   onCheckConnection?: () => void | Promise<void>;
@@ -45,6 +46,8 @@ interface VendorTelegramSectionCommon {
   children?: React.ReactNode;
   /** The app's own buttons beside Disconnect; shown only while connected. */
   actions?: React.ReactNode;
+  /** A short line at the left of the footer, e.g. the last alert; shown only while connected. */
+  note?: React.ReactNode;
 }
 
 export type VendorTelegramSectionProps = VendorTelegramSectionCommon &
@@ -66,6 +69,16 @@ const CONNECTED_STATUS = {
     className: "border-success/40 bg-success/12 text-foreground",
   },
 };
+
+// Plain destructive text falls under 4.5:1 in some kit themes, so it leans toward the foreground.
+const DISCONNECT_CLASS = [
+  "border-destructive/50 bg-transparent dark:border-destructive/50 dark:bg-transparent",
+  "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_30%)]",
+  "hover:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_30%)]",
+  "hover:bg-destructive/5 dark:hover:bg-destructive/5",
+  "active:bg-destructive/10 dark:active:bg-destructive/10",
+  "focus-visible:border-destructive focus-visible:ring-destructive/30",
+].join(" ");
 
 function PendingSpinner() {
   return <Spinner role={undefined} aria-label={undefined} aria-hidden="true" />;
@@ -97,7 +110,7 @@ function DisconnectAction({
         }
       }}
       trigger={
-        <Button type="button" variant="ghost" className="text-muted-foreground">
+        <Button type="button" variant="outline" className={DISCONNECT_CLASS}>
           Disconnect
         </Button>
       }
@@ -496,10 +509,12 @@ function connectionButtons(
   );
 }
 
-function connectionStatus(connected: boolean | "unknown"): React.ReactNode {
-  if (connected === true) return <StatusBadge status="connected" config={CONNECTED_STATUS} />;
+function footerText({ connected, note }: VendorTelegramSectionProps): React.ReactNode {
   if (connected === "unknown") {
     return <p className="text-sm">Could not check whether Telegram is connected.</p>;
+  }
+  if (connected && note) {
+    return <div className="min-w-0 text-sm text-muted-foreground">{note}</div>;
   }
   return null;
 }
@@ -518,6 +533,11 @@ export function VendorTelegramSection(props: VendorTelegramSectionProps) {
       eyebrow="Just for you"
       title="Telegram alerts"
       headingRef={headingRef}
+      headerAside={
+        props.connected === true ? (
+          <StatusBadge status="connected" config={CONNECTED_STATUS} />
+        ) : null
+      }
       description={
         props.description ?? "Get a Telegram message whenever there's new activity for your shop."
       }
@@ -525,10 +545,14 @@ export function VendorTelegramSection(props: VendorTelegramSectionProps) {
     >
       <div ref={cardRef} className="flex flex-col gap-4">
         {props.children}
-        <div className="flex flex-wrap items-center gap-3">
-          {connectionStatus(props.connected)}
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-            {connectionButtons(props, state)}
+        {/* Sized by the card, not the viewport: the card can be narrow on a wide screen. */}
+        <div className="@container border-t pt-4">
+          <div className="flex flex-wrap items-center gap-3">
+            {footerText(props)}
+            {/* Equal shares on a narrow card; a label too long for its share takes its own line. */}
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-2 empty:hidden @max-[22rem]:w-full @max-[22rem]:[&>*]:flex-1">
+              {connectionButtons(props, state)}
+            </div>
           </div>
         </div>
         <ConnectDialog

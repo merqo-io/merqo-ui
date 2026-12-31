@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.91.0"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.92.0"
 }
 ```
 
@@ -222,7 +222,9 @@ works locally.
   component reference), optional `eyebrow?: string`, title, optional
   `headingRef?: Ref<HTMLHeadingElement>` (points at the title and makes it
   focusable from code, with no visible outline), optional
-  `description?: string`, optional `tooltip?: ReactNode` (rich content, not
+  `description?: string`, optional `headerAside?: ReactNode` (sits at the far
+  right of the header, centred on the title block, e.g. a status badge),
+  optional `tooltip?: ReactNode` (rich content, not
   just a string), shown behind an info icon beside the title that opens on
   hover, keyboard focus and tap. Kit-specific skins (e.g. a paper texture) layer on top via
   `className`, not baked into the component. Optional `wrapper?: (content:
@@ -514,9 +516,15 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   still exported directly for that single-tour case.
 - `VendorTelegramSection` — the vendor's Telegram alerts connection as one
   card with the same header as a `Section` (a send icon, "Just for you",
-  "Telegram alerts" and the description), then your `children`, then the
-  connection row: the status on the left and the buttons on the right, wrapping
-  on narrow cards. `connected: false` renders "Connect Telegram", which calls
+  "Telegram alerts" and the description; a "Connected" badge sits at the right
+  of the header), then your `children`, then a divider and the footer: a muted
+  note on the left and the buttons on the right. On a card too narrow for that
+  (a container query, so the card's width and not the screen's), the note sits
+  on its own line and the buttons fill the width in equal shares; a label too
+  long for its share takes a full line. Disconnect is outlined in the
+  destructive colour.
+  `description?` replaces the default sentence; pass `""` for none when your
+  `children` already say it. `connected: false` renders "Connect Telegram", which calls
   `onConnect` (mints a fresh deep-link token on demand, never on page load) and,
   once the link arrives, opens a "Connect Telegram" dialog with the QR code (an
   `<img>` data URI, never injected markup), short steps and an "Open Telegram"
@@ -532,16 +540,16 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   dialog open, and once, silently, when they close it. If it returns before the
   new state arrives (`router.refresh()`), wrap it in a transition and pass its
   pending state as `checking`. The dialog closes itself once `connected` is
-  `true`. `connected: true` shows a "Connected" badge, your `actions?` (for
-  example a "Send a test message" button, rendered only while connected) and a
+  `true`. `connected: true` shows the badge, your `note?` (a short line such as
+  when the last alert went out), your `actions?` (for example a "Send a test
+  message" button; use a default-size outline `Button` to match) and an outline
   "Disconnect" button that opens a destructive `ConfirmDialog` ("Customers stop
   getting order updates on Telegram. You can connect again later.", or your
   `disconnectConsequence`) and calls `onDisconnect` only on confirm; if it
   throws, the dialog stays open showing the error. `connected: "unknown"` says
   the state could not be checked and offers only "Check again" (with
-  `onCheckConnection`). `description?` replaces the default text, and
-  `children` (the app's own alert settings) sit in the same card above the
-  connection row. `onError?` and `sectionWrapper?` (replaces the card shell) are
+  `onCheckConnection`). `children` (the app's own alert settings) sit in the
+  same card above the footer. `onError?` and `sectionWrapper?` (replaces the card shell) are
   optional. It is vendor-scoped and standing, unlike the customer-facing,
   single-use `CustomerTelegramConnect`.
 - `fetchPlanCatalog(baseUrl, init?)` (since v0.39.0) — fetches merqo's public

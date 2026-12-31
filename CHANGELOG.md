@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.91.0] - 2026-12-31
+
 ### Added
 
 - `VendorTelegramSection` takes `actions`, the app's own buttons beside Disconnect, shown only while connected.

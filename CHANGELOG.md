@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- `VendorTelegramSection` takes `note`, a short muted line at the left of the footer, shown only while connected.
+- `Section` takes `headerAside`, which sits at the far right of the header.
+
+### Changed
+
+- `VendorTelegramSection` is tidier: the "Connected" badge is at the right of the header, a divider separates a footer with the note on the left and the buttons on the right, and Disconnect is an outline button instead of a ghost one. `description=""` shows no sentence under the title. Every kit that shows the card gets the new look when it moves its pin, with no code change.
+
 ## [0.91.0] - 2026-12-31
 
 ### Added

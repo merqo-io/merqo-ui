@@ -16,6 +16,8 @@ export interface SectionProps {
   headingRef?: React.Ref<HTMLHeadingElement>;
   description?: string;
   tooltip?: React.ReactNode;
+  /** Sits at the far right of the header, e.g. a status badge. */
+  headerAside?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
   /**
@@ -42,6 +44,7 @@ export function Section({
   headingRef,
   description,
   tooltip,
+  headerAside,
   className,
   wrapper,
   surface = "default",
@@ -60,7 +63,8 @@ export function Section({
               {icon}
             </span>
           ) : null}
-          <div className="flex flex-col">
+          {/* A title beside an aside must be able to shrink and wrap on a narrow card. */}
+          <div className={cn("flex flex-col", headerAside && "min-w-0")}>
             {eyebrow ? (
               <span className={EYEBROW}>
                 {eyebrow}
@@ -79,6 +83,7 @@ export function Section({
               ) : null}
             </div>
           </div>
+          {headerAside ? <div className="ml-auto flex shrink-0">{headerAside}</div> : null}
         </div>
         {description ? (
           <p className="text-muted-foreground text-sm">{description}</p>

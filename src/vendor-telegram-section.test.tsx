@@ -533,14 +533,15 @@ describe("VendorTelegramSection connection states", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("separates the kit's settings by spacing only", () => {
+  it("separates the kit's settings from the footer with one divider", () => {
     const { container } = render(
       <VendorTelegramSection connected="unknown">
         <p>Own settings</p>
       </VendorTelegramSection>,
     );
-    expect(screen.getByText("Own settings")).toBeInTheDocument();
-    expect(container.querySelector(".border-t")).toBeNull();
+    const dividers = container.querySelectorAll(".border-t");
+    expect(dividers).toHaveLength(1);
+    expect(dividers[0]).not.toContainElement(screen.getByText("Own settings"));
   });
 
   it("takes a description override and a section wrapper", () => {
@@ -972,5 +973,73 @@ describe("VendorTelegramSection connect dialog", () => {
     await press("Get a new code");
     expect(props.onConnect).toHaveBeenCalledTimes(2);
     expect(screen.getByRole("link", { name: "Open Telegram" })).toHaveAttribute("href", second.deepLink);
+  });
+});
+
+describe("VendorTelegramSection card layout", () => {
+  const header = () =>
+    screen.getByRole("heading", { name: "Telegram alerts" }).closest("header")!;
+  const footerOf = (name: string) =>
+    screen.getByRole("button", { name }).closest<HTMLElement>(".border-t")!;
+
+  it("connected: the badge is in the header, not the footer", () => {
+    render(<VendorTelegramSection connected onDisconnect={vi.fn()} />);
+    expect(within(header()).getByText("Connected")).toBeInTheDocument();
+    expect(within(footerOf("Disconnect")).queryByText("Connected")).toBeNull();
+  });
+
+  it("shows no badge when not connected or unknown", () => {
+    const { rerender } = render(
+      <VendorTelegramSection connected={false} onConnect={vi.fn()} />,
+    );
+    expect(screen.queryByText("Connected")).toBeNull();
+    expect(footerOf("Connect Telegram")).not.toBeNull();
+    rerender(<VendorTelegramSection connected="unknown" onCheckConnection={vi.fn()} />);
+    expect(screen.queryByText("Connected")).toBeNull();
+    expect(
+      within(footerOf("Check again")).getByText(/could not check/i),
+    ).toBeInTheDocument();
+  });
+
+  it("connected: Disconnect is an outline button at the default size", () => {
+    render(<VendorTelegramSection connected onDisconnect={vi.fn()} />);
+    const button = screen.getByRole("button", { name: "Disconnect" });
+    expect(button).toHaveAttribute("data-variant", "outline");
+    expect(button).toHaveAttribute("data-size", "default");
+    expect(button).not.toHaveClass("text-muted-foreground");
+  });
+
+  it("shows the note in the footer only while connected", () => {
+    const note = "Last alert 30 Dec, 12:50 pm";
+    const { rerender } = render(
+      <VendorTelegramSection connected onDisconnect={vi.fn()} note={note} />,
+    );
+    expect(within(footerOf("Disconnect")).getByText(note)).toHaveClass("text-muted-foreground");
+    rerender(<VendorTelegramSection connected={false} onConnect={vi.fn()} note={note} />);
+    expect(screen.queryByText(note)).toBeNull();
+    rerender(<VendorTelegramSection connected="unknown" note={note} />);
+    expect(screen.queryByText(note)).toBeNull();
+  });
+
+  it("renders no description paragraph for an empty description", () => {
+    render(<VendorTelegramSection connected={false} onConnect={vi.fn()} description="" />);
+    expect(header().querySelector("p")).toBeNull();
+  });
+
+  it("touch: Cancel keeps the connection and confirm disconnects once", async () => {
+    const user = userEvent.setup();
+    const onDisconnect = vi.fn(async () => {});
+    render(<VendorTelegramSection connected onDisconnect={onDisconnect} />);
+    const tap = (target: Element) => user.pointer({ keys: "[TouchA]", target });
+    await tap(screen.getByRole("button", { name: "Disconnect" }));
+    const first = await screen.findByRole("alertdialog", { name: "Disconnect Telegram?" });
+    await tap(within(first).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(onDisconnect).not.toHaveBeenCalled();
+    await tap(screen.getByRole("button", { name: "Disconnect" }));
+    const second = await screen.findByRole("alertdialog");
+    await tap(within(second).getByRole("button", { name: "Disconnect" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(onDisconnect).toHaveBeenCalledTimes(1);
   });
 });

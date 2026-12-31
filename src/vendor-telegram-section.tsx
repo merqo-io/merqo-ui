@@ -36,6 +36,7 @@ interface VendorTelegramSectionCommon {
   onError?: (error: unknown) => void;
   /** Replaces the disconnect dialog's sentence about what stops. */
   disconnectConsequence?: string;
+  /** Replaces the default sentence under the title; `""` shows none. */
   description?: string;
   /** Re-reads the connection, for example with `router.refresh()`. */
   onCheckConnection?: () => void | Promise<void>;
@@ -45,6 +46,8 @@ interface VendorTelegramSectionCommon {
   children?: React.ReactNode;
   /** The app's own buttons beside Disconnect; shown only while connected. */
   actions?: React.ReactNode;
+  /** A short line at the left of the footer, e.g. the last alert; shown only while connected. */
+  note?: React.ReactNode;
 }
 
 export type VendorTelegramSectionProps = VendorTelegramSectionCommon &
@@ -97,7 +100,7 @@ function DisconnectAction({
         }
       }}
       trigger={
-        <Button type="button" variant="ghost" className="text-muted-foreground">
+        <Button type="button" variant="outline">
           Disconnect
         </Button>
       }
@@ -496,10 +499,12 @@ function connectionButtons(
   );
 }
 
-function connectionStatus(connected: boolean | "unknown"): React.ReactNode {
-  if (connected === true) return <StatusBadge status="connected" config={CONNECTED_STATUS} />;
+function footerText({ connected, note }: VendorTelegramSectionProps): React.ReactNode {
   if (connected === "unknown") {
     return <p className="text-sm">Could not check whether Telegram is connected.</p>;
+  }
+  if (connected && note) {
+    return <div className="min-w-0 text-sm text-muted-foreground">{note}</div>;
   }
   return null;
 }
@@ -518,6 +523,11 @@ export function VendorTelegramSection(props: VendorTelegramSectionProps) {
       eyebrow="Just for you"
       title="Telegram alerts"
       headingRef={headingRef}
+      headerAside={
+        props.connected === true ? (
+          <StatusBadge status="connected" config={CONNECTED_STATUS} />
+        ) : null
+      }
       description={
         props.description ?? "Get a Telegram message whenever there's new activity for your shop."
       }
@@ -525,8 +535,8 @@ export function VendorTelegramSection(props: VendorTelegramSectionProps) {
     >
       <div ref={cardRef} className="flex flex-col gap-4">
         {props.children}
-        <div className="flex flex-wrap items-center gap-3">
-          {connectionStatus(props.connected)}
+        <div className="flex flex-wrap items-center gap-3 border-t pt-4">
+          {footerText(props)}
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             {connectionButtons(props, state)}
           </div>

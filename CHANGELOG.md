@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.92.0] - 2026-12-31
+
 ### Added
 
 - `VendorTelegramSection` takes `note`, a short muted line at the left of the footer, shown only while connected.

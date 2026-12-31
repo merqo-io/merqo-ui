@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
+import { Send } from "lucide-react";
 
 import { ConfirmDialog } from "./confirm-dialog";
-import { GROUP, BLOCK_TITLE } from "./recipes";
 import { isRedirectError } from "./redirect-error";
+import { Section } from "./section";
 import { StatusBadge } from "./status-badge";
 import { isTelegramLink } from "./telegram-link";
 import { useAsyncAction } from "./use-async-action";
@@ -40,8 +41,10 @@ interface VendorTelegramSectionCommon {
   onCheckConnection?: () => void | Promise<void>;
   /** A transition's pending state, when `onCheckConnection` returns at once. */
   checking?: boolean;
-  /** The app's own alert settings, shown in the same card below a divider. */
+  /** The app's own alert settings, shown in the same card above the connection row. */
   children?: React.ReactNode;
+  /** The app's own buttons beside Disconnect; shown only while connected. */
+  actions?: React.ReactNode;
 }
 
 export type VendorTelegramSectionProps = VendorTelegramSectionCommon &
@@ -78,30 +81,27 @@ function DisconnectAction({
   consequence?: string;
 }) {
   return (
-    <>
-      <StatusBadge status="connected" config={CONNECTED_STATUS} />
-      <ConfirmDialog
-        variant="destructive"
-        title="Disconnect Telegram?"
-        description="This removes the Telegram connection for your shop."
-        consequence={consequence}
-        confirmLabel="Disconnect"
-        pendingLabel="Disconnecting…"
-        onConfirm={async () => {
-          try {
-            await onDisconnect();
-          } catch (err) {
-            report(err);
-            throw err;
-          }
-        }}
-        trigger={
-          <Button type="button" variant="ghost" className="text-muted-foreground">
-            Disconnect
-          </Button>
+    <ConfirmDialog
+      variant="destructive"
+      title="Disconnect Telegram?"
+      description="This removes the Telegram connection for your shop."
+      consequence={consequence}
+      confirmLabel="Disconnect"
+      pendingLabel="Disconnecting…"
+      onConfirm={async () => {
+        try {
+          await onDisconnect();
+        } catch (err) {
+          report(err);
+          throw err;
         }
-      />
-    </>
+      }}
+      trigger={
+        <Button type="button" variant="ghost" className="text-muted-foreground">
+          Disconnect
+        </Button>
+      }
+    />
   );
 }
 
@@ -458,21 +458,33 @@ function useCardFocus(connected: boolean | "unknown", open: boolean) {
   return { cardRef, headingRef, restoreFocus };
 }
 
-function headerAction(
+function connectionButtons(
   props: VendorTelegramSectionProps,
   state: Connection,
-  checkButton: (label: string) => React.ReactNode,
 ): React.ReactNode {
   if (props.connected === true) {
     return (
-      <DisconnectAction
-        onDisconnect={props.onDisconnect}
-        report={state.report}
-        consequence={props.disconnectConsequence}
-      />
+      <>
+        {props.actions}
+        <DisconnectAction
+          onDisconnect={props.onDisconnect}
+          report={state.report}
+          consequence={props.disconnectConsequence}
+        />
+      </>
     );
   }
-  if (props.connected === "unknown") return checkButton("Check again");
+  if (props.connected === "unknown") {
+    return props.onCheckConnection ? (
+      <PendingButton
+        variant="outline"
+        pending={state.checking}
+        pendingLabel="Checking…"
+        label="Check again"
+        onClick={state.check}
+      />
+    ) : null;
+  }
   return (
     <PendingButton
       data-connect=""
@@ -484,6 +496,14 @@ function headerAction(
   );
 }
 
+function connectionStatus(connected: boolean | "unknown"): React.ReactNode {
+  if (connected === true) return <StatusBadge status="connected" config={CONNECTED_STATUS} />;
+  if (connected === "unknown") {
+    return <p className="text-sm">Could not check whether Telegram is connected.</p>;
+  }
+  return null;
+}
+
 /**
  * The vendor's standing Telegram alerts connection, as one card. Not the
  * customer-facing, single-use `CustomerTelegramConnect`.
@@ -491,45 +511,32 @@ function headerAction(
 export function VendorTelegramSection(props: VendorTelegramSectionProps) {
   const state = useTelegramConnection(props);
   const { cardRef, headingRef, restoreFocus } = useCardFocus(props.connected, state.open);
-  const canCheck = Boolean(props.onCheckConnection);
-  const checkButton = (label: string) =>
-    canCheck ? (
-      <PendingButton
-        variant="outline"
-        pending={state.checking}
-        pendingLabel="Checking…"
-        label={label}
-        onClick={state.check}
-      />
-    ) : null;
-  const action = headerAction(props, state, checkButton);
 
-  const content = (
-    <div ref={cardRef} className="@container flex flex-col gap-4">
-      <div className="flex flex-col items-start gap-3 @md:flex-row @md:items-center @md:justify-between">
-        <header className="flex min-w-0 flex-col gap-1">
-          <h3 ref={headingRef} tabIndex={-1} className={`${BLOCK_TITLE} outline-none`}>
-            Telegram alerts
-          </h3>
-          <p className="text-sm text-muted-foreground">
-            {props.description ?? "Get a Telegram message whenever there's new activity for your shop."}
-          </p>
-          {props.connected === "unknown" ? (
-            <p className="text-sm">Could not check whether Telegram is connected.</p>
-          ) : null}
-        </header>
-        {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
+  return (
+    <Section
+      icon={<Send className="size-5" aria-hidden="true" />}
+      eyebrow="Just for you"
+      title="Telegram alerts"
+      headingRef={headingRef}
+      description={
+        props.description ?? "Get a Telegram message whenever there's new activity for your shop."
+      }
+      wrapper={props.sectionWrapper}
+    >
+      <div ref={cardRef} className="flex flex-col gap-4">
+        {props.children}
+        <div className="flex flex-wrap items-center gap-3">
+          {connectionStatus(props.connected)}
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+            {connectionButtons(props, state)}
+          </div>
+        </div>
+        <ConnectDialog
+          state={state}
+          canCheck={Boolean(props.onCheckConnection)}
+          onCloseFocus={restoreFocus}
+        />
       </div>
-
-      {React.Children.toArray(props.children).length > 0 ? (
-        <div className="flex flex-col gap-4 border-t pt-4">{props.children}</div>
-      ) : null}
-
-      <ConnectDialog state={state} canCheck={canCheck} onCloseFocus={restoreFocus} />
-    </div>
+    </Section>
   );
-
-  if (props.sectionWrapper) return <>{props.sectionWrapper(content)}</>;
-
-  return <section className={`${GROUP} p-6`}>{content}</section>;
 }

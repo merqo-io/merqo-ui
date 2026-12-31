@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.90.0"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.91.0"
 }
 ```
 
@@ -220,6 +220,8 @@ works locally.
 - `Section` — visually-neutral field-group shell. Optional `icon: ReactNode` (an
   already-rendered element, e.g. `<Store className="size-5" />`, not a
   component reference), optional `eyebrow?: string`, title, optional
+  `headingRef?: Ref<HTMLHeadingElement>` (points at the title and makes it
+  focusable from code, with no visible outline), optional
   `description?: string`, optional `tooltip?: ReactNode` (rich content, not
   just a string), shown behind an info icon beside the title that opens on
   hover, keyboard focus and tap. Kit-specific skins (e.g. a paper texture) layer on top via
@@ -511,8 +513,10 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   tour but isn't exercised here. `DashboardTour` itself is unchanged and
   still exported directly for that single-tour case.
 - `VendorTelegramSection` — the vendor's Telegram alerts connection as one
-  card: title and description with the single action beside them (stacked on
-  narrow cards). `connected: false` renders "Connect Telegram", which calls
+  card with the same header as a `Section` (a send icon, "Just for you",
+  "Telegram alerts" and the description), then your `children`, then the
+  connection row: the status on the left and the buttons on the right, wrapping
+  on narrow cards. `connected: false` renders "Connect Telegram", which calls
   `onConnect` (mints a fresh deep-link token on demand, never on page load) and,
   once the link arrives, opens a "Connect Telegram" dialog with the QR code (an
   `<img>` data URI, never injected markup), short steps and an "Open Telegram"
@@ -528,15 +532,16 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   dialog open, and once, silently, when they close it. If it returns before the
   new state arrives (`router.refresh()`), wrap it in a transition and pass its
   pending state as `checking`. The dialog closes itself once `connected` is
-  `true`. `connected: true` shows a "Connected" badge and a
+  `true`. `connected: true` shows a "Connected" badge, your `actions?` (for
+  example a "Send a test message" button, rendered only while connected) and a
   "Disconnect" button that opens a destructive `ConfirmDialog` ("Customers stop
   getting order updates on Telegram. You can connect again later.", or your
   `disconnectConsequence`) and calls `onDisconnect` only on confirm; if it
   throws, the dialog stays open showing the error. `connected: "unknown"` says
   the state could not be checked and offers only "Check again" (with
   `onCheckConnection`). `description?` replaces the default text, and
-  `children` (the app's own alert settings) sit in the same card below a
-  divider. `onError?` and `sectionWrapper?` (replaces the card shell) are
+  `children` (the app's own alert settings) sit in the same card above the
+  connection row. `onError?` and `sectionWrapper?` (replaces the card shell) are
   optional. It is vendor-scoped and standing, unlike the customer-facing,
   single-use `CustomerTelegramConnect`.
 - `fetchPlanCatalog(baseUrl, init?)` (since v0.39.0) — fetches merqo's public

@@ -12,6 +12,8 @@ export interface SectionProps {
   icon?: React.ReactNode;
   eyebrow?: string;
   title: string;
+  /** Also makes the title focusable from code, with no visible outline. */
+  headingRef?: React.Ref<HTMLHeadingElement>;
   description?: string;
   tooltip?: React.ReactNode;
   className?: string;
@@ -37,6 +39,7 @@ export function Section({
   icon,
   eyebrow,
   title,
+  headingRef,
   description,
   tooltip,
   className,
@@ -64,7 +67,13 @@ export function Section({
               </span>
             ) : null}
             <div className="flex items-center gap-1.5">
-              <h3 className={BLOCK_TITLE}>{title}</h3>
+              <h3
+                ref={headingRef}
+                tabIndex={headingRef ? -1 : undefined}
+                className={headingRef ? `${BLOCK_TITLE} outline-none` : BLOCK_TITLE}
+              >
+                {title}
+              </h3>
               {tooltip ? (
                 <InfoTooltip content={tooltip} ariaLabel={`More about ${title}`} />
               ) : null}

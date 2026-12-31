@@ -1,3 +1,4 @@
+import * as React from "react";
 import { describe, it, expect } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -322,5 +323,33 @@ describe("Section shape", () => {
     const shell = container.querySelector("section") as HTMLElement;
     expect(shell).toHaveClass(...GROUP.split(" "));
     expect(shell.className).not.toMatch(/rounded-(\[|lg|2xl)|shadow/);
+  });
+});
+
+describe("Section headingRef", () => {
+  it("hands over a heading that code can focus, without an outline", () => {
+    const ref = React.createRef<HTMLHeadingElement>();
+    render(
+      <Section title="t" headingRef={ref}>
+        <div />
+      </Section>,
+    );
+    const heading = screen.getByRole("heading", { name: "t" });
+    expect(ref.current).toBe(heading);
+    expect(heading).toHaveAttribute("tabindex", "-1");
+    expect(heading).toHaveClass("outline-none");
+    ref.current!.focus();
+    expect(heading).toHaveFocus();
+  });
+
+  it("leaves the heading unchanged without it", () => {
+    render(
+      <Section title="t">
+        <div />
+      </Section>,
+    );
+    const heading = screen.getByRole("heading", { name: "t" });
+    expect(heading).not.toHaveAttribute("tabindex");
+    expect(heading.className).toBe(BLOCK_TITLE);
   });
 });

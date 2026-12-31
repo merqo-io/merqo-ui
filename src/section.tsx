@@ -37,6 +37,14 @@ export interface SectionProps {
   surface?: "default" | "elevated" | "none";
 }
 
+// Beside an aside, the column's automatic minimum (its longest word) or the
+// small basis, whichever is wider, decides when the aside wraps. The maximum
+// leaves room for the icon, so an over-long word cannot push the column below it.
+function titleColumnClass(hasAside: boolean, hasIcon: boolean) {
+  if (!hasAside) return "flex flex-col";
+  return cn("flex flex-col grow basis-24", hasIcon ? "max-w-[calc(100%-2.5rem)]" : "max-w-full");
+}
+
 export function Section({
   icon,
   eyebrow,
@@ -57,14 +65,13 @@ export function Section({
     // that in qkit's Ticket-wrapped usage before this was moved down.
     <div className="flex flex-col gap-4">
       <header className="flex flex-col gap-1">
-        <div className="flex items-center gap-2">
+        <div className={cn("flex items-center gap-2", headerAside && "flex-wrap")}>
           {icon ? (
             <span className="bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-full">
               {icon}
             </span>
           ) : null}
-          {/* A title beside an aside must be able to shrink and wrap on a narrow card. */}
-          <div className={cn("flex flex-col", headerAside && "min-w-0")}>
+          <div className={titleColumnClass(Boolean(headerAside), Boolean(icon))}>
             {eyebrow ? (
               <span className={EYEBROW}>
                 {eyebrow}

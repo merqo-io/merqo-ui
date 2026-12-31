@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.92.1] - 2026-12-31
+
+### Fixed
+
+- On a narrow card, `Section`'s `headerAside` moves to its own line below the title instead of covering it, as the "Connected" badge did to "Telegram alerts" on a 320px phone.
+
 ## [0.92.0] - 2026-12-31
 
 ### Added

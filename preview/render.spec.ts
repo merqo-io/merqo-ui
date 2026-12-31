@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 const SHOTS = fileURLToPath(new URL("./.screenshots/", import.meta.url));
 const MIN_TOUCH_HEIGHT = 44;
@@ -707,4 +707,113 @@ test("pressing a partly covered tab does not move it", async ({ page }) => {
   expect(await nav.evaluate((el) => el.scrollLeft)).toBe(before);
   await page.mouse.up();
   await expect(link).toHaveAttribute("aria-current", "page");
+});
+
+// The kits bring their own fonts and CI renders with different ones from a
+// developer's machine, so the card widths are derived from what is measured.
+// One face keeps the title's longest word under the column's 6rem basis, the
+// other pushes it well over.
+const HEADER_FONTS = [
+  { name: "narrow", family: "sans-serif", spacing: "-0.03em" },
+  { name: "wide", family: "monospace", spacing: "0.25em" },
+];
+
+async function connectedTelegramCard(page: Page, font: (typeof HEADER_FONTS)[number]) {
+  const card = page
+    .locator('[data-group="VendorTelegramSection"] section')
+    .filter({ has: page.getByText("Connected", { exact: true }) })
+    .first();
+  await card.evaluate((el, { family, spacing }) => {
+    for (const node of [el, ...el.querySelectorAll<HTMLElement>("*")]) {
+      node.style.fontFamily = family;
+      node.style.letterSpacing = spacing;
+    }
+  }, font);
+  await card.scrollIntoViewIfNeeded();
+  return card;
+}
+
+function setContentWidth(card: Locator, width: number) {
+  return card.evaluate((el, content) => {
+    const style = getComputedStyle(el);
+    const chrome = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"] as const;
+    el.style.width = `${chrome.reduce((sum, side) => sum + parseFloat(style[side]), content)}px`;
+  }, width);
+}
+
+// The narrowest header row that holds the icon, the title column and the aside
+// on one line.
+function oneLineWidth(card: Locator) {
+  return card.evaluate((root) => {
+    const row = root.querySelector("header > div")!;
+    const [icon, column, aside] = Array.from(row.children);
+    const words: number[] = [];
+    const walker = document.createTreeWalker(column, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      for (const match of node.textContent!.matchAll(/\S+/g)) {
+        const range = document.createRange();
+        range.setStart(node, match.index);
+        range.setEnd(node, match.index + match[0].length);
+        words.push(range.getBoundingClientRect().width);
+      }
+    }
+    const basis = parseFloat(getComputedStyle(column).flexBasis);
+    const gap = parseFloat(getComputedStyle(row).columnGap);
+    const fixed = icon.getBoundingClientRect().width + aside.getBoundingClientRect().width + 2 * gap;
+    return { width: fixed + Math.max(basis, ...words), longestWord: Math.max(...words), basis };
+  });
+}
+
+function measureHeader(card: Locator) {
+  return card.evaluate((root) => {
+    const heading = root.querySelector("h3")!;
+    const row = root.querySelector("header > div")!;
+    const [icon, column, aside] = Array.from(row.children).map((c) => c.getBoundingClientRect());
+    const range = document.createRange();
+    range.selectNodeContents(heading);
+    const lines = Array.from(range.getClientRects());
+    const box = row.getBoundingClientRect();
+    return {
+      overlap: lines.some(
+        (l) => l.left < aside.right && aside.left < l.right && l.top < aside.bottom && aside.top < l.bottom,
+      ),
+      spill: lines.some((l) => l.right > column.right + 0.5 || l.right > box.right + 0.5),
+      besideIcon: lines[0].left >= icon.right && lines[0].top < icon.bottom && icon.top < lines[lines.length - 1].bottom,
+      asideBelow: aside.top >= Math.max(icon.bottom, lines[lines.length - 1].bottom),
+      asideAtRight: Math.abs(aside.right - box.right) <= 0.5,
+      columnInside: column.right <= box.right + 0.5,
+    };
+  });
+}
+
+const FITS = { overlap: false, spill: false, besideIcon: true, asideAtRight: true, columnInside: true };
+
+for (const font of HEADER_FONTS) {
+  test(`a header aside wraps only when the title needs its room (${font.name} font)`, async ({ page }, testInfo) => {
+    const card = await connectedTelegramCard(page, font);
+    const { width, longestWord, basis } = await oneLineWidth(card);
+    expect(longestWord > basis).toBe(font.name === "wide");
+
+    await setContentWidth(card, Math.floor(width) - 4);
+    await card.screenshot({ path: `${SHOTS}${viewportName(testInfo)}-telegram-${font.name}-below.png` });
+    expect(await measureHeader(card)).toEqual({ ...FITS, asideBelow: true });
+
+    await setContentWidth(card, Math.ceil(width) + 4);
+    await card.screenshot({ path: `${SHOTS}${viewportName(testInfo)}-telegram-${font.name}-beside.png` });
+    expect(await measureHeader(card)).toEqual({ ...FITS, asideBelow: false });
+  });
+}
+
+test("a long header title stays beside the icon", async ({ page }) => {
+  const card = await connectedTelegramCard(page, HEADER_FONTS[1]);
+  await setContentWidth(card, 216);
+  const heading = card.locator("h3");
+
+  await heading.evaluate((el) => (el.textContent = "Telegram alerts for every one of your stalls"));
+  expect(await measureHeader(card)).toEqual({ ...FITS, asideBelow: true });
+
+  // A word wider than the whole row cannot fit anywhere; it must not move the
+  // column under the icon or cover the aside.
+  await heading.evaluate((el) => (el.textContent = "Telegrammmmmmmmmmmmmmmmm"));
+  expect(await measureHeader(card)).toEqual({ ...FITS, spill: true, asideBelow: true });
 });

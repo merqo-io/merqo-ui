@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.92.0"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.92.1"
 }
 ```
 
@@ -223,7 +223,8 @@ works locally.
   `headingRef?: Ref<HTMLHeadingElement>` (points at the title and makes it
   focusable from code, with no visible outline), optional
   `description?: string`, optional `headerAside?: ReactNode` (sits at the far
-  right of the header, centred on the title block, e.g. a status badge),
+  right of the header, centred on the title block, e.g. a status badge; it
+  moves to its own line below the title when the header is too narrow for both),
   optional `tooltip?: ReactNode` (rich content, not
   just a string), shown behind an info icon beside the title that opens on
   hover, keyboard focus and tap. Kit-specific skins (e.g. a paper texture) layer on top via

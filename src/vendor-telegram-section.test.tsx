@@ -300,12 +300,61 @@ describe("VendorTelegramSection reduced motion", () => {
   });
 });
 
-describe("VendorTelegramSection heading", () => {
-  it("has no decorative icon in the heading", () => {
-    const { container } = render(<VendorTelegramSection connected={false} onConnect={vi.fn()} />);
-    const heading = screen.getByText("Telegram alerts");
-    expect(heading.closest("header")?.querySelector("svg")).toBeNull();
-    expect(container.querySelector("header .rounded-full")).toBeNull();
+describe("VendorTelegramSection header", () => {
+  it("matches the other profile cards: icon, eyebrow, title and description", () => {
+    render(<VendorTelegramSection connected={false} onConnect={vi.fn()} />);
+    const header = screen.getByRole("heading", { name: "Telegram alerts" }).closest("header")!;
+    expect(header.querySelector("svg")).toHaveClass("lucide-send", "size-5");
+    expect(header.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(within(header).getByText("Just for you")).toBeInTheDocument();
+    expect(within(header).getByText(/get a telegram message whenever/i)).toBeInTheDocument();
+    expect(within(header).queryByRole("button")).not.toBeInTheDocument();
+  });
+});
+
+describe("VendorTelegramSection connection row", () => {
+  const follows = (first: HTMLElement, second: HTMLElement) =>
+    Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
+  const test = <button type="button">Send a test message</button>;
+
+  it.each([
+    ["connected", "Disconnect", { connected: true, onDisconnect: vi.fn() }],
+    ["not connected", "Connect Telegram", { connected: false, onConnect: vi.fn() }],
+    ["unknown", "Check again", { connected: "unknown", onCheckConnection: vi.fn() }],
+  ] as const)("%s: comes after the kit's own settings", (_, name, props) => {
+    render(
+      <VendorTelegramSection {...props}>
+        <button type="button">Own setting</button>
+      </VendorTelegramSection>,
+    );
+    const own = screen.getByRole("button", { name: "Own setting" });
+    expect(follows(own, screen.getByRole("button", { name }))).toBe(true);
+  });
+
+  it("connected: shows the status, then the kit's actions before Disconnect", async () => {
+    const onTest = vi.fn();
+    render(
+      <VendorTelegramSection
+        connected={true}
+        onDisconnect={vi.fn()}
+        actions={<button type="button" onClick={onTest}>Send a test message</button>}
+      />,
+    );
+    const action = screen.getByRole("button", { name: "Send a test message" });
+    expect(follows(screen.getByText("Connected"), action)).toBe(true);
+    expect(follows(action, screen.getByRole("button", { name: "Disconnect" }))).toBe(true);
+    await userEvent.setup().pointer({ keys: "[TouchA]", target: action });
+    expect(onTest).toHaveBeenCalledTimes(1);
+  });
+
+  it("hides the kit's actions unless connected", () => {
+    const { rerender } = render(
+      <VendorTelegramSection connected={false} onConnect={vi.fn()} actions={test} />,
+    );
+    expect(screen.queryByRole("button", { name: "Send a test message" })).toBeNull();
+    expect(screen.queryByText("Connected")).toBeNull();
+    rerender(<VendorTelegramSection connected="unknown" actions={test} />);
+    expect(screen.queryByRole("button", { name: "Send a test message" })).toBeNull();
   });
 });
 
@@ -484,16 +533,13 @@ describe("VendorTelegramSection connection states", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("renders children below a divider, and no divider without them", () => {
-    const { container, rerender } = render(
+  it("separates the kit's settings by spacing only", () => {
+    const { container } = render(
       <VendorTelegramSection connected="unknown">
         <p>Own settings</p>
       </VendorTelegramSection>,
     );
-    expect(screen.getByText("Own settings").parentElement).toHaveClass("border-t");
-    rerender(
-      <VendorTelegramSection connected="unknown">{false}{null}</VendorTelegramSection>,
-    );
+    expect(screen.getByText("Own settings")).toBeInTheDocument();
     expect(container.querySelector(".border-t")).toBeNull();
   });
 

@@ -1043,3 +1043,45 @@ describe("VendorTelegramSection card layout", () => {
     expect(onDisconnect).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("VendorTelegramSection narrow footer and red Disconnect", () => {
+  const rowOf = (name: string) =>
+    screen.getByRole("button", { name }).parentElement!;
+  const fills = ["@max-[22rem]:w-full", "@max-[22rem]:[&>*]:flex-1"];
+  const test = <button type="button">Send test</button>;
+
+  it.each([
+    ["Disconnect", { connected: true, onDisconnect: vi.fn() }],
+    ["Connect Telegram", { connected: false, onConnect: vi.fn() }],
+    ["Check again", { connected: "unknown", onCheckConnection: vi.fn() }],
+  ] as const)("%s fills a narrow footer, sized by the card", (name, props) => {
+    render(<VendorTelegramSection {...props} />);
+    expect(rowOf(name)).toHaveClass("flex", "flex-wrap", ...fills);
+    expect(rowOf(name).closest(".border-t")).toHaveClass("@container");
+  });
+
+  it.each([
+    ["one button", test],
+    ["a fragment", <>{test}<button type="button">Other</button></>],
+  ])("puts %s and Disconnect in the same row", (_, actions) => {
+    render(<VendorTelegramSection connected onDisconnect={vi.fn()} actions={actions} />);
+    const row = rowOf("Disconnect");
+    expect(rowOf("Send test")).toBe(row);
+    expect(row).toHaveClass(...fills);
+  });
+
+  it("Disconnect is an outline button in the destructive colour", () => {
+    render(<VendorTelegramSection connected onDisconnect={vi.fn()} />);
+    const button = screen.getByRole("button", { name: "Disconnect" });
+    expect(button).toHaveAttribute("data-variant", "outline");
+    expect(button).toHaveClass(
+      "border",
+      "border-destructive/50",
+      "dark:border-destructive/50",
+      "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_30%)]",
+      "hover:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_30%)]",
+      "focus-visible:border-destructive",
+    );
+    expect(button).not.toHaveClass("dark:border-input", "hover:text-accent-foreground");
+  });
+});

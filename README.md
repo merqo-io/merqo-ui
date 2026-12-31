@@ -518,7 +518,11 @@ Promise<void>`, plus an optional `onDestroyed: (tourId) => void` that fires
   card with the same header as a `Section` (a send icon, "Just for you",
   "Telegram alerts" and the description; a "Connected" badge sits at the right
   of the header), then your `children`, then a divider and the footer: a muted
-  note on the left and the buttons on the right, wrapping on narrow cards.
+  note on the left and the buttons on the right. On a card too narrow for that
+  (a container query, so the card's width and not the screen's), the note sits
+  on its own line and the buttons fill the width in equal shares; a label too
+  long for its share takes a full line. Disconnect is outlined in the
+  destructive colour.
   `description?` replaces the default sentence; pass `""` for none when your
   `children` already say it. `connected: false` renders "Connect Telegram", which calls
   `onConnect` (mints a fresh deep-link token on demand, never on page load) and,

@@ -70,6 +70,16 @@ const CONNECTED_STATUS = {
   },
 };
 
+// Plain destructive text falls under 4.5:1 in some kit themes, so it leans toward the foreground.
+const DISCONNECT_CLASS = [
+  "border-destructive/50 bg-transparent dark:border-destructive/50 dark:bg-transparent",
+  "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_30%)]",
+  "hover:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_30%)]",
+  "hover:bg-destructive/5 dark:hover:bg-destructive/5",
+  "active:bg-destructive/10 dark:active:bg-destructive/10",
+  "focus-visible:border-destructive focus-visible:ring-destructive/30",
+].join(" ");
+
 function PendingSpinner() {
   return <Spinner role={undefined} aria-label={undefined} aria-hidden="true" />;
 }
@@ -100,7 +110,7 @@ function DisconnectAction({
         }
       }}
       trigger={
-        <Button type="button" variant="outline">
+        <Button type="button" variant="outline" className={DISCONNECT_CLASS}>
           Disconnect
         </Button>
       }
@@ -535,10 +545,14 @@ export function VendorTelegramSection(props: VendorTelegramSectionProps) {
     >
       <div ref={cardRef} className="flex flex-col gap-4">
         {props.children}
-        <div className="flex flex-wrap items-center gap-3 border-t pt-4">
-          {footerText(props)}
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-            {connectionButtons(props, state)}
+        {/* Sized by the card, not the viewport: the card can be narrow on a wide screen. */}
+        <div className="@container border-t pt-4">
+          <div className="flex flex-wrap items-center gap-3">
+            {footerText(props)}
+            {/* Equal shares on a narrow card; a label too long for its share takes its own line. */}
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-2 empty:hidden @max-[22rem]:w-full @max-[22rem]:[&>*]:flex-1">
+              {connectionButtons(props, state)}
+            </div>
           </div>
         </div>
         <ConnectDialog

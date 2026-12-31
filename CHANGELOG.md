@@ -9,7 +9,7 @@
 
 ### Changed
 
-- `VendorTelegramSection` is tidier: the "Connected" badge is at the right of the header, a divider separates a footer with the note on the left and the buttons on the right, and Disconnect is an outline button instead of a ghost one. `description=""` shows no sentence under the title. Every kit that shows the card gets the new look when it moves its pin, with no code change.
+- `VendorTelegramSection` is tidier: the "Connected" badge is at the right of the header, a divider separates a footer with the note on the left and the buttons on the right, and Disconnect is a red outline button instead of a ghost one. On a narrow card the footer buttons fill the width. `description=""` shows no sentence under the title. Every kit that shows the card gets the new look when it moves its pin, with no code change.
 
 ## [0.91.0] - 2026-12-31
 

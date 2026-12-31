@@ -57,14 +57,16 @@ export function Section({
     // that in qkit's Ticket-wrapped usage before this was moved down.
     <div className="flex flex-col gap-4">
       <header className="flex flex-col gap-1">
-        <div className="flex items-center gap-2">
+        <div className={cn("flex items-center gap-2", headerAside && "flex-wrap")}>
           {icon ? (
             <span className="bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-full">
               {icon}
             </span>
           ) : null}
           {/* A title beside an aside must be able to shrink and wrap on a narrow card. */}
-          <div className={cn("flex flex-col", headerAside && "min-w-0")}>
+          {/* The small basis makes the aside wrap only once the title would be
+              narrower than it, and keeps a long title beside the icon. */}
+          <div className={cn("flex flex-col", headerAside && "min-w-0 grow basis-24")}>
             {eyebrow ? (
               <span className={EYEBROW}>
                 {eyebrow}

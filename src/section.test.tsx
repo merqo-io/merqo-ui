@@ -370,8 +370,8 @@ describe("Section headerAside", () => {
     const slot = screen.getByText("Aside").parentElement!;
     expect(header).toContainElement(slot);
     expect(slot).toHaveClass("ml-auto", "shrink-0");
-    expect(slot.parentElement).toHaveClass("items-center");
-    expect(slot.previousElementSibling).toHaveClass("min-w-0");
+    expect(slot.parentElement).toHaveClass("items-center", "flex-wrap");
+    expect(slot.previousElementSibling).toHaveClass("min-w-0", "grow", "basis-24");
     expect(screen.getByTestId("shell")).toContainElement(slot);
   });
 

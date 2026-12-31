@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 const SHOTS = fileURLToPath(new URL("./.screenshots/", import.meta.url));
 const MIN_TOUCH_HEIGHT = 44;
@@ -707,4 +707,66 @@ test("pressing a partly covered tab does not move it", async ({ page }) => {
   expect(await nav.evaluate((el) => el.scrollLeft)).toBe(before);
   await page.mouse.up();
   await expect(link).toHaveAttribute("aria-current", "page");
+});
+
+// Stands in for a kit with a wider font and more card padding than the preview:
+// the card is sized by its content width and the text is tracked out.
+async function connectedTelegramCard(page: Page, contentWidth: number) {
+  const card = page
+    .locator('[data-group="VendorTelegramSection"] section')
+    .filter({ has: page.getByText("Connected", { exact: true }) })
+    .first();
+  await card.evaluate((el, width) => {
+    const style = getComputedStyle(el);
+    const chrome = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"] as const;
+    el.style.width = `${chrome.reduce((sum, side) => sum + parseFloat(style[side]), width)}px`;
+    el.style.letterSpacing = "0.18em";
+  }, contentWidth);
+  await card.scrollIntoViewIfNeeded();
+  return card;
+}
+
+function measureHeader(card: Locator) {
+  return card.evaluate((root) => {
+    const heading = root.querySelector("h3")!;
+    const row = root.querySelector("header > div")!;
+    const [icon, column, aside] = Array.from(row.children).map((c) => c.getBoundingClientRect());
+    const range = document.createRange();
+    range.selectNodeContents(heading);
+    const lines = Array.from(range.getClientRects());
+    const box = row.getBoundingClientRect();
+    return {
+      overlap: lines.some(
+        (l) => l.left < aside.right && aside.left < l.right && l.top < aside.bottom && aside.top < l.bottom,
+      ),
+      spill: lines.some((l) => l.right > column.right + 0.5 || l.right > box.right + 0.5),
+      besideIcon: lines[0].left >= icon.right && lines[0].top < icon.bottom && icon.top < lines[lines.length - 1].bottom,
+      asideBelow: aside.top >= Math.max(icon.bottom, lines[lines.length - 1].bottom),
+      asideAtRight: Math.abs(aside.right - box.right) <= 0.5,
+    };
+  });
+}
+
+test("a header aside drops below a title it would otherwise cover", async ({ page }, testInfo) => {
+  const card = await connectedTelegramCard(page, 216);
+  await card.screenshot({ path: `${SHOTS}${viewportName(testInfo)}-telegram-216.png` });
+  expect(await measureHeader(card)).toEqual({
+    overlap: false,
+    spill: false,
+    besideIcon: true,
+    asideBelow: true,
+    asideAtRight: true,
+  });
+});
+
+test("a header aside stays beside the title while both fit", async ({ page }, testInfo) => {
+  const card = await connectedTelegramCard(page, 272);
+  await card.screenshot({ path: `${SHOTS}${viewportName(testInfo)}-telegram-272.png` });
+  expect(await measureHeader(card)).toEqual({
+    overlap: false,
+    spill: false,
+    besideIcon: true,
+    asideBelow: false,
+    asideAtRight: true,
+  });
 });

@@ -9,7 +9,7 @@
 
 ### Changed
 
-- `VendorTelegramSection` looks like the other profile cards: a `Section` header (send icon, "Just for you", "Telegram alerts"), then the app's `children` with no divider, then the status and buttons in a row at the bottom instead of beside the title. merqo and stockkit get the new look when they move their pin, with no code change.
+- `VendorTelegramSection` looks like the other profile cards: a `Section` header (send icon, "Just for you", "Telegram alerts"), then the app's `children` with no divider, then the status and buttons in a row at the bottom instead of beside the title. Every kit that shows the card gets the new look when it moves its pin, with no code change.
 
 ## [0.90.0] - 2026-12-30
 

@@ -549,11 +549,16 @@ describe("VendorTelegramSection connection states", () => {
         connected="unknown"
         description="Low stock messages."
         sectionWrapper={(content) => <div data-testid="shell">{content}</div>}
-      />,
+        onCheckConnection={vi.fn()}
+      >
+        <p>Own settings</p>
+      </VendorTelegramSection>,
     );
-    expect(
-      within(screen.getByTestId("shell")).getByText("Low stock messages."),
-    ).toBeInTheDocument();
+    const shell = within(screen.getByTestId("shell"));
+    expect(shell.getByText("Low stock messages.")).toBeInTheDocument();
+    expect(shell.getByRole("heading", { name: "Telegram alerts" })).toBeInTheDocument();
+    expect(shell.getByText("Own settings")).toBeInTheDocument();
+    expect(shell.getByRole("button", { name: "Check again" })).toBeInTheDocument();
   });
 });
 

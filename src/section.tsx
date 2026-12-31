@@ -37,6 +37,14 @@ export interface SectionProps {
   surface?: "default" | "elevated" | "none";
 }
 
+// Beside an aside, the column's automatic minimum (its longest word) or the
+// small basis, whichever is wider, decides when the aside wraps. The maximum
+// leaves room for the icon, so an over-long word cannot push the column below it.
+function titleColumnClass(hasAside: boolean, hasIcon: boolean) {
+  if (!hasAside) return "flex flex-col";
+  return cn("flex flex-col grow basis-24", hasIcon ? "max-w-[calc(100%-2.5rem)]" : "max-w-full");
+}
+
 export function Section({
   icon,
   eyebrow,
@@ -63,10 +71,7 @@ export function Section({
               {icon}
             </span>
           ) : null}
-          {/* A title beside an aside must be able to shrink and wrap on a narrow card. */}
-          {/* The small basis makes the aside wrap only once the title would be
-              narrower than it, and keeps a long title beside the icon. */}
-          <div className={cn("flex flex-col", headerAside && "min-w-0 grow basis-24")}>
+          <div className={titleColumnClass(Boolean(headerAside), Boolean(icon))}>
             {eyebrow ? (
               <span className={EYEBROW}>
                 {eyebrow}

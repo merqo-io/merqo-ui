@@ -709,21 +709,59 @@ test("pressing a partly covered tab does not move it", async ({ page }) => {
   await expect(link).toHaveAttribute("aria-current", "page");
 });
 
-// Stands in for a kit with a wider font and more card padding than the preview:
-// the card is sized by its content width and the text is tracked out.
-async function connectedTelegramCard(page: Page, contentWidth: number) {
+// The kits bring their own fonts and CI renders with different ones from a
+// developer's machine, so the card widths are derived from what is measured.
+// One face keeps the title's longest word under the column's 6rem basis, the
+// other pushes it well over.
+const HEADER_FONTS = [
+  { name: "narrow", family: "sans-serif", spacing: "-0.03em" },
+  { name: "wide", family: "monospace", spacing: "0.25em" },
+];
+
+async function connectedTelegramCard(page: Page, font: (typeof HEADER_FONTS)[number]) {
   const card = page
     .locator('[data-group="VendorTelegramSection"] section')
     .filter({ has: page.getByText("Connected", { exact: true }) })
     .first();
-  await card.evaluate((el, width) => {
-    const style = getComputedStyle(el);
-    const chrome = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"] as const;
-    el.style.width = `${chrome.reduce((sum, side) => sum + parseFloat(style[side]), width)}px`;
-    el.style.letterSpacing = "0.18em";
-  }, contentWidth);
+  await card.evaluate((el, { family, spacing }) => {
+    for (const node of [el, ...el.querySelectorAll<HTMLElement>("*")]) {
+      node.style.fontFamily = family;
+      node.style.letterSpacing = spacing;
+    }
+  }, font);
   await card.scrollIntoViewIfNeeded();
   return card;
+}
+
+function setContentWidth(card: Locator, width: number) {
+  return card.evaluate((el, content) => {
+    const style = getComputedStyle(el);
+    const chrome = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"] as const;
+    el.style.width = `${chrome.reduce((sum, side) => sum + parseFloat(style[side]), content)}px`;
+  }, width);
+}
+
+// The narrowest header row that holds the icon, the title column and the aside
+// on one line.
+function oneLineWidth(card: Locator) {
+  return card.evaluate((root) => {
+    const row = root.querySelector("header > div")!;
+    const [icon, column, aside] = Array.from(row.children);
+    const words: number[] = [];
+    const walker = document.createTreeWalker(column, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      for (const match of node.textContent!.matchAll(/\S+/g)) {
+        const range = document.createRange();
+        range.setStart(node, match.index);
+        range.setEnd(node, match.index + match[0].length);
+        words.push(range.getBoundingClientRect().width);
+      }
+    }
+    const basis = parseFloat(getComputedStyle(column).flexBasis);
+    const gap = parseFloat(getComputedStyle(row).columnGap);
+    const fixed = icon.getBoundingClientRect().width + aside.getBoundingClientRect().width + 2 * gap;
+    return { width: fixed + Math.max(basis, ...words), longestWord: Math.max(...words), basis };
+  });
 }
 
 function measureHeader(card: Locator) {
@@ -743,30 +781,39 @@ function measureHeader(card: Locator) {
       besideIcon: lines[0].left >= icon.right && lines[0].top < icon.bottom && icon.top < lines[lines.length - 1].bottom,
       asideBelow: aside.top >= Math.max(icon.bottom, lines[lines.length - 1].bottom),
       asideAtRight: Math.abs(aside.right - box.right) <= 0.5,
+      columnInside: column.right <= box.right + 0.5,
     };
   });
 }
 
-test("a header aside drops below a title it would otherwise cover", async ({ page }, testInfo) => {
-  const card = await connectedTelegramCard(page, 216);
-  await card.screenshot({ path: `${SHOTS}${viewportName(testInfo)}-telegram-216.png` });
-  expect(await measureHeader(card)).toEqual({
-    overlap: false,
-    spill: false,
-    besideIcon: true,
-    asideBelow: true,
-    asideAtRight: true,
-  });
-});
+const FITS = { overlap: false, spill: false, besideIcon: true, asideAtRight: true, columnInside: true };
 
-test("a header aside stays beside the title while both fit", async ({ page }, testInfo) => {
-  const card = await connectedTelegramCard(page, 272);
-  await card.screenshot({ path: `${SHOTS}${viewportName(testInfo)}-telegram-272.png` });
-  expect(await measureHeader(card)).toEqual({
-    overlap: false,
-    spill: false,
-    besideIcon: true,
-    asideBelow: false,
-    asideAtRight: true,
+for (const font of HEADER_FONTS) {
+  test(`a header aside wraps only when the title needs its room (${font.name} font)`, async ({ page }, testInfo) => {
+    const card = await connectedTelegramCard(page, font);
+    const { width, longestWord, basis } = await oneLineWidth(card);
+    expect(longestWord > basis).toBe(font.name === "wide");
+
+    await setContentWidth(card, Math.floor(width) - 4);
+    await card.screenshot({ path: `${SHOTS}${viewportName(testInfo)}-telegram-${font.name}-below.png` });
+    expect(await measureHeader(card)).toEqual({ ...FITS, asideBelow: true });
+
+    await setContentWidth(card, Math.ceil(width) + 4);
+    await card.screenshot({ path: `${SHOTS}${viewportName(testInfo)}-telegram-${font.name}-beside.png` });
+    expect(await measureHeader(card)).toEqual({ ...FITS, asideBelow: false });
   });
+}
+
+test("a long header title stays beside the icon", async ({ page }) => {
+  const card = await connectedTelegramCard(page, HEADER_FONTS[1]);
+  await setContentWidth(card, 216);
+  const heading = card.locator("h3");
+
+  await heading.evaluate((el) => (el.textContent = "Telegram alerts for every one of your stalls"));
+  expect(await measureHeader(card)).toEqual({ ...FITS, asideBelow: true });
+
+  // A word wider than the whole row cannot fit anywhere; it must not move the
+  // column under the icon or cover the aside.
+  await heading.evaluate((el) => (el.textContent = "Telegrammmmmmmmmmmmmmmmm"));
+  expect(await measureHeader(card)).toEqual({ ...FITS, spill: true, asideBelow: true });
 });

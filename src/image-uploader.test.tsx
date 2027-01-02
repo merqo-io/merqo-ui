@@ -673,8 +673,8 @@ describe("ImageUploader object paths", () => {
     const zone = screen.getByRole("button", { name: "Add photo" });
     expect(zone).toHaveClass(
       "outline-none",
-      "focus-visible:ring-[3px]",
-      "focus-visible:ring-ring/50",
+      "focus-visible:ring-2",
+      "focus-visible:ring-ring",
       "active:border-primary/50",
     );
     await user.pointer({ keys: "[TouchA]", target: zone });

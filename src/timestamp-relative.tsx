@@ -6,6 +6,7 @@ import { cn } from "./lib/utils";
 import { formatDateTime, formatRelativeTime } from "./time";
 import type { DateInput } from "./time";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
+import { FOCUS_RING } from "./recipes";
 
 const TICK_MS = 60_000;
 
@@ -115,7 +116,7 @@ export function RelativeTimestamp({ value, isoString, now, className }: Relative
             if (event.key === " ") setOpen((current) => !current);
           }}
           className={cn(
-            "relative cursor-pointer rounded-sm tabular-nums underline decoration-dotted underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 after:absolute after:-inset-x-2 after:-inset-y-3",
+            `${FOCUS_RING} relative cursor-pointer rounded-sm tabular-nums underline decoration-dotted underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3`,
             className,
           )}
         >

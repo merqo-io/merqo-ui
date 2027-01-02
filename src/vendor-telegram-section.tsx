@@ -77,7 +77,7 @@ const DISCONNECT_CLASS = [
   "hover:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_30%)]",
   "hover:bg-destructive/5 dark:hover:bg-destructive/5",
   "active:bg-destructive/10 dark:active:bg-destructive/10",
-  "focus-visible:border-destructive focus-visible:ring-destructive/30",
+  "focus-visible:border-destructive focus-visible:ring-destructive",
 ].join(" ");
 
 function PendingSpinner() {

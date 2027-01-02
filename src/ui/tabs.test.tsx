@@ -19,15 +19,14 @@ function Example() {
 }
 
 describe("Tabs focus ring", () => {
-  it("uses the shared focus recipe, not the offset ring", () => {
+  it("uses the shared offset focus ring", () => {
     render(<Example />);
     const tab = screen.getByRole("tab", { name: "Alpha" });
     expect(tab).toHaveClass(
-      "focus-visible:border-ring",
-      "focus-visible:ring-[3px]",
-      "focus-visible:ring-ring/50",
+      "focus-visible:ring-2",
+      "focus-visible:ring-ring",
+      "focus-visible:ring-offset-2",
     );
-    expect(tab).not.toHaveClass("focus-visible:ring-offset-1");
   });
 });
 

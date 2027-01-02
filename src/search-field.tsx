@@ -5,6 +5,7 @@ import { Search, X } from "lucide-react";
 
 import { cn } from "./lib/utils";
 import { Input, type InputProps } from "./ui/input";
+import { FOCUS_RING_INSET } from "./recipes";
 
 type LabelProps =
   | { "aria-label": string; "aria-labelledby"?: string }
@@ -94,7 +95,7 @@ const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
             type="button"
             aria-label={clearLabel}
             onClick={clear}
-            className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground outline-none hover:text-foreground active:bg-accent active:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className={`absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground active:bg-accent active:text-foreground ${FOCUS_RING_INSET}`}
           >
             <X aria-hidden="true" className="size-4" />
           </button>

@@ -3,6 +3,7 @@ import { cva } from "class-variance-authority";
 import { Separator as SeparatorPrimitive, Slot } from "radix-ui";
 
 import { cn } from "../lib/utils";
+import { FOCUS_RING } from "../recipes";
 
 function ItemGroup({
   className,
@@ -36,7 +37,7 @@ type ItemVariant = "default" | "outline" | "muted";
 type ItemSize = "default" | "sm";
 
 const itemVariants = cva(
-  "group/item flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a&]:transition-colors [a&]:hover:bg-accent/50",
+  `group/item flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 ${FOCUS_RING} [a&]:transition-colors [a&]:hover:bg-accent/50`,
   {
     variants: {
       variant: {

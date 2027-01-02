@@ -19,7 +19,7 @@ describe("LegalBackButton", () => {
     const back = screen.getByRole("button", { name: /back/i });
     expect(back).toHaveClass("inline-flex", "min-h-11", "items-center");
     expect(back).toHaveClass("active:text-foreground");
-    expect(back).toHaveClass("focus-visible:ring-[3px]", "focus-visible:ring-ring/50");
+    expect(back).toHaveClass("focus-visible:ring-2", "focus-visible:ring-ring", "focus-visible:ring-offset-2");
     await user.pointer({ keys: "[TouchA]", target: back });
     expect(backSpy).toHaveBeenCalledOnce();
     backSpy.mockRestore();

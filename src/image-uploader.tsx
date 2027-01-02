@@ -5,7 +5,7 @@ import { ImagePlus, X } from "lucide-react";
 import { undoToast, type UndoToastHandle } from "./undo-toast";
 
 import { cn } from "./lib/utils";
-import { GROUP, MOTION_STATE } from "./recipes";
+import { GROUP, MOTION_STATE, FOCUS_RING_FLUSH } from "./recipes";
 import { Spinner } from "./ui/spinner";
 import {
   discardPendingImage,
@@ -206,7 +206,8 @@ function UploadTrigger({
       aria-busy={uploading}
       className={cn(
         GROUP,
-        "border-border bg-muted/40 text-muted-foreground hover:border-primary/50 hover:text-foreground active:border-primary/50 active:text-foreground focus-visible:border-ring focus-visible:ring-ring/50 flex flex-col items-center justify-center border-dashed outline-none transition-colors focus-visible:ring-[3px] disabled:opacity-60",
+        FOCUS_RING_FLUSH,
+        "border-border bg-muted/40 text-muted-foreground hover:border-primary/50 hover:text-foreground active:border-primary/50 active:text-foreground flex flex-col items-center justify-center border-dashed transition-colors disabled:opacity-60",
         variant === "thumb" ? "gap-1" : "gap-1.5",
         box,
       )}

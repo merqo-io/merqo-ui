@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { FOCUS_RING } from "./recipes";
 
 export type FaqRow = { q: string; a: string };
 
@@ -17,7 +18,7 @@ export function FaqRows({ rows }: { rows: readonly FaqRow[] }): ReactElement {
             "open:details-content:h-auto motion-reduce:details-content:duration-1",
           ].join(" ")}
         >
-          <summary className="flex min-h-11 cursor-pointer list-none [&::-webkit-details-marker]:hidden items-center justify-between gap-3 py-3 font-semibold outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+          <summary className={`${FOCUS_RING} flex min-h-11 cursor-pointer list-none [&::-webkit-details-marker]:hidden items-center justify-between gap-3 py-3 font-semibold hover:underline`}>
             <span>{row.q}</span>
             <span
               aria-hidden

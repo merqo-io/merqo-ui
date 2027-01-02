@@ -33,6 +33,21 @@ export const CARD_TITLE =
 // The title of a block inside a page or card.
 export const BLOCK_TITLE = `${TYPE.blockTitle} font-semibold`;
 
+// The keyboard ring: full ring colour at 2px, since half strength is under 3:1
+// against the page in most kit themes. Pick by what surrounds the control.
+// The gap keeps the ring apart from a fill of the same colour (--ring is
+// --primary in most kits).
+export const FOCUS_RING =
+  "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+// For a bordered field with no fill: the border joins the ring.
+export const FOCUS_RING_FLUSH =
+  "outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring";
+
+// For an unfilled control inside a box that would clip or cover an outer ring.
+export const FOCUS_RING_INSET =
+  "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
+
 // Motion tokens. One ease-out curve; the duration says what kind of change it
 // is. FEEDBACK answers a press or hover, STATE is a control changing state,
 // OVERLAY is a layer arriving. Exits are always shorter than enters.

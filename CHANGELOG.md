@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `Footer`'s default copyright line shows the current year in Singapore instead of a fixed 2026.
+
 ## [0.92.1] - 2026-12-31
 
 ### Fixed

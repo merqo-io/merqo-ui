@@ -3204,8 +3204,7 @@ Every keyboard focus ring is the full `ring` colour at 2px, and a kit's own
 - **Flush**, with the border in the ring colour: bordered fields (`Input`,
   `Textarea`, the select trigger, the `ImageUploader` drop zone).
 - **Inset**: unfilled controls inside a box that would clip or cover an outer
-  ring (`Faq` questions, the `SearchField` clear button, `DeviceStory` device
-  tabs).
+  ring (`Faq` questions, the `SearchField` clear button).
 
 Invalid fields and destructive buttons draw the ring in the `destructive`
 colour.

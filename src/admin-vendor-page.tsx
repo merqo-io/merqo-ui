@@ -102,10 +102,10 @@ const FACTS: Record<number, { columns: string; first?: string }> = {
   6: { columns: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6" },
 };
 
-// The padding gives a linked value its 44px target and the equal negative margin
-// takes it back out of the line, so it sits level with the plain values.
+// A pseudo-element gives a linked value its 44px target, so it sits level with
+// the plain values and the focus ring hugs the value instead of the label.
 const FACT_LINK =
-  `${FOCUS_RING} -my-3 inline-block min-h-11 min-w-11 py-3 underline decoration-border underline-offset-4 hover:decoration-foreground`;
+  `${FOCUS_RING} relative inline-block min-w-11 rounded-sm underline decoration-border underline-offset-4 hover:decoration-foreground after:absolute after:inset-x-0 after:-inset-y-3`;
 
 function KeyFacts({
   facts,

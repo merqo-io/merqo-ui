@@ -5,7 +5,7 @@ import { HexColorInput, HexColorPicker } from "react-colorful";
 
 import { cn } from "./lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
-import { FOCUS_RING } from "./recipes";
+import { FOCUS_RING, FOCUS_RING_FLUSH } from "./recipes";
 
 export interface ColorPickerProps {
   /** Hex colour such as `#1a2b3c`. */
@@ -48,7 +48,7 @@ export function ColorPicker({
           prefixed
           disabled={disabled}
           aria-label={`${label} hex value`}
-          className="h-9 w-full rounded-lg border bg-background px-2 text-center font-mono text-sm uppercase disabled:cursor-not-allowed disabled:opacity-50"
+          className={`${FOCUS_RING_FLUSH} h-9 w-full rounded-lg border bg-background px-2 text-center font-mono text-sm uppercase disabled:cursor-not-allowed disabled:opacity-50`}
         />
       </PopoverContent>
     </Popover>

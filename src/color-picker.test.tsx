@@ -18,6 +18,17 @@ describe("ColorPicker", () => {
     expect(onChange).toHaveBeenLastCalledWith("#ff0000");
   });
 
+  it("rings the hex field like other bordered fields", async () => {
+    const user = userEvent.setup();
+    render(<ColorPicker value="#112233" onChange={() => {}} label="Brand" />);
+    await user.click(screen.getByRole("button", { name: "Brand" }));
+    expect(await screen.findByRole("textbox", { name: "Brand hex value" })).toHaveClass(
+      "focus-visible:border-ring",
+      "focus-visible:ring-2",
+      "focus-visible:ring-ring",
+    );
+  });
+
   it("disables the swatch and the hex field", async () => {
     const user = userEvent.setup();
     const { rerender } = render(<ColorPicker value="#112233" onChange={() => {}} label="Brand" />);

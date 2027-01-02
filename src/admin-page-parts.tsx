@@ -10,7 +10,7 @@ import { ADMIN_WIDTH } from "./admin-width";
 import type { VendorActivityStatus } from "./contracts/vendor-activity";
 import { EmptyState } from "./empty-state";
 import { cn } from "./lib/utils";
-import { BLOCK_TITLE, GROUP } from "./recipes";
+import { BLOCK_TITLE, GROUP, FOCUS_RING } from "./recipes";
 import { StatusBadge } from "./status-badge";
 import { Button } from "./ui/button";
 
@@ -32,7 +32,7 @@ export function DefaultAdminForm(props: AdminFormProps) {
 export const ADMIN_MAIN = `${ADMIN_WIDTH} px-5 py-7`;
 
 export const ADMIN_VALUE_LINK =
-  "inline-flex min-h-11 min-w-11 items-center underline decoration-border underline-offset-4 hover:decoration-foreground";
+  `${FOCUS_RING} inline-flex min-h-11 min-w-11 items-center underline decoration-border underline-offset-4 hover:decoration-foreground`;
 
 // A narrow side column beside a wide main one from `lg`. The second row takes
 // the slack, so the main column can span both without stretching the first.

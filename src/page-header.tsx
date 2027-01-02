@@ -3,7 +3,7 @@ import * as React from "react";
 import { ArrowLeft } from "lucide-react";
 
 import { cn } from "./lib/utils";
-import { EYEBROW, PAGE_TITLE } from "./recipes";
+import { EYEBROW, PAGE_TITLE, FOCUS_RING } from "./recipes";
 
 function isBackLink(
   back: PageHeaderProps["back"],
@@ -61,7 +61,7 @@ export function PageHeader({
           {isBackLink(back) ? (
             <a
               href={back.href}
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+              className={`${FOCUS_RING} inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground`}
             >
               <ArrowLeft aria-hidden="true" className="size-4" />
               {back.label}

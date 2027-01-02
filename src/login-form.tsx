@@ -4,7 +4,7 @@ import * as React from "react";
 import { ContextAppLink } from "./app-link-provider";
 import { GoogleMark } from "./google-mark";
 import { rawErrorText, runOnce } from "./auth-form-utils";
-import { AUTH_BUTTON } from "./recipes";
+import { AUTH_BUTTON, FOCUS_RING } from "./recipes";
 import { cn } from "./lib/utils";
 import { Alert, AlertDescription } from "./ui/alert";
 import { Button } from "./ui/button";
@@ -154,7 +154,7 @@ function ModeToggle({
         type="button"
         disabled={pending}
         onClick={onClick}
-        className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline disabled:opacity-50"
+        className={`${FOCUS_RING} inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline disabled:opacity-50`}
       >
         {isSignin ? "Create an account" : "Sign in"}
       </button>
@@ -271,7 +271,7 @@ function ConfirmPanel({
 }
 
 const FORGOT_CLASS =
-  "inline-flex min-h-11 items-center text-xs font-semibold text-primary underline-offset-4 hover:underline disabled:opacity-50";
+  `${FOCUS_RING} inline-flex min-h-11 items-center text-xs font-semibold text-primary underline-offset-4 hover:underline disabled:opacity-50`;
 
 function CredentialFields({
   pending,

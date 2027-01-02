@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "./lib/utils";
+import { FOCUS_RING } from "./recipes";
 
 export interface DataCollectionNoticeProps {
   /** Short verb phrase finishing "We use your phone number and name to …". */
@@ -26,7 +27,7 @@ export function DataCollectionNotice({
   return (
     <p className={cn("text-xs text-muted-foreground", className)}>
       We use {subject} to {purpose}. See our{" "}
-      <a href={`${basePath}/privacy`} target="_blank" rel="noreferrer" className="underline">
+      <a href={`${basePath}/privacy`} target="_blank" rel="noreferrer" className={`${FOCUS_RING} underline`}>
         Privacy Policy
       </a>
       .

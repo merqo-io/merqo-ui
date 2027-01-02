@@ -3,6 +3,7 @@ import { Lock } from "lucide-react";
 
 import { DefaultAppLink, type AppLinkComponent } from "./app-link";
 import { cn } from "./lib/utils";
+import { FOCUS_RING } from "./recipes";
 
 export interface ProLockProps {
   /** Copy naming the gated feature and the tier that unlocks it. */
@@ -32,7 +33,7 @@ export function ProLock({
       href={href}
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary/10",
+        `${FOCUS_RING} inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary/10`,
         className,
       )}
     >

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 // A ring below full strength, or a 3px one, is under 3:1 against the page in
 // most kit themes.
 const WEAK_RING =
-  /ring-ring\/|ring-\[3px\]|(?:focus-visible|aria-invalid|has-\[:focus-visible\]):ring-[a-z-]+\/\d/;
+  /ring-ring\/|ring-\[3px\]|ring-3\b|(?:focus-visible|aria-invalid|has-\[:focus-visible\]):ring-[a-z-]+\/\d/;
 
 const root = join(process.cwd(), "src");
 const sources = readdirSync(root, { recursive: true, encoding: "utf8" }).filter(

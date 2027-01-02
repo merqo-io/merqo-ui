@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { cn } from "./lib/utils";
+import { FOCUS_RING } from "./recipes";
 
 export type ChoiceTileProps = Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
@@ -27,7 +28,7 @@ export function ChoiceTile({
       type={type}
       aria-pressed={selected}
       className={cn(
-        "flex flex-col items-start gap-0.5 rounded-xl border p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+        `${FOCUS_RING} flex flex-col items-start gap-0.5 rounded-xl border p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50`,
         selected ? "border-primary bg-primary/10" : "bg-card hover:bg-muted/50",
         className,
       )}

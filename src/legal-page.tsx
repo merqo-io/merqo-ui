@@ -2,6 +2,7 @@ import * as React from "react";
 import { DefaultAppLink, type AppLinkComponent } from "./app-link";
 import type { LegalDocType } from "./legal";
 import { LegalDocument } from "./legal-document";
+import { FOCUS_RING } from "./recipes";
 
 export const LEGAL_PAGE_TITLES: Record<LegalDocType, string> = {
   terms: "Terms of Service",
@@ -39,7 +40,7 @@ export function LegalPage({
     <main className={className}>
       {wordmark ? (
         <header className="mx-auto max-w-3xl px-5 pt-8">
-          <LinkComponent href={homeHref} className="inline-flex min-h-11 items-center">
+          <LinkComponent href={homeHref} className={`${FOCUS_RING} inline-flex min-h-11 items-center`}>
             {wordmark}
           </LinkComponent>
         </header>

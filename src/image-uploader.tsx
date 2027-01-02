@@ -5,7 +5,7 @@ import { ImagePlus, X } from "lucide-react";
 import { undoToast, type UndoToastHandle } from "./undo-toast";
 
 import { cn } from "./lib/utils";
-import { GROUP, MOTION_STATE, FOCUS_RING_FLUSH } from "./recipes";
+import { GROUP, MOTION_STATE, FOCUS_RING_FLUSH, FOCUS_RING } from "./recipes";
 import { Spinner } from "./ui/spinner";
 import {
   discardPendingImage,
@@ -515,7 +515,7 @@ export function ImageUploader({
           <button
             type="button"
             onClick={() => removeImage(value)}
-            className="bg-background/90 text-foreground hover:bg-background absolute top-1.5 right-1.5 pointer-coarse:top-2 pointer-coarse:right-2 inline-flex size-7 items-center justify-center rounded-full shadow-sm backdrop-blur pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-11 pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-['']"
+            className={`${FOCUS_RING} bg-background/90 text-foreground hover:bg-background absolute top-1.5 right-1.5 pointer-coarse:top-2 pointer-coarse:right-2 inline-flex size-7 items-center justify-center rounded-full shadow-sm backdrop-blur pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-11 pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-['']`}
             aria-label="Remove image"
           >
             <X className="size-3.5" />

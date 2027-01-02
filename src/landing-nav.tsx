@@ -99,7 +99,7 @@ export function LandingNav({ wordmark, end, links }: LandingNavProps) {
               <a
                 key={link.href}
                 href={link.href}
-                className="text-foreground hover:bg-secondary active:bg-secondary flex min-h-11 items-center rounded-md px-3 text-sm font-medium motion-reduce:transition-none motion-safe:transition-colors"
+                className={`${FOCUS_RING} text-foreground hover:bg-secondary active:bg-secondary flex min-h-11 items-center rounded-md px-3 text-sm font-medium motion-reduce:transition-none motion-safe:transition-colors`}
                 onClick={() => setOpen(false)}
               >
                 {link.label}

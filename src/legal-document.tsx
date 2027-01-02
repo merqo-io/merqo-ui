@@ -9,6 +9,7 @@ import {
 } from "./legal";
 import { cn } from "./lib/utils";
 import { LegalBackButton } from "./legal-back-button";
+import { FOCUS_RING } from "./recipes";
 
 export interface LegalDocumentProps {
   doc: LegalDocType | "end-customer-notice";
@@ -81,7 +82,7 @@ export function LegalDocument({ doc, kit, className }: LegalDocumentProps) {
             <ul className="mb-3 list-disc space-y-1 pl-5 text-foreground/90">{children}</ul>
           ),
           a: ({ children, href }) => (
-            <a href={href} className="text-primary underline underline-offset-2">
+            <a href={href} className={`${FOCUS_RING} text-primary underline underline-offset-2`}>
               {children}
             </a>
           ),

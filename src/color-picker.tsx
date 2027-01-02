@@ -5,6 +5,7 @@ import { HexColorInput, HexColorPicker } from "react-colorful";
 
 import { cn } from "./lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
+import { FOCUS_RING } from "./recipes";
 
 export interface ColorPickerProps {
   /** Hex colour such as `#1a2b3c`. */
@@ -34,7 +35,7 @@ export function ColorPicker({
           disabled={disabled}
           style={{ backgroundColor: value }}
           className={cn(
-            "h-11 w-11 shrink-0 cursor-pointer rounded-xl border disabled:cursor-not-allowed disabled:opacity-50",
+            `${FOCUS_RING} h-11 w-11 shrink-0 cursor-pointer rounded-xl border disabled:cursor-not-allowed disabled:opacity-50`,
             className,
           )}
         />

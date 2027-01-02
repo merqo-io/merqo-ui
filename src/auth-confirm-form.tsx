@@ -3,7 +3,7 @@
 import * as React from "react";
 import { AsyncSubmitButton } from "./async-submit-button";
 import type { AuthConfirmType } from "./auth/confirm";
-import { AUTH_BUTTON } from "./recipes";
+import { AUTH_BUTTON, FOCUS_RING } from "./recipes";
 
 export type AuthConfirmFormProps = {
   tokenHash: string;
@@ -36,7 +36,7 @@ const COPY: Record<AuthConfirmType, { title: string; button: string }> = {
 };
 
 const LINK_CLASS =
-  "inline-flex min-h-11 items-center justify-center text-sm font-semibold text-primary underline-offset-4 hover:underline";
+  `${FOCUS_RING} inline-flex min-h-11 items-center justify-center text-sm font-semibold text-primary underline-offset-4 hover:underline`;
 
 /**
  * Landing step for an emailed auth link. A plain POST form, so it works

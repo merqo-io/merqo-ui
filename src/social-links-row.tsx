@@ -1,6 +1,7 @@
 import type * as React from "react";
 import { cn } from "./lib/utils";
 import { SOCIAL_LINK_FIELDS, type SocialLinks } from "./social-icons";
+import { FOCUS_RING } from "./recipes";
 
 export interface SocialLinksRowProps {
   links: SocialLinks;
@@ -29,7 +30,7 @@ export function SocialLinksRow({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={label}
-          className="grid size-11 place-items-center rounded-full border border-border bg-background text-foreground shadow-sm transition-transform hover:scale-105"
+          className={`${FOCUS_RING} grid size-11 place-items-center rounded-full border border-border bg-background text-foreground shadow-sm transition-transform hover:scale-105`}
         >
           <Icon className="size-4" />
         </a>

@@ -63,7 +63,7 @@ function HeaderEnd({
       {hubHref ? (
         <a
           href={hubHref}
-          className="text-muted-foreground hover:bg-muted inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold whitespace-nowrap transition-colors"
+          className={`${FOCUS_RING} text-muted-foreground hover:bg-muted inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold whitespace-nowrap transition-colors`}
         >
           {hubLabel}
         </a>

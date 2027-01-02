@@ -667,6 +667,16 @@ describe("ImageUploader object paths", () => {
     }
   });
 
+  it("gives the remove button a focus-visible ring", () => {
+    render(<ImageUploader {...baseProps({ value: "https://cdn.example.test/current.webp" })} />);
+
+    expect(screen.getByRole("button", { name: "Remove image" })).toHaveClass(
+      "focus-visible:ring-2",
+      "focus-visible:ring-ring",
+      "focus-visible:ring-offset-2",
+    );
+  });
+
   it("gives the empty drop zone a focus-visible ring and keeps touch select working", async () => {
     const user = userEvent.setup();
     render(<ImageUploader {...baseProps()} />);

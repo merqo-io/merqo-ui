@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { cn } from "./lib/utils";
+import { FOCUS_RING } from "./recipes";
 
 export interface CustomerTelegramConnectProps {
   /** The bot deep link. Minting it is the kit's job; `null` renders nothing. */
@@ -39,7 +40,7 @@ export function CustomerTelegramConnect({
     <div className={cn("text-left", className)}>
       <a
         href={deepLink}
-        className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+        className={`${FOCUS_RING} inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline`}
       >
         {linkLabel}
       </a>

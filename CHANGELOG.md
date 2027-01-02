@@ -14,7 +14,7 @@ Kits get the new look when they move their pin, with no code change. A kit's own
 
 ### Fixed
 
-- The `AdminShell` section links show the kit's focus ring instead of the browser default.
+- Buttons and links that had only the browser outline show the kit's focus ring, among them the `AdminShell` section links, the `ImageUploader` remove button, `ChoiceTile`, `Wordmark` and the auth form links.
 
 ## [0.92.1] - 2026-12-31
 

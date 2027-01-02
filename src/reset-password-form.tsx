@@ -7,7 +7,7 @@ import { rawErrorText, runOnce } from "./auth-form-utils";
 import { isRedirectError } from "./redirect-error";
 import { FORM_ERROR_CLASS, FORM_LABEL_CLASS } from "./form-field";
 import type { LoginFormLinkProps } from "./login-form";
-import { AUTH_BUTTON } from "./recipes";
+import { AUTH_BUTTON, FOCUS_RING } from "./recipes";
 import { Alert, AlertDescription } from "./ui/alert";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -67,7 +67,7 @@ export type ResetPasswordFormProps = {
 type FieldError = { field: "password" | "confirm"; message: string };
 
 const LINK_CLASS =
-  "inline-flex min-h-11 items-center justify-center text-sm font-semibold text-primary underline-offset-4 hover:underline";
+  `${FOCUS_RING} inline-flex min-h-11 items-center justify-center text-sm font-semibold text-primary underline-offset-4 hover:underline`;
 
 function PanelHeading({ children }: { children: React.ReactNode }) {
   const ref = React.useRef<HTMLHeadingElement>(null);

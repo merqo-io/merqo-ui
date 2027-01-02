@@ -15,6 +15,7 @@ Kits get the new look when they move their pin, with no code change. A kit's own
 ### Fixed
 
 - Buttons and links that had only the browser outline show the kit's focus ring, among them the `AdminShell` section links, the `ImageUploader` remove button, `ChoiceTile`, `Wordmark` and the auth form links.
+- `Footer`'s default copyright line shows the current year in Singapore instead of a fixed 2026.
 
 ## [0.92.1] - 2026-12-31
 

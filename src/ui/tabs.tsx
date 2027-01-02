@@ -4,7 +4,7 @@ import * as React from "react";
 import { Tabs as TabsPrimitive } from "radix-ui";
 
 import { cn } from "../lib/utils";
-import { MOTION_STATE } from "../recipes";
+import { MOTION_STATE, FOCUS_RING } from "../recipes";
 
 function Tabs({
   className,
@@ -157,7 +157,7 @@ function TabsTrigger({
       className={cn(
         // h-11 = a 44px touch target (iPad-friendly); flex-1 splits the bar
         // evenly. Keyboard focus + arrow-key nav come from Radix.
-        "relative inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-[color,background-color] duration-200 ease-out motion-reduce:duration-1 outline-none hover:text-foreground data-[state=inactive]:active:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 group-not-data-[indicator=on]/tabs-list:data-[state=active]:bg-primary/10 data-[state=active]:text-primary disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+        `relative inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-[color,background-color] duration-200 ease-out motion-reduce:duration-1 hover:text-foreground data-[state=inactive]:active:text-foreground ${FOCUS_RING} group-not-data-[indicator=on]/tabs-list:data-[state=active]:bg-primary/10 data-[state=active]:text-primary disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0`,
         className,
       )}
       {...props}

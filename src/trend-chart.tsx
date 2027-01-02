@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { cn } from "./lib/utils";
 import { formatDate } from "./time";
+import { FOCUS_RING } from "./recipes";
 
 export interface TrendChartPoint {
   /** Calendar day as `YYYY-MM-DD`. */
@@ -251,7 +252,7 @@ export function TrendChart({
             onKeyDown={onKeyDown}
             onPointerDown={pickAt}
             onPointerMove={pickAt}
-            className="absolute inset-x-1.5 inset-y-0 cursor-crosshair touch-pan-y rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className={`${FOCUS_RING} absolute inset-x-1.5 inset-y-0 cursor-crosshair touch-pan-y rounded-md`}
           />
         </div>
       </div>

@@ -30,7 +30,7 @@ describe("TermsAcceptanceCheckbox touch and focus", () => {
     render(<TermsAcceptanceCheckbox checked={false} onCheckedChange={onCheckedChange} />);
     const box = screen.getByRole("checkbox");
     expect(box).toHaveAttribute("data-slot", "checkbox");
-    expect(box.className.split(" ")).toContain("focus-visible:ring-[3px]");
+    expect(box.className.split(" ")).toContain("focus-visible:ring-2");
     await userEvent.setup().pointer({ keys: "[TouchA]", target: box });
     expect(onCheckedChange).toHaveBeenCalledWith(true);
   });

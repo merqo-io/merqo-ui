@@ -61,7 +61,7 @@ describe("AsyncSubmitButton touch and focus", () => {
     render(<AsyncSubmitButton pending={false}>Save</AsyncSubmitButton>);
     const tokens = screen.getByRole("button", { name: "Save" }).className.split(" ");
     expect(tokens).toContain("pointer-coarse:h-11");
-    expect(tokens).toContain("focus-visible:ring-[3px]");
-    expect(tokens).toContain("focus-visible:ring-ring/50");
+    expect(tokens).toContain("focus-visible:ring-2");
+    expect(tokens).toContain("focus-visible:ring-ring");
   });
 });

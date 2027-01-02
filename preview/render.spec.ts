@@ -311,6 +311,50 @@ test("hand-rolled controls show a focus ring when tabbed to", async ({ page }) =
   }
 });
 
+// A 2px gap in the page colour, then the ring out to 4px.
+const OFFSET_RING = /0px 0px 0px 2px(?!.*inset).*0px 0px 0px 4px/;
+
+async function tabTo(page: Page, target: ReturnType<Page["locator"]>) {
+  await target.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(target).toBeFocused();
+}
+
+const boxShadow = (target: ReturnType<Page["locator"]>) =>
+  target.evaluate((el) => getComputedStyle(el).boxShadow);
+
+test("a filled button keeps a gap between its fill and the ring", async ({ page }) => {
+  const group = page.locator('[data-group="Focus rings and flat card"]');
+  for (const name of ["Start orders", "Delete stall"]) {
+    const button = group.getByRole("button", { name });
+    await tabTo(page, button);
+    await expect.poll(() => boxShadow(button), { message: `${name} ring` }).toMatch(OFFSET_RING);
+  }
+});
+
+test("a focused link in the scrolling tab strip shows an unclipped ring", async ({ page }) => {
+  const nav = page.locator('[data-group="AdminShell with ten tabs"] nav');
+  const link = nav.getByRole("link", { name: "Printers" });
+  await tabTo(page, link);
+  await expect.poll(() => boxShadow(link), { message: "tab ring" }).toMatch(OFFSET_RING);
+  await expect
+    .poll(() =>
+      link.evaluate((el) => {
+        const ring = 4;
+        const own = el.getBoundingClientRect();
+        const strip = el.closest("nav")!.getBoundingClientRect();
+        return (
+          own.left - ring >= strip.left &&
+          own.right + ring <= strip.right &&
+          own.top - ring >= strip.top &&
+          own.bottom + ring <= strip.bottom
+        );
+      }),
+    )
+    .toBe(true);
+});
+
 test("feedback sheet with NPS: fit, targets, validation and sent states", async ({ page }, testInfo) => {
   const touch = Boolean(testInfo.project.use.hasTouch);
   const errors = watchConsole(page);

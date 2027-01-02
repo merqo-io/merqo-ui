@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Menu } from "lucide-react";
 import { Button } from "./ui/button";
+import { FOCUS_RING } from "./recipes";
 
 export type LandingNavLink = { label: string; href: string };
 
@@ -67,7 +68,7 @@ export function LandingNav({ wordmark, end, links }: LandingNavProps) {
                 aria-label="Menu"
                 aria-expanded={open}
                 aria-controls={MOBILE_PANEL_ID}
-                className="focus-visible:ring-ring/50 hover:bg-secondary active:bg-secondary inline-flex h-11 min-w-11 items-center justify-center rounded-md outline-none focus-visible:ring-2 motion-reduce:transition-none motion-safe:transition-colors sm:hidden"
+                className={`${FOCUS_RING} hover:bg-secondary active:bg-secondary inline-flex h-11 min-w-11 items-center justify-center rounded-md motion-reduce:transition-none motion-safe:transition-colors sm:hidden`}
                 onClick={() => setOpen((value) => !value)}
               >
                 <Menu className="size-5" />
@@ -98,7 +99,7 @@ export function LandingNav({ wordmark, end, links }: LandingNavProps) {
               <a
                 key={link.href}
                 href={link.href}
-                className="text-foreground hover:bg-secondary active:bg-secondary flex min-h-11 items-center rounded-md px-3 text-sm font-medium motion-reduce:transition-none motion-safe:transition-colors"
+                className={`${FOCUS_RING} text-foreground hover:bg-secondary active:bg-secondary flex min-h-11 items-center rounded-md px-3 text-sm font-medium motion-reduce:transition-none motion-safe:transition-colors`}
                 onClick={() => setOpen(false)}
               >
                 {link.label}

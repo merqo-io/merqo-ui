@@ -6,6 +6,7 @@ import { Menu } from "lucide-react";
 
 import { AccountMenu, type AccountMenuProps } from "./account-menu";
 import { cn } from "./lib/utils";
+import { FOCUS_RING } from "./recipes";
 
 export type DashboardNavLinkProps =
   React.AnchorHTMLAttributes<HTMLAnchorElement> & {
@@ -92,7 +93,7 @@ export function DashboardNav({
               aria-controls={MOBILE_PANEL_ID}
               data-tour="nav-menu"
               className={cn(
-                "focus-visible:ring-ring/50 relative inline-flex items-center justify-center rounded-md p-1.5 outline-none focus-visible:ring-2 pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-11 pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-['']",
+                `${FOCUS_RING} relative inline-flex items-center justify-center rounded-md p-1.5 pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-11 pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-['']`,
                 collapse.burger,
               )}
               onClick={() => setMobileOpen((open) => !open)}
@@ -111,7 +112,7 @@ export function DashboardNav({
                 data-tour={tourAnchor ? tourAnchor(link.href) : undefined}
                 aria-current={isActiveHref?.(link.href) ? "page" : undefined}
                 className={cn(
-                  "rounded-lg px-3 py-1.5 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 font-medium text-muted-foreground hover:bg-secondary hover:text-foreground",
+                  `${FOCUS_RING} rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground`,
                   isActiveHref?.(link.href) &&
                     "bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary",
                 )}
@@ -153,7 +154,7 @@ export function DashboardNav({
                 data-tour={tourAnchor ? tourAnchor(link.href) : undefined}
                 aria-current={isActiveHref?.(link.href) ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center rounded-lg px-2 py-2 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                  `${FOCUS_RING} flex min-h-11 items-center rounded-lg px-2 py-2 text-sm font-medium`,
                   isActiveHref?.(link.href)
                     ? "bg-primary/10 text-primary"
                     : "text-foreground hover:bg-secondary",

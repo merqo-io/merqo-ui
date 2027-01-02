@@ -552,8 +552,10 @@ describe("admin fixes from the kits", () => {
 
   it("lines a linked key fact up with a plain one and keeps its touch size", () => {
     page({ facts: [{ label: "Plan", value: "Free", href: "/plans" }] });
-    // The padding makes the 44px target; the equal negative margin takes it back out of the line.
-    expect(screen.getByRole("link", { name: "Free" })).toHaveClass("inline-block", "py-3", "-my-3", "min-h-11", "min-w-11");
+    // The pseudo-element makes the 44px target, so the focus ring hugs the value and not the label.
+    const link = screen.getByRole("link", { name: "Free" });
+    expect(link).toHaveClass("relative", "inline-block", "min-w-11", "after:absolute", "after:-inset-y-3");
+    expect(link).not.toHaveClass("-my-3", "py-3", "min-h-11");
   });
 });
 

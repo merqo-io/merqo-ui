@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactElement } from "react";
 import { ArrowUp } from "lucide-react";
 import { cn } from "./lib/utils";
+import { FOCUS_RING } from "./recipes";
 
 /**
  * Back-to-top button for a long landing page (NN/g: worth it past ~4 screens).
@@ -34,7 +35,7 @@ export function BackToTop(): ReactElement {
       aria-label="Back to top"
       tabIndex={show ? 0 : -1}
       className={cn(
-        "fixed right-6 bottom-6 z-40 grid size-12 place-items-center rounded-full border border-border bg-background/90 text-foreground shadow-lg backdrop-blur transition-opacity outline-none hover:bg-secondary active:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none",
+        `${FOCUS_RING} fixed right-6 bottom-6 z-40 grid size-12 place-items-center rounded-full border border-border bg-background/90 text-foreground shadow-lg backdrop-blur transition-opacity hover:bg-secondary active:bg-accent motion-reduce:transition-none`,
         show
           ? "opacity-100"
           : "pointer-events-none opacity-0",

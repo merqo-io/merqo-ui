@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { cn } from "./lib/utils";
-import { EYEBROW, GROUP, PAGE_TITLE } from "./recipes";
+import { EYEBROW, GROUP, PAGE_TITLE, FOCUS_RING_INSET } from "./recipes";
 
 export interface FaqItem {
   question: React.ReactNode;
@@ -50,7 +50,7 @@ export function Faq({ items, id, eyebrow, title, className }: FaqProps): React.R
                 "open:details-content:h-auto open:details-content:duration-250 motion-reduce:details-content:transition-none",
               )}
             >
-              <summary className="flex min-h-11 cursor-pointer list-none [&::-webkit-details-marker]:hidden items-start justify-between gap-4 px-5 py-4 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-inset">
+              <summary className={`flex min-h-11 cursor-pointer list-none [&::-webkit-details-marker]:hidden items-start justify-between gap-4 px-5 py-4 ${FOCUS_RING_INSET}`}>
                 <span className="text-base font-semibold leading-snug text-foreground">
                   {item.question}
                 </span>

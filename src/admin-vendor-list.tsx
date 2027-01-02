@@ -26,7 +26,7 @@ import type { VendorActivityStatus } from "./contracts/vendor-activity";
 import { DataTable, type DataTableColumn } from "./data-table";
 import { cn } from "./lib/utils";
 import { PageHeader } from "./page-header";
-import { GROUP } from "./recipes";
+import { GROUP, FOCUS_RING } from "./recipes";
 import { SearchField } from "./search-field";
 import { Button } from "./ui/button";
 
@@ -176,7 +176,7 @@ function vendorColumns<T extends AdminVendorRow>(
         <>
           <LinkComponent
             href={row.href}
-            className="flex min-h-11 min-w-11 items-center font-medium underline decoration-border underline-offset-4 hover:decoration-foreground"
+            className={`${FOCUS_RING} flex min-h-11 min-w-11 items-center font-medium underline decoration-border underline-offset-4 hover:decoration-foreground`}
           >
             {row.name}
           </LinkComponent>

@@ -2,6 +2,7 @@ import * as React from "react";
 import { DefaultAppLink, type AppLinkComponent } from "./app-link";
 import { cn } from "./lib/utils";
 import { kitDisplayName } from "./kit-family";
+import { FOCUS_RING } from "./recipes";
 
 export type WordmarkSize = "sm" | "md" | "lg" | "xl";
 
@@ -44,7 +45,7 @@ export function Wordmark({
       <LinkComponent
         href={href}
         aria-label={accessibleName}
-        className={cn("inline-flex min-h-11 items-center", classes)}
+        className={cn(`${FOCUS_RING} inline-flex min-h-11 items-center`, classes)}
       >
         {children}
       </LinkComponent>

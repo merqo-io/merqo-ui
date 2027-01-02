@@ -49,6 +49,7 @@ import { formatMoney } from "../src/money";
 import { CrowdedShells, UnevenAudit } from "./admin-layout";
 import { AdminDensity } from "./admin-density";
 import { AdminPages } from "./admin-pages";
+import { FocusGroup } from "./focus-group";
 import { FestiveGallery } from "./festive-gallery";
 import { FestiveScene, sceneFromUrl } from "./festive-scenes";
 import { TelegramGallery } from "./telegram-gallery";
@@ -509,6 +510,8 @@ function Preview() {
       </Group>
 
       <ControlsGroup />
+
+      <FocusGroup />
 
       <Group name="Festive artwork">
         <FestiveGallery theme="light" />

@@ -26,6 +26,7 @@ import { AuditLogTable, type AuditLogEntry } from "./audit-log-table";
 import { PageHeader } from "./page-header";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
+import { FOCUS_RING_FLUSH } from "./recipes";
 
 export type AdminActivityPageProps = {
   manifest: Pick<AdminManifest, "capabilities">;
@@ -74,7 +75,7 @@ function Filters({
           <select
             name="action"
             defaultValue={state.action ?? ""}
-            className="h-11 w-full rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm"
+            className={`h-11 w-full rounded-md border border-input bg-background px-3 text-base ${FOCUS_RING_FLUSH} md:text-sm`}
           >
             <option value="">All actions</option>
             {actions.map(({ name, label }) => (

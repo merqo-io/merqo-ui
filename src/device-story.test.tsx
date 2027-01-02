@@ -87,6 +87,26 @@ describe("DeviceStory narrow", () => {
     expect(document.getElementById("d-phone")).toHaveAttribute("data-off");
   });
 
+  // --ring is --primary in most kits, so focus must not repeat the cue's ring.
+  it("keeps a focused cued tab apart from its cue", () => {
+    render(<DeviceStory {...baseProps()} />);
+    const tokens = screen.getByRole("tab", { name: /Board/ }).className.split(" ");
+    expect(tokens).toEqual(
+      expect.arrayContaining([
+        "inset-ring-2",
+        "inset-ring-primary",
+        "focus-visible:ring-2",
+        "focus-visible:ring-ring",
+        "focus-visible:ring-offset-2",
+        "focus-visible:ring-offset-muted",
+        "motion-safe:focus-visible:animate-none",
+      ]),
+    );
+    expect(tokens).not.toContain("ring-inset");
+    expect(tokens).not.toContain("focus-visible:ring-inset");
+    expect(tokens).not.toContain("focus-visible:ring-offset-background");
+  });
+
   it("marks only a hidden cued tab and flashes its subtitle", () => {
     const props = baseProps();
     props.devices[1].tabSubtitle = "new";

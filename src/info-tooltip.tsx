@@ -6,6 +6,7 @@ import { cn } from "./lib/utils";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
+import { FOCUS_RING } from "./recipes";
 
 // The icon is drawn at 16px, too small for a finger. On a touch device a
 // transparent 44px box centred on it takes the tap, so the drawn size and the
@@ -47,7 +48,7 @@ export function InfoTooltip({
       type="button"
       aria-label={ariaLabel}
       className={cn(
-        "text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 inline-flex size-4 items-center justify-center rounded-full outline-none focus-visible:ring-2",
+        `${FOCUS_RING} text-muted-foreground hover:text-foreground inline-flex size-4 items-center justify-center rounded-full`,
         TOUCH_AREA,
         triggerClassName,
       )}

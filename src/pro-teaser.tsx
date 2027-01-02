@@ -3,6 +3,7 @@ import { Lock } from "lucide-react";
 
 import { DefaultAppLink, type AppLinkComponent } from "./app-link";
 import { cn } from "./lib/utils";
+import { FOCUS_RING } from "./recipes";
 
 export interface ProMarkProps {
   /** Tier name shown next to the lock. */
@@ -63,7 +64,7 @@ export function ProTeaserLine({
     >
       <ProMark label={markLabel} />
       <span>{children}</span>
-      <LinkComponent href={href} className="font-medium text-primary underline">
+      <LinkComponent href={href} className={`${FOCUS_RING} font-medium text-primary underline`}>
         {linkLabel}
       </LinkComponent>
     </p>

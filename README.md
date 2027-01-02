@@ -21,7 +21,7 @@ No npm registry — installed as a git dependency, pinned to a tag:
 
 ```json
 "dependencies": {
-  "@merqo/ui": "github:merqo-io/merqo-ui#v0.92.1"
+  "@merqo/ui": "github:merqo-io/merqo-ui#v0.93.0"
 }
 ```
 
@@ -3190,6 +3190,25 @@ private), all from semantic classes so each kit's own tokens drive the look.
 - **Card title** (`font-display text-lg font-bold tracking-tight`):
   `StatusCard`, `EmptyState`.
 - **Block title** (`text-base font-semibold`): `Section`.
+- **shadcn `Card`** (`rounded-xl border bg-card`, no shadow): the exported
+  primitive is flat. `ElevatedCard` is the lifted one.
+
+### Focus ring
+
+Every keyboard focus ring is the full `ring` colour at 2px, and a kit's own
+`--ring` should be at least 3:1 against both its background and its card.
+
+- **Offset** (the default): a 2px gap in the `background` colour, so the ring
+  stays distinct from a filled control. Buttons, checkboxes, switches, radios,
+  toggles, segments, tabs and links. It reaches 4px beyond the control, so a
+  scrolling or `overflow-hidden` container needs that much padding around it.
+- **Flush**, with the border in the ring colour: bordered fields (`Input`,
+  `Textarea`, the select trigger, the `ImageUploader` drop zone).
+- **Inset**: unfilled controls inside a box that would clip or cover an outer
+  ring (`Faq` questions, the `SearchField` clear button).
+
+Invalid fields and destructive buttons draw the ring in the `destructive`
+colour.
 
 ### Type scale and text size
 

@@ -6,6 +6,7 @@ import { SegmentedControl } from "./segmented-control";
 import { isRedirectError } from "./redirect-error";
 import { SheetConfirmation, SheetMessageForm, SheetShell, toErrorMessage } from "./sheet-shell";
 import { useAsyncAction } from "./use-async-action";
+import { FOCUS_RING } from "./recipes";
 
 export interface SupportRequest {
   message: string;
@@ -61,7 +62,7 @@ export function HelpSheet(props: HelpSheetProps) {
         <div className="px-4">
           <a
             href={`mailto:${props.address}`}
-            className="text-primary text-sm font-medium underline underline-offset-4"
+            className={`${FOCUS_RING} text-primary text-sm font-medium underline underline-offset-4`}
           >
             Email support
           </a>

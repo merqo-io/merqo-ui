@@ -1,6 +1,7 @@
 import * as React from "react";
 import { LegalFooterLinks } from "./legal-footer-links";
 import { kitDisplayName } from "./kit-family";
+import { FOCUS_RING } from "./recipes";
 import { sgDayKey } from "./time";
 
 export interface FooterProps {
@@ -50,11 +51,9 @@ export interface FooterProps {
 // so the original single row and DOM order are untouched. Vendors use these
 // links on phones and tablets, so every link keeps a 44px hit area at every
 // width; the horizontal padding stands in for the old inter-link gap.
-const LINK_FOCUS =
-  "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
-const LINK_TAP = `inline-flex min-h-11 min-w-11 items-center justify-center px-2 ${LINK_FOCUS}`;
+const LINK_TAP = `inline-flex min-h-11 min-w-11 items-center justify-center px-2 ${FOCUS_RING}`;
 const LEGAL_LINK_TAP =
-  "gap-0 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:justify-center [&_a]:px-2 [&_a]:outline-none [&_a]:focus-visible:ring-[3px] [&_a]:focus-visible:ring-ring/50";
+  "gap-0 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:justify-center [&_a]:px-2 [&_a]:outline-none [&_a]:focus-visible:ring-2 [&_a]:focus-visible:ring-ring [&_a]:focus-visible:ring-offset-2 [&_a]:focus-visible:ring-offset-background";
 
 // Shell only, same "fix drift in the shared shape" rationale as LandingNav:
 // every kit's own footer had converged on the exact same layout/copy order

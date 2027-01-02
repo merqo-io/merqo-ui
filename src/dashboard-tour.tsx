@@ -4,6 +4,7 @@ import * as React from "react";
 import { CircleHelp } from "lucide-react";
 
 import { cn } from "./lib/utils";
+import { FOCUS_RING } from "./recipes";
 
 export interface TourStep {
   /** CSS selector for the element this step highlights. */
@@ -350,7 +351,7 @@ export function DashboardTour({
       data-tour="tour-replay"
       onClick={onReplay}
       aria-label="Replay onboarding tour"
-      className="bg-primary text-primary-foreground ring-border fixed right-5 bottom-5 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full shadow-lg ring-1 transition-transform motion-reduce:transition-none motion-reduce:hover:scale-100 hover:scale-105"
+      className={`${FOCUS_RING} bg-primary text-primary-foreground ring-border fixed right-5 bottom-5 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full shadow-lg ring-1 transition-transform motion-reduce:transition-none motion-reduce:hover:scale-100 hover:scale-105`}
     >
       <CircleHelp className="h-6 w-6" />
     </button>

@@ -29,7 +29,7 @@ describe("LegalFooterLinks", () => {
       const link = screen.getByRole("link", { name });
       expect(link).toHaveClass("inline-flex", "min-h-11", "items-center");
       expect(link).toHaveClass("active:text-foreground");
-      expect(link).toHaveClass("focus-visible:ring-[3px]", "focus-visible:ring-ring/50");
+      expect(link).toHaveClass("focus-visible:ring-2", "focus-visible:ring-ring", "focus-visible:ring-offset-2");
     }
   });
 });

@@ -25,7 +25,7 @@ import { AuditLogTable, type AuditLogEntry } from "./audit-log-table";
 import type { VendorActivityStatus } from "./contracts/vendor-activity";
 import { cn } from "./lib/utils";
 import { PageHeader } from "./page-header";
-import { GROUP } from "./recipes";
+import { GROUP, FOCUS_RING } from "./recipes";
 
 export const ADMIN_KEY_FACTS_MAX = 6;
 
@@ -102,10 +102,10 @@ const FACTS: Record<number, { columns: string; first?: string }> = {
   6: { columns: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6" },
 };
 
-// The padding gives a linked value its 44px target and the equal negative margin
-// takes it back out of the line, so it sits level with the plain values.
+// A pseudo-element gives a linked value its 44px target, so it sits level with
+// the plain values and the focus ring hugs the value instead of the label.
 const FACT_LINK =
-  "-my-3 inline-block min-h-11 min-w-11 py-3 underline decoration-border underline-offset-4 hover:decoration-foreground";
+  `${FOCUS_RING} relative inline-block min-w-11 rounded-sm underline decoration-border underline-offset-4 hover:decoration-foreground after:absolute after:inset-x-0 after:-inset-y-3`;
 
 function KeyFacts({
   facts,
@@ -244,7 +244,7 @@ export function AdminVendorPage({
   const back = (
     <LinkComponent
       href={backHref}
-      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+      className={`${FOCUS_RING} inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground`}
     >
       <ArrowLeft aria-hidden="true" className="size-4" />
       All vendors

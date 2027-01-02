@@ -3,6 +3,7 @@
 import * as React from "react";
 import { cn } from "./lib/utils";
 import { Checkbox } from "./ui/checkbox";
+import { FOCUS_RING } from "./recipes";
 
 export interface TermsAcceptanceCheckboxProps {
   checked: boolean;
@@ -12,7 +13,7 @@ export interface TermsAcceptanceCheckboxProps {
 }
 
 const LINK_CLASS =
-  "text-primary rounded-sm underline outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
+  `${FOCUS_RING} text-primary rounded-sm underline`;
 
 export function TermsAcceptanceCheckbox({
   checked,

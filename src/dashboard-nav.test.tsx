@@ -399,13 +399,13 @@ describe("DashboardNav touch and focus", () => {
     for (const link of within(panel).getAllByRole("link")) {
       const tokens = link.className.split(" ");
       expect(tokens).toContain("min-h-11");
-      expect(tokens).toContain("focus-visible:ring-[3px]");
+      expect(tokens).toContain("focus-visible:ring-2");
     }
   });
 
   it("gives inline links a focus ring", () => {
     render(<DashboardNav {...baseProps} />);
     const link = screen.getAllByRole("link", { name: "Orders" })[0]!;
-    expect(link.className.split(" ")).toContain("focus-visible:ring-[3px]");
+    expect(link.className.split(" ")).toContain("focus-visible:ring-2");
   });
 });

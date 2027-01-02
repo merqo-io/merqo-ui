@@ -1,7 +1,7 @@
 import * as React from "react";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "./lib/utils";
-import { LABEL } from "./recipes";
+import { LABEL, FOCUS_RING } from "./recipes";
 import { AdminTabStrip } from "./admin-tab-strip";
 import { ADMIN_WIDTH } from "./admin-width";
 
@@ -63,7 +63,7 @@ function HeaderEnd({
       {hubHref ? (
         <a
           href={hubHref}
-          className="text-muted-foreground hover:bg-muted inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold whitespace-nowrap transition-colors"
+          className={`${FOCUS_RING} text-muted-foreground hover:bg-muted inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold whitespace-nowrap transition-colors`}
         >
           {hubLabel}
         </a>
@@ -125,7 +125,7 @@ export function AdminShell({
         {backHref ? (
           <Link
             href={backHref}
-            className="mr-2 inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted"
+            className={`${FOCUS_RING} mr-2 inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted`}
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             {backLabel}
@@ -137,6 +137,7 @@ export function AdminShell({
             href={tab.href}
             aria-current={tab.href === active ? "page" : undefined}
             className={cn(
+              FOCUS_RING,
               "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors",
               tab.href === active
                 ? "bg-primary/10 text-primary"

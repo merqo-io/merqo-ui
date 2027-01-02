@@ -2,8 +2,19 @@
 
 ## [Unreleased]
 
+## [0.93.0] - 2027-01-02
+
+Kits get the new look when they move their pin, with no code change. A kit's own `--ring` should be at least 3:1 against its background and its card.
+
+### Changed
+
+- The `Card` primitive is flat: it loses `shadow-sm` and keeps its border, radius and padding. `ElevatedCard` and the other lifted surfaces are unchanged.
+- Every keyboard focus ring is the full `ring` colour at 2px, replacing the half-strength 3px one. Filled and free-standing controls show a 2px gap in the background colour, bordered fields take the ring flush, and `Faq` questions and the `SearchField` clear button take it inside.
+- Focused invalid fields and destructive buttons show a full-strength `destructive` ring.
+
 ### Fixed
 
+- Buttons and links that had only the browser outline show the kit's focus ring, among them the `AdminShell` section links, the `ImageUploader` remove button, `ChoiceTile`, `Wordmark` and the auth form links.
 - `Footer`'s default copyright line shows the current year in Singapore instead of a fixed 2026.
 
 ## [0.92.1] - 2026-12-31

@@ -2,7 +2,7 @@ import * as React from "react";
 import type { AdminShellLinkProps } from "./admin-shell";
 import { cn } from "./lib/utils";
 import { formatDateTime } from "./time";
-import { GROUP, LABEL } from "./recipes";
+import { GROUP, LABEL, FOCUS_RING } from "./recipes";
 
 export interface AuditLogEntry {
   id: string;
@@ -134,7 +134,7 @@ export function AuditLogTable({ entries, formatAction, emptyState, dateFormatter
                 {entry.targetHref ? (
                   <LinkComponent
                     href={entry.targetHref}
-                    className="inline-flex min-h-11 min-w-11 max-w-full items-center font-medium underline decoration-border underline-offset-4 hover:decoration-foreground"
+                    className={`${FOCUS_RING} inline-flex min-h-11 min-w-11 max-w-full items-center font-medium underline decoration-border underline-offset-4 hover:decoration-foreground`}
                   >
                     {/* One flex item, or each piece of an address would be its own. */}
                     <span className="min-w-0">{breakable(entry.target)}</span>

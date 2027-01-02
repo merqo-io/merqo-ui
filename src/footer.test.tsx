@@ -186,14 +186,14 @@ describe("Footer", () => {
       const link = screen.getByRole("link", { name });
       expect(link).toHaveClass("min-h-11", "inline-flex", "items-center");
       expect(link.className).not.toMatch(/sm:min-h-0/);
-      expect(link.className).toMatch(/focus-visible:ring-\[3px\]/);
-      expect(link.className).toMatch(/focus-visible:ring-ring\/50/);
+      expect(link.className).toMatch(/focus-visible:ring-2/);
+      expect(link.className).toMatch(/focus-visible:ring-ring/);
       expect(link).toHaveClass("outline-none");
     }
     const nav = screen.getByRole("link", { name: "Terms" }).closest("nav")!;
     expect(nav).toHaveClass("[&_a]:min-h-11", "[&_a]:inline-flex");
-    expect(nav).toHaveClass("[&_a]:focus-visible:ring-[3px]");
-    expect(nav).toHaveClass("[&_a]:focus-visible:ring-ring/50");
+    expect(nav).toHaveClass("[&_a]:focus-visible:ring-2");
+    expect(nav).toHaveClass("[&_a]:focus-visible:ring-ring");
     expect(nav.className).not.toMatch(/sm:\[&_a\]:min-h-0/);
   });
 

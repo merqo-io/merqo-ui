@@ -285,7 +285,7 @@ describe("SegmentedControl focus", () => {
       );
       for (const radio of screen.getAllByRole("radio")) {
         const tokens = radio.className.split(" ");
-        expect(tokens).toContain("focus-visible:ring-[3px]");
+        expect(tokens).toContain("focus-visible:ring-2");
         expect(tokens).toContain("pointer-coarse:min-h-11");
       }
       unmount();

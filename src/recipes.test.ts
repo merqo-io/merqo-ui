@@ -17,9 +17,23 @@ import {
   REDUCED_MOTION,
   BLOCK_TITLE,
   SURFACE,
+  FOCUS_RING,
+  FOCUS_RING_FLUSH,
+  FOCUS_RING_INSET,
 } from "./recipes";
 
 describe("recipes", () => {
+  it("draws every focus ring at full strength and 2px", () => {
+    for (const ring of [FOCUS_RING, FOCUS_RING_FLUSH, FOCUS_RING_INSET]) {
+      expect(ring.split(" ")).toEqual(
+        expect.arrayContaining(["focus-visible:ring-2", "focus-visible:ring-ring"]),
+      );
+    }
+    expect(FOCUS_RING).toContain("focus-visible:ring-offset-2");
+    expect(FOCUS_RING_FLUSH).toContain("focus-visible:border-ring");
+    expect(FOCUS_RING_INSET).toContain("focus-visible:ring-inset");
+  });
+
   it("has a lifted tier 1 and a flat tier 2", () => {
     expect(SURFACE).toContain("rounded-2xl");
     expect(SURFACE).toContain("shadow-sm");

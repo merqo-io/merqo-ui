@@ -15,6 +15,7 @@ import { LiveRegion } from "./live-region";
 import { cn } from "./lib/utils";
 import { usePrefersReducedMotion } from "./use-scroll-play";
 import { useFitScale, useWide } from "./use-story-layout";
+import { FOCUS_RING } from "./recipes";
 
 const SCROLL_LOCK_MS = 1000;
 
@@ -276,7 +277,7 @@ export function DeviceStory({
               type="button"
               aria-current={step === s.n ? "step" : undefined}
               onClick={() => onStepSelect(s.n)}
-              className="min-h-11 rounded-lg border border-border bg-card text-sm font-semibold active:bg-accent aria-[current=step]:border-foreground aria-[current=step]:bg-foreground aria-[current=step]:text-background"
+              className={`${FOCUS_RING} min-h-11 rounded-lg border border-border bg-card text-sm font-semibold active:bg-accent aria-[current=step]:border-foreground aria-[current=step]:bg-foreground aria-[current=step]:text-background`}
             >
               {s.n} {s.tab}
             </button>
@@ -305,12 +306,14 @@ export function DeviceStory({
                     data-cue={d.cued && focus !== d.id ? "" : undefined}
                     onClick={() => onFocusChange(d.id)}
                     className={cn(
-                      "flex min-h-[52px] flex-col items-center justify-center rounded-lg px-1.5 py-1 leading-tight active:bg-accent",
+                      `${FOCUS_RING} focus-visible:ring-offset-muted motion-safe:focus-visible:animate-none flex min-h-[52px] flex-col items-center justify-center rounded-lg px-1.5 py-1 leading-tight active:bg-accent`,
                       focus === d.id &&
                         "bg-card shadow-[inset_0_0_0_1px_var(--color-border)]",
+                      // The cue takes the inset-ring slot, so the focus ring stays
+                      // outside it even where --ring equals --primary.
                       d.cued &&
                         focus !== d.id &&
-                        "ring-2 ring-primary ring-inset motion-safe:animate-pulse",
+                        "inset-ring-2 inset-ring-primary motion-safe:animate-pulse",
                     )}
                   >
                     <span className="text-sm font-bold">{d.label}</span>

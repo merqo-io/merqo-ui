@@ -1,12 +1,18 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { BackToTop } from "./back-to-top";
 import { Footer } from "./footer";
 
 describe("Footer", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("renders the given wordmark, tagline, and kit-name copyright", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-06-15T00:00:00Z"));
     render(
       <Footer
         wordmark={<a href="/">QKit</a>}
@@ -16,8 +22,20 @@ describe("Footer", () => {
     );
     expect(screen.getByRole("link", { name: "QKit" })).toBeInTheDocument();
     expect(screen.getByText("Built for booths.")).toBeInTheDocument();
+    expect(screen.getByText("© 2027 QKit · a merqo kit")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["2029-06-15T00:00:00Z", "2029"],
+    ["2031-12-31T16:30:00Z", "2032"],
+  ])("dates the copyright line by the Singapore year at %s", (now, year) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(now));
+    render(
+      <Footer wordmark={<a href="/">Kit</a>} tagline="t" kitName="qkit" />,
+    );
     expect(
-      screen.getByText(`© ${new Date().getFullYear()} QKit · a merqo kit`),
+      screen.getByText(`© ${year} QKit · a merqo kit`),
     ).toBeInTheDocument();
   });
 

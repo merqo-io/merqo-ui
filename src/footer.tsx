@@ -1,6 +1,7 @@
 import * as React from "react";
 import { LegalFooterLinks } from "./legal-footer-links";
 import { kitDisplayName } from "./kit-family";
+import { sgDayKey } from "./time";
 
 export interface FooterProps {
   /** Already-linked wordmark element (kit-specific markup, own href/anchor
@@ -103,7 +104,8 @@ export function Footer({
           <span>{tagline}</span>
         </div>
         <span className={copyClass}>
-          {copyright ?? `© 2026 ${kitDisplayName(kitName)} · a merqo kit`}
+          {copyright ??
+            `© ${sgDayKey(new Date()).slice(0, 4)} ${kitDisplayName(kitName)} · a merqo kit`}
         </span>
         <div className={linksClass}>
           <a

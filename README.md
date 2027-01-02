@@ -1147,7 +1147,8 @@ onCommit)` — a controlled dollar-amount `<Input>`. Reformats to the
   (`layout="compact"` makes it one ~64px row that wraps to two short rows on
   a phone, links still 44px; it drops the `pb-20` BackToTop clearance, and
   `reserveBackToTop` below re-adds a compact equivalent):
-  wordmark slot, tagline, "© 2026 {kitName} · a merqo kit", About link,
+  wordmark slot, tagline, "© {year} {kitName} · a merqo kit" (the Singapore
+  year when rendered, so a statically built page keeps its build year), About link,
   `LegalFooterLinks`, vendor sign-in link, in that fixed order. `wordmark`
   is an already-linked element (own href/anchor behavior — e.g. a
   same-page hash jump needs a native `<a>`, not a router `Link`), same
